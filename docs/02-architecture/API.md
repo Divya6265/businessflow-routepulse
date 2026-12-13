@@ -1,0 +1,545 @@
+# API.md
+
+# BusinessFlow + RoutePulse – API Design
+
+| Property | Value |
+|---|---|
+| Project | BusinessFlow + RoutePulse |
+| API Style | REST (NestJS + OpenAPI/Swagger) |
+| API Version | v1 |
+| Base Path | `/api/v1` |
+| Data Format | JSON |
+| Authentication | JWT Access Token (`Bearer`) + Rotating Refresh Cookie (`HttpOnly`) |
+| Authorization | RBAC (`module.resource.action`) |
+| Document Version | 1.1 |
+| Status | Approved (MVP API Specification) |
+
+---
+
+# 1. API Overview
+
+The application exposes REST APIs for the Core Platform, BusinessFlow and RoutePulse.
+
+The APIs provide communication between the frontend and backend.
+
+## 1.1 API Goals
+
+- Maintain consistent endpoint structures.
+- Provide secure access to application resources.
+- Enforce company-level data isolation.
+- Validate incoming requests.
+- Return consistent responses.
+- Support pagination and filtering.
+- Support reliable business workflows.
+- Maintain backward compatibility where practical.
+
+# 2. API Conventions
+
+## 2.1 Base URL
+
+All APIs use:
+
+/api/v1
+
+Example:
+
+/api/v1/businessflow/products
+
+## 2.2 HTTP Methods
+
+| Method | Purpose |
+|---|---|
+| GET | Retrieve resources |
+| POST | Create resources or execute actions |
+| PUT | Replace resources |
+| PATCH | Partially update resources |
+| DELETE | Delete resources where permitted |
+
+## 2.3 Resource Naming
+
+- Use plural resource names.
+- Use lowercase URLs.
+- Use hyphens for multiword resource names.
+- Avoid exposing internal database implementation details.
+
+Examples:
+
+/api/v1/companies
+/api/v1/company-memberships
+/api/v1/businessflow/products
+/api/v1/routepulse/deliveries
+
+## 2.4 Data Format
+
+Use JSON for request and response bodies.
+
+Content-Type:
+
+application/json
+
+# 3. Authentication and Session APIs
+
+Base path:
+
+/api/v1/auth
+
+Endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /register | Register user |
+| POST | /login | Authenticate user |
+| POST | /logout | End session |
+| GET | /me | Get authenticated user |
+| POST | /forgot-password | Request password reset |
+| POST | /reset-password | Reset password |
+| POST | /verify-email | Verify email |
+| POST | /refresh | Refresh credentials if the chosen strategy requires it |
+
+Protected endpoints use `Authorization: Bearer <accessToken>` (stateless against CSRF). Cookie-backed auth endpoints (`/api/v1/auth/refresh` and `/api/v1/auth/logout`) must enforce `SameSite=Lax` (or `Strict`) cookies plus `Origin`/`Referer` validation against CSRF.
+
+# 4. Core Platform APIs
+
+## 4.1 Company APIs
+
+Base path:
+
+/api/v1/companies
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | / | Create company |
+| GET | / | List accessible companies |
+| GET | /:companyId | Get company details |
+| PATCH | /:companyId | Update company |
+| GET | /current | Get active company |
+| PATCH | /current | Update active company context |
+
+Company access must be validated against the authenticated user's membership.
+
+## 4.2 Membership APIs
+
+Base path:
+
+/api/v1/companies/:companyId/memberships
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | / | List memberships |
+| POST | /invitations | Invite member |
+| GET | /:membershipId | Get membership |
+| PATCH | /:membershipId | Update membership |
+| DELETE | /:membershipId | Revoke membership |
+
+## 4.3 User APIs
+
+Base path:
+
+/api/v1/users
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /me | Get current user |
+| PATCH | /me | Update profile |
+| PATCH | /me/password | Change password |
+
+## 4.4 Role APIs
+
+Base path:
+
+/api/v1/companies/:companyId/roles
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | / | List roles |
+| POST | / | Create role |
+| GET | /:roleId | Get role |
+| PATCH | /:roleId | Update role |
+| DELETE | /:roleId | Delete role |
+| PUT | /:roleId/permissions | Assign permissions |
+
+## 4.5 Permission APIs
+
+Base path:
+
+/api/v1/permissions
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | / | List available permissions |
+
+Permission assignment and modification must be restricted to authorized users.
+
+# 5. BusinessFlow APIs
+
+All BusinessFlow endpoints use:
+
+/api/v1/businessflow
+
+## 5.1 Category APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /categories | List categories |
+| POST | /categories | Create category |
+| GET | /categories/:id | Get category |
+| PATCH | /categories/:id | Update category |
+| DELETE | /categories/:id | Delete category |
+
+## 5.2 Product APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /products | List products |
+| POST | /products | Create product |
+| GET | /products/:id | Get product |
+| PATCH | /products/:id | Update product |
+| DELETE | /products/:id | Delete product |
+| GET | /products/:id/variants | List variants |
+| POST | /products/:id/variants | Create variant |
+| PATCH | /products/:id/variants/:variantId | Update variant |
+| DELETE | /products/:id/variants/:variantId | Delete variant |
+| PATCH | /products/:id/default-variant | Change default variant |
+
+> **Design Note — Product & Variant Endpoints:**
+> `POST /products` supports creating a product along with its initial variant(s) in a single transaction (and auto-creates one internal default variant when `has_variants = false`). Subsequent updates stay split (`PATCH /products/:id`, `POST/PATCH/DELETE /products/:id/variants/...`, `PATCH /products/:id/default-variant`) so default-variant locks, SKU uniqueness, and inventory/order foreign-key integrity remain atomic and unambiguous.
+
+Default variant changes must validate the product's variant state and be performed transactionally.
+
+## 5.3 Warehouse APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /warehouses | List warehouses |
+| POST | /warehouses | Create warehouse |
+| GET | /warehouses/:id | Get warehouse |
+| PATCH | /warehouses/:id | Update warehouse |
+| DELETE | /warehouses/:id | Delete warehouse |
+
+## 5.4 Inventory APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /inventory | List inventory |
+| GET | /inventory/:id | Get inventory record |
+| GET | /inventory/movements | List stock movements |
+| POST | /inventory/adjustments | Adjust stock |
+| POST | /inventory/transfers | Create transfer |
+| GET | /inventory/transfers | List transfers |
+| GET | /inventory/transfers/:id | Get transfer |
+
+Inventory modifications must be validated and recorded through stock movements.
+
+## 5.5 Customer APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /customers | List customers |
+| POST | /customers | Create customer |
+| GET | /customers/:id | Get customer |
+| PATCH | /customers/:id | Update customer |
+| DELETE | /customers/:id | Delete customer |
+
+## 5.6 Supplier APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /suppliers | List suppliers |
+| POST | /suppliers | Create supplier |
+| GET | /suppliers/:id | Get supplier |
+| PATCH | /suppliers/:id | Update supplier |
+| DELETE | /suppliers/:id | Delete supplier |
+
+## 5.7 Purchase APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /purchase-orders | List purchase orders |
+| POST | /purchase-orders | Create purchase order |
+| GET | /purchase-orders/:id | Get purchase order |
+| PATCH | /purchase-orders/:id | Update purchase order |
+| POST | /purchase-orders/:id/confirm | Confirm purchase order |
+| POST | /purchase-orders/:id/receive | Receive purchased goods |
+| POST | /purchase-orders/:id/cancel | Cancel purchase order |
+
+Receiving goods must update inventory and stock movements consistently.
+
+## 5.8 Sales APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /sales-orders | List sales orders |
+| POST | /sales-orders | Create sales order |
+| GET | /sales-orders/:id | Get sales order |
+| PATCH | /sales-orders/:id | Update sales order |
+| POST | /sales-orders/:id/confirm | Confirm sales order |
+| POST | /sales-orders/:id/cancel | Cancel sales order |
+| GET | /sales-orders/:id/deliveries | List associated deliveries |
+
+Order confirmation must follow the inventory reservation and stock management rules.
+
+# 6. RoutePulse APIs
+
+All RoutePulse endpoints use:
+
+/api/v1/routepulse
+
+## 6.1 Driver APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /drivers | List drivers |
+| POST | /drivers | Create driver |
+| GET | /drivers/:id | Get driver |
+| PATCH | /drivers/:id | Update driver |
+| DELETE | /drivers/:id | Delete or deactivate driver |
+
+## 6.2 Vehicle APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /vehicles | List vehicles |
+| POST | /vehicles | Create vehicle |
+| GET | /vehicles/:id | Get vehicle |
+| PATCH | /vehicles/:id | Update vehicle |
+| DELETE | /vehicles/:id | Delete or deactivate vehicle |
+
+## 6.3 Route APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /routes | List routes |
+| POST | /routes | Create route |
+| GET | /routes/:id | Get route |
+| PATCH | /routes/:id | Update route |
+| DELETE | /routes/:id | Delete route |
+| GET | /routes/:id/stops | List route stops |
+| POST | /routes/:id/stops | Add route stop |
+| PATCH | /routes/:id/stops/:stopId | Update stop |
+| DELETE | /routes/:id/stops/:stopId | Remove stop |
+
+## 6.4 Delivery APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /deliveries | List deliveries |
+| POST | /deliveries | Create delivery |
+| GET | /deliveries/:id | Get delivery |
+| PATCH | /deliveries/:id | Update delivery |
+| POST | /deliveries/:id/assign | Assign driver and vehicle |
+| POST | /deliveries/:id/start | Start delivery |
+| POST | /deliveries/:id/complete | Complete delivery |
+| POST | /deliveries/:id/fail | Record failed delivery |
+| POST | /deliveries/:id/cancel | Cancel delivery |
+| POST | /deliveries/:id/proof-of-delivery | Submit delivery evidence |
+
+All delivery operations must validate the delivery lifecycle and assignment permissions.
+
+# 7. Cross-Module Integration APIs
+
+Cross-module operations should be coordinated through internal application services.
+
+They do not necessarily require public HTTP endpoints.
+
+Example workflow:
+
+1. BusinessFlow confirms a sales order.
+2. BusinessFlow makes the order eligible for delivery.
+3. RoutePulse validates the request through an agreed module interface.
+4. RoutePulse creates the delivery.
+5. RoutePulse manages delivery assignments and completion.
+6. BusinessFlow receives delivery status updates.
+
+The integration must support:
+- Company ownership validation.
+- Order eligibility validation.
+- Partial deliveries.
+- Duplicate prevention.
+- Reliable status synchronization.
+- Failure recovery.
+
+# 8. Request and Response Standards
+
+## 8.1 Successful Response
+
+Example:
+
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "name": "Example Product"
+  }
+}
+
+## 8.2 Error Response
+
+Example:
+
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The supplied information is invalid.",
+    "details": []
+  }
+}
+
+Error responses must not expose sensitive implementation details.
+
+### Standard Business Error Codes
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `VALIDATION_ERROR` | 422 | Request schema or field constraint failure |
+| `UNAUTHENTICATED` | 401 | Missing, expired, or invalid credentials/token |
+| `TENANT_ACCESS_DENIED` | 403 | User lacks active membership or `company_id` access |
+| `PERMISSION_DENIED` | 403 | User lacks required `module.resource.action` permission |
+| `RESOURCE_NOT_FOUND` | 404 | Record does not exist within the active company |
+| `INSUFFICIENT_STOCK` | 409 | Available stock is lower than requested reservation/transfer |
+| `INVALID_STATUS_TRANSITION` | 409 | Requested state change violates lifecycle rules |
+| `DEFAULT_VARIANT_REQUIRED` | 409 | Deleting/deactivating default variant without replacement |
+| `CONFLICTING_ASSIGNMENT` | 409 | Driver or vehicle has a conflicting active delivery |
+| `DUPLICATE_IDEMPOTENCY_KEY` | 409 | Same `Idempotency-Key` reused with a different payload |
+
+### Idempotency (`Idempotency-Key`)
+
+Critical retry-prone endpoints (`POST /sales-orders/:id/confirm`, `POST /purchase-orders/:id/receive`, `POST /routepulse/deliveries`) accept an optional `Idempotency-Key` header (UUID) scoped by `(company_id, endpoint, key)` so retried requests safely return the original result without duplicating stock movements or deliveries.
+
+## 8.3 HTTP Status Codes
+
+| Code | Meaning |
+|---|---|
+| 200 | Successful request |
+| 201 | Resource created |
+| 204 | Successful request without response body |
+| 400 | Invalid request |
+| 401 | Unauthenticated |
+| 403 | Forbidden |
+| 404 | Resource not found |
+| 409 | Business or resource conflict |
+| 422 | Validation failure |
+| 429 | Rate limit exceeded |
+| 500 | Internal server error |
+
+Use a consistent distinction between malformed requests, validation errors and business conflicts.
+
+# 9. Pagination, Filtering and Sorting
+
+List endpoints should support server-side pagination.
+
+Example:
+
+GET /api/v1/businessflow/products?page=1&limit=20
+
+Filtering example:
+
+GET /api/v1/businessflow/products?status=ACTIVE
+
+Sorting example:
+
+GET /api/v1/businessflow/products?sortBy=created_at&order=desc
+
+Requirements:
+- Validate pagination parameters (`page >= 1`, `1 <= limit <= 100`, default `limit = 20`).
+- Validate sorting fields against an explicit allowlist per resource.
+- Apply `company_id` filters before returning results.
+- Return pagination metadata:
+
+```json
+{
+  "success": true,
+  "data": [],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 0,
+    "totalPages": 0
+  }
+}
+```
+
+# 10. Authentication and Authorization
+
+All protected endpoints require authenticated access.
+
+The backend must verify:
+- User authentication.
+- Active company membership.
+- Required permission.
+- Resource ownership.
+- Valid business state.
+
+Frontend permission checks must never replace backend authorization.
+
+Use secure session handling, CSRF protection where applicable, and appropriate rate limits.
+
+# 11. Tenant Context
+
+Company-owned API requests must execute within an authorized tenant context.
+
+Rules:
+- Resolve the active company from authenticated membership.
+- Validate company membership.
+- Never trust arbitrary company IDs from request bodies.
+- Apply tenant filters to database queries.
+- Validate all related resources against the same company.
+- Prevent cross-tenant information leakage.
+
+# 12. Validation and Error Handling
+
+Every API endpoint must validate external input.
+
+Validation should include:
+- Required fields.
+- Data types.
+- Field lengths.
+- Numeric ranges.
+- Valid enum values.
+- Related resource ownership.
+- Business rule constraints.
+
+Use consistent error codes and response structures.
+
+# 13. API Documentation
+
+Use OpenAPI/Swagger to document APIs.
+
+Documentation should include:
+- Endpoint descriptions.
+- HTTP methods.
+- Authentication requirements.
+- Permission requirements.
+- Request schemas.
+- Response schemas.
+- Error responses.
+- Example requests.
+- Example responses.
+
+# 14. API Testing
+
+Automated tests should cover:
+
+- Authentication.
+- Authorization.
+- Tenant isolation.
+- Request validation.
+- Response structures.
+- Pagination.
+- Business rules.
+- Transaction failures.
+- Cross-module integration.
+- Error handling.
+
+# 15. API Design Rules
+
+1. Use consistent REST conventions.
+2. Keep controllers thin.
+3. Keep business logic in application and domain layers.
+4. Validate all external input.
+5. Enforce authorization on the backend.
+6. Enforce tenant isolation.
+7. Use consistent response and error structures.
+8. Use transactions for critical operations.
+9. Avoid unnecessary public endpoints for internal module communication.
+10. Document all significant API changes.
