@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T14:50:00+05:30
+updated: 2026-12-14T16:05:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T14:50:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 3 complete, Wave 4 next)
-**Plan:** `3-PLAN.md` & `4-PLAN.md` complete (4/13); next is Wave 4 (`5-PLAN.md` & `6-PLAN.md`)
+**Status:** in_progress (Wave 4 complete, Wave 5 next)
+**Plan:** `5-PLAN.md` & `6-PLAN.md` complete (6/13); next is Wave 5 (`7-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 3 (`3-PLAN.md` & `4-PLAN.md`): built `@workspace/shared` Zod contracts, API/error envelopes, and 10-role RBAC catalog (`8/8` Vitest tests passed) plus `@workspace/ui` Tailwind v4 light/dark design tokens, `ThemeProvider`, and 10 Radix UI primitives.
+Completed Phase 1 Wave 4 (`5-PLAN.md` & `6-PLAN.md`): built `@workspace/ui` operational composites + layout shell (`8/8` RTL tests passed) and `@workspace/api` 13-table Drizzle schema, inline RLS/triggers/`pgboss` migrations, `DatabaseService`, seed, and `NOBYPASSRLS` RLS integration suite (`7/7` tests passed against real PostgreSQL).
 
 ## Next Steps
 
-1. Commit Wave 3 (`git add` + `git commit`), then execute Wave 4 (`5-PLAN.md` UI operational composites & layouts + `6-PLAN.md` Drizzle 13-table Core schema, inline RLS migrations, and seed).
-2. Continue interactive execution through Waves 5–10, then run `/verify 1`.
+1. Commit Wave 4 (`git add` + `git commit`), then execute Wave 5 (`7-PLAN.md`: NestJS bootstrap, `nestjs-zod` envelopes/OpenAPI, `pg-boss` `migrate: false`, Mailpit mailer, and Outbox worker).
+2. Continue interactive execution through Waves 6–10, then run `/verify 1`.
 
 ## Active Decisions
 
