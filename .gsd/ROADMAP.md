@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-14T12:18:00+05:30
+updated: 2026-12-14T14:50:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 2 Complete, Wave 3 Next)
+> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 3 Complete, Wave 4 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -27,8 +27,8 @@ updated: 2026-12-14T12:18:00+05:30
 **Plans:**
 - [x] `1-PLAN.md` (Wave 1): Git init, pnpm enablement, root workspace config, and Docker Compose
 - [x] `2-PLAN.md` (Wave 2): Workspace package manifests, strict TS configs, and `pnpm-lock.yaml`
-- [ ] `3-PLAN.md` (Wave 3): Zod-first shared contracts, error envelopes, and RBAC catalog in `packages/shared`
-- [ ] `4-PLAN.md` (Wave 3): Light/dark design tokens, ThemeProvider, and Radix primitives in `packages/ui`
+- [x] `3-PLAN.md` (Wave 3): Zod-first shared contracts, error envelopes, and RBAC catalog in `packages/shared`
+- [x] `4-PLAN.md` (Wave 3): Light/dark design tokens, ThemeProvider, and Radix primitives in `packages/ui`
 - [ ] `5-PLAN.md` (Wave 4): Shared UI operational composites, shell layouts, and RTL tests in `packages/ui`
 - [ ] `6-PLAN.md` (Wave 4): Drizzle 13-table Core schema, inline RLS/trigger/`pg-boss` migrations, seed, and RLS tests
 - [ ] `7-PLAN.md` (Wave 5): NestJS bootstrap, `nestjs-zod`/OpenAPI, `pg-boss` (`migrate: false`), Mailpit, Outbox worker
@@ -66,7 +66,7 @@ updated: 2026-12-14T12:18:00+05:30
 
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
-| 1 | 🔄 | 13 | 15% |
+| 1 | 🔄 | 13 | 31% |
 | 2 | ⬜ | TBD | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

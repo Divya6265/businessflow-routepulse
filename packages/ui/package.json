@@ -4,7 +4,8 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
-    "./styles/globals.css": "./src/styles/globals.css"
+    "./styles/globals.css": "./src/tokens/globals.css",
+    "./tokens/globals.css": "./src/tokens/globals.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
