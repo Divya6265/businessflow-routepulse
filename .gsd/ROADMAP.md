@@ -1,13 +1,13 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-13T21:45:00+05:30
+updated: 2026-12-14T12:07:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 1 - Foundation & Core Platform (Planned — Ready for `/execute 1`)
-> **Status:** ready for execution
+> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 1 Complete, Wave 2 Next)
+> **Status:** in_progress
 
 ## Must-Haves (from SPEC)
 
@@ -25,7 +25,7 @@ updated: 2026-12-13T21:45:00+05:30
 **Status:** ⬜ Not Started
 **Objective:** Bootstrap the `pnpm` monorepo, Docker Compose, NestJS + Drizzle + PostgreSQL RLS foundation, authentication, company management/switching, RBAC, audit logs, and shared UI shell (`packages/ui`).
 **Plans:**
-- [ ] `1-PLAN.md` (Wave 1): Git init, pnpm enablement, root workspace config, and Docker Compose
+- [x] `1-PLAN.md` (Wave 1): Git init, pnpm enablement, root workspace config, and Docker Compose
 - [ ] `2-PLAN.md` (Wave 2): Workspace package manifests, strict TS configs, and `pnpm-lock.yaml`
 - [ ] `3-PLAN.md` (Wave 3): Zod-first shared contracts, error envelopes, and RBAC catalog in `packages/shared`
 - [ ] `4-PLAN.md` (Wave 3): Light/dark design tokens, ThemeProvider, and Radix primitives in `packages/ui`
@@ -66,7 +66,7 @@ updated: 2026-12-13T21:45:00+05:30
 
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
-| 1 | ⬜ | 13 | 0% |
+| 1 | 🔄 | 13 | 8% |
 | 2 | ⬜ | TBD | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

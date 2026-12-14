@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13T21:45:00+05:30
+updated: 2026-12-14T12:07:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-13T21:45:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** Ready for execution
-**Plan:** 13 plans across 10 waves (`.gsd/phases/1/1-PLAN.md` – `13-PLAN.md`)
+**Status:** in_progress (Wave 1 complete, Wave 2 next)
+**Plan:** `1-PLAN.md` complete (1/13); next is `2-PLAN.md` (Wave 2)
 
 ## Last Action
 
-Completed Phase 1 research (`.gsd/phases/1/RESEARCH.md`) and created 13 atomic plans across 10 waves in `.gsd/phases/1/` (plan-checker passed after 2 iterations). Git repo is not initialized yet (`git init` is Task 1 of `1-PLAN.md`).
+Completed Phase 1 Wave 1 (`1-PLAN.md`): initialized Git + `pnpm` workspace configs, started Docker Compose (`bf_rp_postgres` on port `5433` to avoid native `postgresql-x64-19` on `5432`, `bf_rp_minio` + `businessflow-dev` bucket, `bf_rp_mailpit`), and verified `app_runtime` (`rolsuper = f`, `rolbypassrls = f`, `pgboss_usage = t`).
 
 ## Next Steps
 
-1. Run `/execute 1` to execute Phase 1 plans (starting with `1-PLAN.md` wave 1: `git init`, `pnpm`, workspace config, Docker Compose).
-2. Run `/verify 1` after execution to confirm builds, RLS isolation, and Playwright smoke tests before moving to Phase 2.
+1. Execute Wave 2 (`2-PLAN.md`: workspace package manifests, strict TS configs, and `pnpm-lock.yaml`).
+2. Continue interactive execution through Waves 3–10, then run `/verify 1`.
 
 ## Active Decisions
 
