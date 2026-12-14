@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T12:07:00+05:30
+updated: 2026-12-14T12:18:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T12:07:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 1 complete, Wave 2 next)
-**Plan:** `1-PLAN.md` complete (1/13); next is `2-PLAN.md` (Wave 2)
+**Status:** in_progress (Wave 2 complete, Wave 3 next)
+**Plan:** `2-PLAN.md` complete (2/13); next is Wave 3 (`3-PLAN.md` & `4-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 1 (`1-PLAN.md`): initialized Git + `pnpm` workspace configs, started Docker Compose (`bf_rp_postgres` on port `5433` to avoid native `postgresql-x64-19` on `5432`, `bf_rp_minio` + `businessflow-dev` bucket, `bf_rp_mailpit`), and verified `app_runtime` (`rolsuper = f`, `rolbypassrls = f`, `pgboss_usage = t`).
+Completed Phase 1 Wave 2 (`2-PLAN.md`): scaffolded `@workspace/shared`, `@workspace/ui`, `@workspace/api`, and `@workspace/web`, enabled `pnpm.onlyBuiltDependencies` (`@swc/core`, `argon2`, `esbuild`), locked `pnpm-lock.yaml`, and verified `pnpm install --frozen-lockfile`, `pnpm -r typecheck`, and `pnpm -r lint`.
 
 ## Next Steps
 
-1. Execute Wave 2 (`2-PLAN.md`: workspace package manifests, strict TS configs, and `pnpm-lock.yaml`).
-2. Continue interactive execution through Waves 3–10, then run `/verify 1`.
+1. Commit Wave 2 (`git add` + `git commit`), then execute Wave 3 (`3-PLAN.md` shared Zod contracts + RBAC catalog and `4-PLAN.md` Tailwind v4 design tokens + Radix primitives).
+2. Continue interactive execution through Waves 4–10, then run `/verify 1`.
 
 ## Active Decisions
 
