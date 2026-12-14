@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T16:45:00+05:30
+updated: 2026-12-14T17:16:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T16:45:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 5 complete, Wave 6 next)
-**Plan:** `7-PLAN.md` complete (7/13); next is Wave 6 (`8-PLAN.md`)
+**Status:** in_progress (Wave 6 complete, Wave 7 next)
+**Plan:** `8-PLAN.md` complete (8/13); next is Wave 7 (`9-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 5 (`7-PLAN.md`): bootstrapped NestJS `/api/v1` with `nestjs-zod` envelopes/OpenAPI (`cleanupOpenApiDoc`), `GET /api/v1/health`, `pg-boss` v12 (`migrate: false`), Mailpit `MailService`, and transactional `OutboxWorker` (`typecheck`, `nest build`, `lint`, and `3/3` `outbox-mail.spec.ts` tests passed).
+Completed Phase 1 Wave 6 (`8-PLAN.md`): implemented Argon2id Auth with strict email verification, 15m JWT, atomic rotating refresh cookies + family reuse revocation, CSRF `Origin` guard, `UsersModule` self-service/sessions, `AuditLogsService`, and verified `7/7` Supertest security tests (`auth-security.spec.ts`), `typecheck`, `nest build`, and `lint`.
 
 ## Next Steps
 
-1. Commit Wave 5 (`git add` + `git commit`), then execute Wave 6 (`8-PLAN.md`: Auth, strict email verification, 15m JWT, atomic rotating refresh cookies, CSRF Origin check, Users self-service, and `AuditLogsService`).
-2. Continue interactive execution through Waves 7–10, then run `/verify 1`.
+1. Commit Wave 6 (`git add` + `git commit`), then execute Wave 7 (`9-PLAN.md`: `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, and cross-tenant isolation tests).
+2. Continue interactive execution through Waves 8–10, then run `/verify 1`.
 
 ## Active Decisions
 
