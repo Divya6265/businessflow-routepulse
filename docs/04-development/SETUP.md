@@ -143,13 +143,14 @@ CORS_ORIGIN=http://localhost:3000
 #### Database (Owner / Migration Role vs `NOBYPASSRLS` Runtime Role)
 
 ```env
-MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/businessflow_routepulse
-DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5433/businessflow_routepulse
-TEST_MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/businessflow_routepulse_test
-TEST_DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5433/businessflow_routepulse_test
+POSTGRES_PORT=5432
+MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/businessflow_routepulse
+DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5432/businessflow_routepulse
+TEST_MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/businessflow_routepulse_test
+TEST_DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5432/businessflow_routepulse_test
 ```
 
-> Note: `docker-compose.yml` maps PostgreSQL 16 to `5433` on the host (`POSTGRES_PORT=5433`) to avoid port conflicts if native PostgreSQL is installed on `5432`.
+> Note: `docker-compose.yml` binds `${POSTGRES_PORT:-5432}:5432`. If native PostgreSQL already occupies port `5432` on your machine, set `POSTGRES_PORT=5433` in `.env` and update the ports in those four URLs to `5433`.
 
 #### Authentication & Session Secrets
 
