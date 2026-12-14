@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { extractTokenFromEmail, waitForMailpitMessage } from '../helpers/mailpit';
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(
-  /\/+$/,
-  '',
-);
+const API_BASE_URL = (
+  process.env.E2E_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://localhost:4100/api/v1'
+).replace(/\/+$/, '');
 
 test.describe('Phase 1 Core Platform End-to-End Flow', () => {
   test('verifies Mailpit email gate, Company A/B isolation, invitation acceptance, RBAC enforcement, audit logs, theme persistence, and logout', async ({
