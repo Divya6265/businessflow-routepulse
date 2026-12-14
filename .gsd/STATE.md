@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T17:25:00+05:30
+updated: 2026-12-14T18:15:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T17:25:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 7 complete, Wave 8 next)
-**Plan:** `9-PLAN.md` complete (9/13); next is Wave 8 (`10-PLAN.md` & `11-PLAN.md`)
+**Status:** in_progress (Wave 8 complete, Wave 9 next)
+**Plan:** `10-PLAN.md` & `11-PLAN.md` complete (11/13); next is Wave 9 (`12-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 7 (`9-PLAN.md`): implemented `TenantContextGuard` (`X-Company-Id` + session fallback), `PermissionsGuard`, `CompaniesModule` onboarding/switching/CRUD, tenant-scoped `AuditLogsController`, enriched `/auth/me`, and verified `4/4` `tenant-companies.spec.ts` isolation tests, `typecheck`, `nest build`, and `lint`.
+Completed Phase 1 Wave 8 (`10-PLAN.md` & `11-PLAN.md`): implemented `MembershipsModule`, Outbox/Mailpit invitations + `/invitations/accept`, `RolesModule` + `PermissionsController` (`3/3` `memberships-rbac.spec.ts` tests passed), and `apps/web` Tailwind v4 + single-flight `api-client.ts` + `AuthProvider` + 6 Auth/Invitation pages (`5/5` `auth-client.test.tsx` tests, web typecheck & lint passed).
 
 ## Next Steps
 
-1. Commit Wave 7 (`git add` + `git commit`), then execute Wave 8 (`10-PLAN.md`: Memberships, Invitations, Roles/Permissions API + `11-PLAN.md`: Next.js Tailwind v4 `@workspace/ui`, single-flight refresh client, `AuthProvider`, and public Auth/Invitation pages).
-2. Continue interactive execution through Waves 9–10, then run `/verify 1`.
+1. Commit Wave 8 (`git add` + `git commit`), then execute Wave 9 (`12-PLAN.md`: Authenticated Core App Shell, company onboarding, Dashboard, Company Profile, Team/Roles, Audit Logs, Settings, RTL tests, and `next build`).
+2. Execute Wave 10 (`13-PLAN.md`: Playwright Phase 1 E2E suite, `SETUP.md` sync, and full CI gate), then run `/verify 1`.
 
 ## Active Decisions
 

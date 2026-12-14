@@ -15,6 +15,8 @@ import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { HealthController } from './modules/health/health.controller';
+import { MembershipsModule } from './modules/memberships/memberships.module';
+import { RolesModule } from './modules/roles/roles.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -33,6 +35,8 @@ import { UsersModule } from './modules/users/users.module';
     AuthModule,
     UsersModule,
     CompaniesModule,
+    MembershipsModule,
+    RolesModule,
   ],
   controllers: [HealthController],
   providers: [
