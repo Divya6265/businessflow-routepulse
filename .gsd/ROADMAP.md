@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-14T17:16:00+05:30
+updated: 2026-12-14T17:25:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 6 Complete, Wave 7 Next)
+> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 7 Complete, Wave 8 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -33,7 +33,7 @@ updated: 2026-12-14T17:16:00+05:30
 - [x] `6-PLAN.md` (Wave 4): Drizzle 13-table Core schema, inline RLS/trigger/`pg-boss` migrations, seed, and RLS tests
 - [x] `7-PLAN.md` (Wave 5): NestJS bootstrap, `nestjs-zod`/OpenAPI, `pg-boss` (`migrate: false`), Mailpit, Outbox worker
 - [x] `8-PLAN.md` (Wave 6): Auth (Argon2id, strict email verification, 15m JWT, rotating refresh), Users, AuditLogsService
-- [ ] `9-PLAN.md` (Wave 7): `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, isolation tests
+- [x] `9-PLAN.md` (Wave 7): `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, isolation tests
 - [ ] `10-PLAN.md` (Wave 8): `MembershipsModule`, Outbox invitations, Roles/Permissions API, RBAC security tests
 - [ ] `11-PLAN.md` (Wave 8): Next.js `@workspace/ui` wiring, single-flight refresh API client, `AuthProvider`, Auth pages
 - [ ] `12-PLAN.md` (Wave 9): Authenticated Core App Shell, onboarding, Dashboard, Company/Team/Roles/Audit Logs/Settings
@@ -66,7 +66,7 @@ updated: 2026-12-14T17:16:00+05:30
 
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
-| 1 | 🔄 | 13 | 62% |
+| 1 | 🔄 | 13 | 69% |
 | 2 | ⬜ | TBD | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T17:16:00+05:30
+updated: 2026-12-14T17:25:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T17:16:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 6 complete, Wave 7 next)
-**Plan:** `8-PLAN.md` complete (8/13); next is Wave 7 (`9-PLAN.md`)
+**Status:** in_progress (Wave 7 complete, Wave 8 next)
+**Plan:** `9-PLAN.md` complete (9/13); next is Wave 8 (`10-PLAN.md` & `11-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 6 (`8-PLAN.md`): implemented Argon2id Auth with strict email verification, 15m JWT, atomic rotating refresh cookies + family reuse revocation, CSRF `Origin` guard, `UsersModule` self-service/sessions, `AuditLogsService`, and verified `7/7` Supertest security tests (`auth-security.spec.ts`), `typecheck`, `nest build`, and `lint`.
+Completed Phase 1 Wave 7 (`9-PLAN.md`): implemented `TenantContextGuard` (`X-Company-Id` + session fallback), `PermissionsGuard`, `CompaniesModule` onboarding/switching/CRUD, tenant-scoped `AuditLogsController`, enriched `/auth/me`, and verified `4/4` `tenant-companies.spec.ts` isolation tests, `typecheck`, `nest build`, and `lint`.
 
 ## Next Steps
 
-1. Commit Wave 6 (`git add` + `git commit`), then execute Wave 7 (`9-PLAN.md`: `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, and cross-tenant isolation tests).
-2. Continue interactive execution through Waves 8–10, then run `/verify 1`.
+1. Commit Wave 7 (`git add` + `git commit`), then execute Wave 8 (`10-PLAN.md`: Memberships, Invitations, Roles/Permissions API + `11-PLAN.md`: Next.js Tailwind v4 `@workspace/ui`, single-flight refresh client, `AuthProvider`, and public Auth/Invitation pages).
+2. Continue interactive execution through Waves 9–10, then run `/verify 1`.
 
 ## Active Decisions
 

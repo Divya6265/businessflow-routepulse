@@ -14,6 +14,7 @@ import { Throttle } from '@nestjs/throttler';
 import { getEnv } from '../../common/config/env.config';
 import { AuthenticatedUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { SkipTenant } from '../../common/decorators/skip-tenant.decorator';
 import { CsrfOriginGuard } from '../../common/guards/csrf-origin.guard';
 import {
   ForgotPasswordDto,
@@ -73,6 +74,7 @@ function getRefreshCookieOptions(includeMaxAge: boolean): CookieOptions {
 }
 
 @ApiTags('Auth')
+@SkipTenant()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -183,7 +185,16 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get authenticated user, active company, memberships, and permissions' })
-  async me(@CurrentUser() currentUser: AuthenticatedUser) {
-    return this.authService.getMe(currentUser.userId, currentUser.sessionId);
+  async me(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Req() req: RequestWithCookiesAndHeaders,
+  ) {
+    const rawHeader = req.headers?.['x-company-id'];
+    const headerCompanyId = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+    const normalized =
+      headerCompanyId && /^[0-9a-f-]{36}$/i.test(headerCompanyId.trim())
+        ? headerCompanyId.trim()
+        : undefined;
+    return this.authService.getMe(currentUser.userId, currentUser.sessionId, normalized);
   }
 }

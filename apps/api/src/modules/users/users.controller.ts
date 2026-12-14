@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedUser, CurrentUser } from '../../common/decorators/current-user.decorator';
+import { SkipTenant } from '../../common/decorators/skip-tenant.decorator';
 import { ParseUuidPipe } from '../../common/pipes/parse-uuid.pipe';
 import { ChangePasswordDto, UpdateProfileDto } from './users.dto';
 import { UsersService } from './users.service';
@@ -18,6 +19,7 @@ function getIp(req: RequestWithIp): string | null {
 
 @ApiTags('Users')
 @ApiBearerAuth()
+@SkipTenant()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

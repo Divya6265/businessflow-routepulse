@@ -652,7 +652,11 @@ export class AuthService {
     return { reset: true };
   }
 
-  async getMe(userId: string, sessionId: string): Promise<AuthMeResponse> {
+  async getMe(
+    userId: string,
+    sessionId: string,
+    headerCompanyId?: string,
+  ): Promise<AuthMeResponse> {
     const [sessionRow] = await this.databaseService.runSystemTransaction((tx) =>
       tx
         .select({ activeCompanyId: userSessions.activeCompanyId })
@@ -690,7 +694,10 @@ export class AuthService {
         ),
     );
 
-    const activeCompanyId = sessionRow?.activeCompanyId ?? null;
+    const accessibleIds = new Set(membershipRows.map((m) => m.companyId));
+    const candidateCompanyId = headerCompanyId ?? sessionRow?.activeCompanyId ?? null;
+    const activeCompanyId =
+      candidateCompanyId && accessibleIds.has(candidateCompanyId) ? candidateCompanyId : null;
     const memberships: AuthMembershipContext[] = [];
     const permissionSet = new Set<string>();
 
