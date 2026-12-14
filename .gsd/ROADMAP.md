@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-14T18:15:00+05:30
+updated: 2026-12-14T18:28:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 8 Complete, Wave 9 Next)
+> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 9 Complete, Wave 10 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -36,7 +36,7 @@ updated: 2026-12-14T18:15:00+05:30
 - [x] `9-PLAN.md` (Wave 7): `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, isolation tests
 - [x] `10-PLAN.md` (Wave 8): `MembershipsModule`, Outbox invitations, Roles/Permissions API, RBAC security tests
 - [x] `11-PLAN.md` (Wave 8): Next.js `@workspace/ui` wiring, single-flight refresh API client, `AuthProvider`, Auth pages
-- [ ] `12-PLAN.md` (Wave 9): Authenticated Core App Shell, onboarding, Dashboard, Company/Team/Roles/Audit Logs/Settings
+- [x] `12-PLAN.md` (Wave 9): Authenticated Core App Shell, onboarding, Dashboard, Company/Team/Roles/Audit Logs/Settings
 - [ ] `13-PLAN.md` (Wave 10): Playwright Phase 1 E2E suite, `SETUP.md` sync, and full workspace CI verification gate
 
 ---
@@ -66,7 +66,7 @@ updated: 2026-12-14T18:15:00+05:30
 
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
-| 1 | 🔄 | 13 | 85% |
+| 1 | 🔄 | 13 | 92% |
 | 2 | ⬜ | TBD | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |
