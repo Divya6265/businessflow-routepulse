@@ -54,6 +54,8 @@ export function EditMembershipDialog({
     control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<UpdateMembershipInput>({
     resolver: zodResolver(UpdateMembershipSchema),
@@ -63,15 +65,29 @@ export function EditMembershipDialog({
     },
   });
 
+  const lastOpenedMembershipIdRef = React.useRef<string | null>(null);
+
   React.useEffect(() => {
-    if (open && membership) {
+    if (open && membership && lastOpenedMembershipIdRef.current !== membership.id) {
+      lastOpenedMembershipIdRef.current = membership.id;
       setServerError(null);
       reset({
         status: membership.status === 'REVOKED' ? 'ACTIVE' : membership.status,
         roleId: membership.roles[0]?.id ?? roles[0]?.id,
       });
+    } else if (!open) {
+      lastOpenedMembershipIdRef.current = null;
     }
   }, [open, membership, roles, reset]);
+
+  React.useEffect(() => {
+    if (open && membership && !getValues('roleId')) {
+      const fallbackRoleId = membership.roles[0]?.id ?? roles[0]?.id;
+      if (fallbackRoleId) {
+        setValue('roleId', fallbackRoleId);
+      }
+    }
+  }, [open, membership, roles, getValues, setValue]);
 
   const roleOptions = roles.map((role) => ({
     value: role.id,

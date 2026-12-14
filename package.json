@@ -14,7 +14,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,yml,yaml}\" --ignore-path .gitignore",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,yml,yaml}\" --ignore-path .gitignore",
     "test": "pnpm -r --if-present test",
-    "test:e2e": "pnpm -r --if-present test:e2e",
+    "test:e2e": "playwright test",
     "build": "pnpm -r --if-present build",
     "db:generate": "pnpm --filter ./apps/api db:generate",
     "db:migrate": "pnpm --filter ./apps/api db:migrate",

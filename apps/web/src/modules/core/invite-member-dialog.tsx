@@ -50,6 +50,8 @@ export function InviteMemberDialog({
     control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<InviteMemberInput>({
     resolver: zodResolver(InviteMemberSchema),
@@ -59,15 +61,24 @@ export function InviteMemberDialog({
     },
   });
 
+  const wasOpenRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
       setServerError(null);
       reset({
         email: '',
         roleId: defaultRoleId,
       });
     }
+    wasOpenRef.current = open;
   }, [open, defaultRoleId, reset]);
+
+  React.useEffect(() => {
+    if (open && defaultRoleId && !getValues('roleId')) {
+      setValue('roleId', defaultRoleId);
+    }
+  }, [open, defaultRoleId, getValues, setValue]);
 
   const roleOptions = roles.map((role) => ({
     value: role.id,

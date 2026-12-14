@@ -128,42 +128,48 @@ Configure the required environment variables.
 
 ### Environment Variables
 
-The following is a conceptual list. Exact variable names must match the implementation.
+Exact variable names match `.env.example` and `apps/api/src/common/config/env.config.ts`:
 
 #### Application
 
 ```env
-APP_NAME=BusinessFlow-RoutePulse
-APP_ENV=development
-APP_URL=http://localhost:<APP_PORT>
-PORT=<APP_PORT>
+NODE_ENV=development
+PORT=4000
+APP_URL=http://localhost:3000
+API_URL=http://localhost:4000
+CORS_ORIGIN=http://localhost:3000
 ```
 
-#### Database
+#### Database (Owner / Migration Role vs `NOBYPASSRLS` Runtime Role)
 
 ```env
-DATABASE_URL=<POSTGRESQL_CONNECTION_STRING>
+MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/businessflow_routepulse
+DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5433/businessflow_routepulse
+TEST_MIGRATION_DATABASE_URL=postgresql://postgres:postgres@localhost:5433/businessflow_routepulse_test
+TEST_DATABASE_URL=postgresql://app_runtime:app_runtime_dev@localhost:5433/businessflow_routepulse_test
 ```
 
-#### Authentication
+> Note: `docker-compose.yml` maps PostgreSQL 16 to `5433` on the host (`POSTGRES_PORT=5433`) to avoid port conflicts if native PostgreSQL is installed on `5432`.
+
+#### Authentication & Session Secrets
 
 ```env
-AUTH_SECRET=<LOCAL_DEVELOPMENT_SECRET>
+JWT_ACCESS_SECRET=change-me-dev-jwt-access-secret-at-least-32-chars
+COOKIE_SECRET=change-me-dev-cookie-secret-at-least-32-chars
 ```
 
-#### Optional Services
+#### Email / SMTP (Mailpit) & Object Storage (MinIO)
 
 ```env
-REDIS_URL=
-EMAIL_HOST=
-EMAIL_PORT=
-EMAIL_USERNAME=
-EMAIL_PASSWORD=
-STORAGE_PROVIDER=
-STORAGE_BUCKET=
-```
+SMTP_HOST=localhost
+SMTP_PORT=1025
+SMTP_FROM=no-reply@businessflow.local
 
-Only configure services that are actually implemented.
+S3_ENDPOINT=http://localhost:9000
+S3_BUCKET=businessflow-dev
+S3_ACCESS_KEY=minioadmin
+S3_SECRET_KEY=minioadmin
+```
 
 ### Environment Security Rules
 
@@ -184,30 +190,33 @@ All company-owned records must follow the tenant isolation rules documented in:
 
 `docs/02-architecture/MULTI_TENANCY.md`
 
-### Create the Database
+### Create the Database & Roles
 
-Create a local PostgreSQL database for development.
+Start the local Docker infrastructure (`PostgreSQL 16`, `MinIO`, and `Mailpit`):
 
-Example:
-
-```sql
-CREATE DATABASE businessflow_routepulse;
+```bash
+docker compose up -d
 ```
 
-Configure the database connection in the environment file.
+On startup, `postgres/init/01-roles.sql` automatically creates:
+- `businessflow_routepulse` and `businessflow_routepulse_test` databases
+- `app_runtime` (`NOBYPASSRLS`) non-superuser runtime role
+- `pgboss` schema with `USAGE` privileges for `app_runtime`
 
 ### Database Migrations
 
-Run the project's migration command after dependencies and database configuration are ready.
+Apply migrations cleanly to both development and test databases:
 
-Migrations should:
+```bash
+pnpm db:migrate
+pnpm db:migrate:test
+```
 
-- Create required tables.
-- Define primary and foreign keys.
-- Create indexes.
-- Add tenant-related constraints.
-- Define appropriate unique constraints.
-- Add database-level safeguards for important business rules.
+Migrations:
+- Create required tables, primary/foreign keys, indexes, and unique constraints
+- Enable & force PostgreSQL Row-Level Security (`ENABLE` / `FORCE ROW LEVEL SECURITY`)
+- Install `app_user_has_membership` (`SECURITY DEFINER`) and trigger safeguards
+- Provision `pg-boss` tables (`migrate: false` at API runtime)
 
 Never modify the production database manually to bypass migrations.
 
@@ -269,29 +278,21 @@ Do not create hardcoded production credentials or default administrator password
 
 ## 8. Running the Application
 
-Start the required development services, including PostgreSQL and any optional infrastructure required by the implementation.
-
-Install project dependencies.
-
-Run database migrations.
-
-Run development seed data if needed.
-
-Start the application using the development command defined in the project's package configuration.
-
-Example command placeholder:
+Start the infrastructure and applications:
 
 ```bash
-<PACKAGE_MANAGER> <DEV_COMMAND>
+docker compose up -d
+pnpm install --frozen-lockfile
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
 ```
 
-Once running, access the application at:
-
-```text
-http://localhost:<APP_PORT>
-```
-
-The actual URL and port must match the project configuration.
+Once running:
+- Web app (`Next.js`): `http://localhost:3000`
+- REST API (`NestJS`): `http://localhost:4000/api/v1` (Swagger UI: `http://localhost:4000/api/docs`)
+- Mailpit Inbox UI: `http://localhost:8025`
+- MinIO Console: `http://localhost:9001`
 
 ---
 
@@ -353,7 +354,19 @@ Test important user workflows:
 11. Complete the delivery.
 12. Verify the delivery status in BusinessFlow.
 
-Use the actual test commands configured by the project.
+Use the configured workspace commands before merging changes:
+
+```bash
+pnpm -r typecheck
+pnpm -r lint
+pnpm --filter @workspace/shared test
+pnpm --filter @workspace/ui test
+pnpm --filter @workspace/api test
+pnpm --filter @workspace/web test
+pnpm -r build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
 ---
 
