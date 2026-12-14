@@ -69,6 +69,7 @@ export async function resetTestDb(): Promise<void> {
         RESTART IDENTITY CASCADE
       `);
       await tx.execute(sql`DELETE FROM public.roles WHERE company_id IS NOT NULL`);
+      await tx.execute(sql`DELETE FROM pgboss.job`);
       await seedSystemRbac(tx);
     });
   } finally {

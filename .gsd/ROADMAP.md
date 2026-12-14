@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-14T16:05:00+05:30
+updated: 2026-12-14T16:45:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 4 Complete, Wave 5 Next)
+> **Current Phase:** 1 - Foundation & Core Platform (In Progress — Wave 5 Complete, Wave 6 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -31,7 +31,7 @@ updated: 2026-12-14T16:05:00+05:30
 - [x] `4-PLAN.md` (Wave 3): Light/dark design tokens, ThemeProvider, and Radix primitives in `packages/ui`
 - [x] `5-PLAN.md` (Wave 4): Shared UI operational composites, shell layouts, and RTL tests in `packages/ui`
 - [x] `6-PLAN.md` (Wave 4): Drizzle 13-table Core schema, inline RLS/trigger/`pg-boss` migrations, seed, and RLS tests
-- [ ] `7-PLAN.md` (Wave 5): NestJS bootstrap, `nestjs-zod`/OpenAPI, `pg-boss` (`migrate: false`), Mailpit, Outbox worker
+- [x] `7-PLAN.md` (Wave 5): NestJS bootstrap, `nestjs-zod`/OpenAPI, `pg-boss` (`migrate: false`), Mailpit, Outbox worker
 - [ ] `8-PLAN.md` (Wave 6): Auth (Argon2id, strict email verification, 15m JWT, rotating refresh), Users, AuditLogsService
 - [ ] `9-PLAN.md` (Wave 7): `TenantContextGuard`, `PermissionsGuard`, `CompaniesModule`, `AuditLogsController`, isolation tests
 - [ ] `10-PLAN.md` (Wave 8): `MembershipsModule`, Outbox invitations, Roles/Permissions API, RBAC security tests
@@ -66,7 +66,7 @@ updated: 2026-12-14T16:05:00+05:30
 
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
-| 1 | 🔄 | 13 | 46% |
+| 1 | 🔄 | 13 | 54% |
 | 2 | ⬜ | TBD | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

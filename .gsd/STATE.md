@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T16:05:00+05:30
+updated: 2026-12-14T16:45:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-14T16:05:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 1 - Foundation & Core Platform
-**Status:** in_progress (Wave 4 complete, Wave 5 next)
-**Plan:** `5-PLAN.md` & `6-PLAN.md` complete (6/13); next is Wave 5 (`7-PLAN.md`)
+**Status:** in_progress (Wave 5 complete, Wave 6 next)
+**Plan:** `7-PLAN.md` complete (7/13); next is Wave 6 (`8-PLAN.md`)
 
 ## Last Action
 
-Completed Phase 1 Wave 4 (`5-PLAN.md` & `6-PLAN.md`): built `@workspace/ui` operational composites + layout shell (`8/8` RTL tests passed) and `@workspace/api` 13-table Drizzle schema, inline RLS/triggers/`pgboss` migrations, `DatabaseService`, seed, and `NOBYPASSRLS` RLS integration suite (`7/7` tests passed against real PostgreSQL).
+Completed Phase 1 Wave 5 (`7-PLAN.md`): bootstrapped NestJS `/api/v1` with `nestjs-zod` envelopes/OpenAPI (`cleanupOpenApiDoc`), `GET /api/v1/health`, `pg-boss` v12 (`migrate: false`), Mailpit `MailService`, and transactional `OutboxWorker` (`typecheck`, `nest build`, `lint`, and `3/3` `outbox-mail.spec.ts` tests passed).
 
 ## Next Steps
 
-1. Commit Wave 4 (`git add` + `git commit`), then execute Wave 5 (`7-PLAN.md`: NestJS bootstrap, `nestjs-zod` envelopes/OpenAPI, `pg-boss` `migrate: false`, Mailpit mailer, and Outbox worker).
-2. Continue interactive execution through Waves 6–10, then run `/verify 1`.
+1. Commit Wave 5 (`git add` + `git commit`), then execute Wave 6 (`8-PLAN.md`: Auth, strict email verification, 15m JWT, atomic rotating refresh cookies, CSRF Origin check, Users self-service, and `AuditLogsService`).
+2. Continue interactive execution through Waves 7–10, then run `/verify 1`.
 
 ## Active Decisions
 
