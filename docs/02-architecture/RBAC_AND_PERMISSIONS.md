@@ -117,7 +117,7 @@ Permissions:
 - Create sales orders.
 - Create invoices where permitted.
 - View assigned sales records.
-- Process authorized sales returns.
+- View authorized warehouses (required when selecting `warehouse_id` on Sales Orders).
 
 ### Purchase Staff
 
@@ -184,71 +184,54 @@ Examples:
 - inventory.stock.adjust
 - sales.order.create
 - sales.order.approve
+- sales.order.cancel
 - purchases.order.create
-- finance.invoice.view
-- finance.payment.create
+- purchases.order.approve
+- purchases.order.receive
+- purchases.order.cancel
 - routepulse.delivery.view
 - routepulse.delivery.assign
 - routepulse.delivery.update_status
 - routepulse.driver.manage
 - routepulse.vehicle.manage
-- reports.sales.view
-- reports.financial.view
+- reports.businessflow.view
+- routepulse.report.view
 - settings.company.update
 - users.membership.manage
 - roles.permission.manage
+
+*(Financial invoicing/payments/expenses permissions are deferred post-MVP and excluded from the Phase 2 seeded catalog.)*
 
 ## 5. Module Structure
 
 ### BusinessFlow
 
-Products:
-- View products
-- Create products
-- Update products
-- Delete products
-- Manage product variants
+Categories & Products:
+- View, create, update, and delete categories (`products.category.*`)
+- View, create, update, and soft-delete products & variants (`products.product.*`)
 
-Inventory:
-- View inventory
-- Adjust stock
-- Transfer stock
-- Manage warehouses
-- View stock movements
+Inventory & Warehouses:
+- View inventory balances and stock movements (`inventory.stock.view`)
+- Adjust stock (`inventory.stock.adjust`)
+- Transfer stock (`inventory.stock.transfer`)
+- View, create, update, and deactivate warehouses (`inventory.warehouse.*`)
 
 Sales:
-- View sales
-- Create sales
-- Update sales
-- Cancel sales
-- Approve sales
-- Process returns
+- View sales orders (`sales.order.view`)
+- Create and update draft sales orders (`sales.order.create`, `sales.order.update`; `Sales Staff` also requires `inventory.warehouse.view` to select `warehouse_id`)
+- Confirm and cancel sales orders (`sales.order.approve`, `sales.order.cancel`)
 
 Purchases:
-- View purchases
-- Create purchases
-- Update purchases
-- Approve purchases
-- Receive goods
+- View purchase orders (`purchases.order.view`)
+- Create and update draft purchase orders (`purchases.order.create`, `purchases.order.update`)
+- Approve, receive, and cancel purchase orders (`purchases.order.approve`, `purchases.order.receive`, `purchases.order.cancel`)
 
-Customers:
-- View customers
-- Create customers
-- Update customers
-- Delete customers
+Customers & Suppliers:
+- View, create, update, and soft-delete customers (`customers.customer.*`)
+- View, create, update, and soft-delete suppliers (`suppliers.supplier.*`)
 
-Suppliers:
-- View suppliers
-- Create suppliers
-- Update suppliers
-- Delete suppliers
-
-Finance *(Phase 2)*:
-- View invoices
-- Create invoices
-- Manage payments
-- Manage expenses
-- View financial reports
+Reporting:
+- View BusinessFlow operational reports (`reports.businessflow.view`; financial invoicing/payments/expenses are deferred post-MVP)
 
 ### RoutePulse
 

@@ -194,28 +194,27 @@ Responsibilities:
 
 ## 4.5 Purchase Management
 Responsibilities:
-- Purchase orders.
-- Purchase order items.
-- Purchase status.
-- Receiving goods.
-- Inventory updates resulting from purchases.
+- Purchase orders (with optional `default_warehouse_id`).
+- Purchase order items (`NUMERIC(12, 2)` costs and integer MVP quantities).
+- Purchase status lifecycle (`DRAFT`, `CONFIRMED`, `PARTIALLY_RECEIVED`, `RECEIVED`, `CANCELLED`).
+- Receiving goods with per-receipt `warehouse_id` specification/override and `Idempotency-Key` safety.
+- Inventory updates resulting from purchases inside the same transaction.
 
 ## 4.6 Sales Management
 Responsibilities:
-- Sales orders.
-- Sales order items.
-- Order status.
-- Order confirmation.
-- Order cancellation.
+- Sales orders (with required company-owned `warehouse_id`).
+- Sales order items (`NUMERIC(12, 2)` decimal-safe pricing and integer MVP quantities).
+- Order status (`DRAFT`, `CONFIRMED`, `PROCESSING`, `PARTIALLY_DELIVERED`, `DELIVERED`, `CANCELLED`).
+- Order confirmation (transactional stock reservation with deterministic sorted UUID locking and `Idempotency-Key` safety).
+- Order cancellation (atomic reservation release).
 - Sales history.
 - Delivery eligibility.
 
-## 4.7 Reporting
+## 4.7 Reporting & Shared Cross-Cutting Guarantees
 Responsibilities:
-- Sales reports.
-- Purchase reports.
-- Inventory reports.
-- Business performance reports.
+- Operational BusinessFlow KPI summaries (Phase 4; Finance/Invoicing deferred post-MVP).
+- REST endpoints exposed under `/api/v1/businessflow/...` with `X-Company-Id` tenant resolution + session fallback (`DECISION-008`).
+- Shared RLS-protected `idempotency_keys` persistence for critical mutating operations.
 
 # 5. RoutePulse Architecture
 

@@ -1,13 +1,13 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-14T22:50:00+05:30
+updated: 2026-12-15T22:25:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (Phase 1 Verified & Complete)
-> **Status:** phase_1_complete
+> **Current Phase:** 2 - BusinessFlow Core Operations (Planned — 14 Plans in 8 Waves)
+> **Status:** planned
 
 ## Must-Haves (from SPEC)
 
@@ -44,9 +44,24 @@ updated: 2026-12-14T22:50:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** ⬜ Not Started
+**Status:** 📋 Planned (14 plans across 8 waves — ready for `/execute 2`)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
+**Plans:**
+- [ ] `1-PLAN.md` (Wave 1): Update RBAC catalog (`purchases.order.cancel`, `Sales Staff` warehouse view), exact `bigint` money math, and BusinessFlow Zod schemas in `packages/shared`
+- [ ] `2-PLAN.md` (Wave 1): Add expandable `Sidebar` sections, `DatePicker`, `Textarea`, and RTL tests in `packages/ui`
+- [ ] `3-PLAN.md` (Wave 2): Define 15-table Phase 2 Drizzle schema, inline RLS/append-only grants migrations, `resetTestDb()` sync, and `app_runtime` RLS tests
+- [ ] `4-PLAN.md` (Wave 3): Implement shared `IdempotencyModule`, Warehouses, Inventory balances/movements/transfers with sorted-UUID locking, and concurrency tests
+- [ ] `5-PLAN.md` (Wave 3): Implement Categories, Products & Variants (internal simple default + `FOR UPDATE` default replacement), and concurrency tests
+- [ ] `6-PLAN.md` (Wave 3): Implement Customers and Suppliers CRUD, soft-delete preservation, and integration tests
+- [ ] `7-PLAN.md` (Wave 4): Implement Purchase Orders with exact `bigint` totals, snapshots, partial receiving, and `Idempotency-Key` tests
+- [ ] `8-PLAN.md` (Wave 4): Implement Sales Orders with required `warehouse_id`, exact `bigint` totals, stock reservation/release, and `Idempotency-Key` tests
+- [ ] `9-PLAN.md` (Wave 5): Wire `BusinessFlowModule` into `AppModule` and run Supertest cross-company isolation, RBAC, concurrency, and idempotency suites
+- [ ] `10-PLAN.md` (Wave 6): Add `idempotencyKey` to `api-client.ts`, typed `businessflow-api.ts`, 8-page expandable `navigation.ts`, and updated `core-shell.test.tsx`
+- [ ] `11-PLAN.md` (Wave 7): Build Catalog & Partners web pages (`/businessflow/categories`, `/products`, `/products/[id]`, `/customers`, `/suppliers`) with default replacement UI
+- [ ] `12-PLAN.md` (Wave 7): Build Warehouses, Inventory & Transfers web pages (`/businessflow/inventory`, `/transfers`) with adjustments and movement ledger
+- [ ] `13-PLAN.md` (Wave 7): Build Purchase Orders & Sales Orders list/detail web pages with exact decimal previews and stable `Idempotency-Key` dialogs
+- [ ] `14-PLAN.md` (Wave 8): Add BusinessFlow RTL page tests, Playwright Phase 2 multi-tenant E2E suite, `API.md` sync, and full workspace CI verification gate
 
 ---
 
@@ -69,6 +84,6 @@ updated: 2026-12-14T22:50:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | ⬜ | TBD | 0% |
+| 2 | 📋 | 14 | 0% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

@@ -386,6 +386,53 @@ Adopt the following Phase 1 scope, architecture, and security controls:
 
 ---
 
+## [DECISION-008] Phase 2 Scope and Implementation Choices (BusinessFlow Core Operations)
+
+**Date:** 2026-12-15  
+**Status:** Accepted
+
+### Context
+
+Before planning and implementing Phase 2 (BusinessFlow Core Operations: Categories, Products & Variants, Warehouses, Inventory & Transfers, Customers, Suppliers, Purchase Orders, and Sales Orders), several design gaps and doc contradictions were identified between `DATABASE.md`, `API.md`, `BUSINESS_RULES.md`, `RBAC_AND_PERMISSIONS.md`, and `DESIGN.md` — notably warehouse allocation on orders, API path prefixing, `Idempotency-Key` storage, numeric types for money vs stock quantities, and BusinessFlow UI navigation structure.
+
+### Decision
+
+Adopt the following Phase 2 scope, schema, API, and concurrency specifications while preserving all Phase 1 architectural guarantees (`DECISION-001` through `DECISION-007`):
+
+#### 1. Warehouse Allocation
+- **Sales Orders (`sales_orders.warehouse_id`):** Required (`NOT NULL`) foreign key with composite constraint `(company_id, warehouse_id) REFERENCES warehouses(company_id, id)`. Stock reservation on `POST /confirm` and release on `POST /cancel` operate against that single order warehouse in MVP.
+- **Purchase Orders (`purchase_orders.default_warehouse_id`):** Optional (`NULLABLE`) composite FK to `warehouses(company_id, id)`. `POST /purchase-orders/:id/receive` accepts an explicit `warehouse_id` per partial receipt (falling back to `default_warehouse_id` if omitted; failing with `422` if neither is set).
+- **MVP Scope Boundary:** Validate same-company ownership for all warehouses. Do not implement per-line warehouse allocation on `sales_order_items` or `purchase_order_items` in MVP.
+
+#### 2. API Prefix & Tenant Resolution
+- Mount all Phase 2 BusinessFlow endpoints under `/api/v1/businessflow/...` (symmetric with `/api/v1/routepulse/...` in Phase 3).
+- Resolve active tenant context via `X-Company-Id` header with authenticated session fallback (`TenantContextGuard`), always enforcing active membership and `module.resource.action` RBAC permissions (`DECISION-007`).
+
+#### 3. Transactional Idempotency (`idempotency_keys`)
+- Add a strict tenant-owned, RLS-protected `idempotency_keys` table with columns `id`, `company_id`, `endpoint`, `idempotency_key`, `request_hash`, `response_status`, `response_body`, and `created_at`, plus `UNIQUE (company_id, endpoint, idempotency_key)`.
+- Write the idempotency record inside the **same database transaction** as the business state mutation (`POST /sales-orders/:id/confirm`, `POST /purchase-orders/:id/receive`, and future RoutePulse endpoints).
+- Returning requests with matching `(company_id, endpoint, idempotency_key)` and identical `request_hash` replay the stored status and response; mismatched `request_hash` returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely via row locking / `ON CONFLICT` handling.
+
+#### 4. Numeric Precision & Frontend Navigation Layout
+- Store monetary columns (`selling_price`, `cost_price`, `unit_price`, `unit_cost`, `subtotal`, `tax_amount`, `discount_amount`, `total_amount`) as `NUMERIC(12, 2)`. Perform all monetary calculations in exact decimal / scaled-integer (minor-unit bigint) arithmetic — never raw JavaScript floating-point math.
+- Store stock and order quantities as `INTEGER` for MVP stock operations while keeping shared Zod validation and schema migrations cleanly extensible for future fractional quantities.
+- Expand the BusinessFlow sidebar into dedicated operational pages (grouped cleanly under BusinessFlow): Categories, Products & Variants, Warehouses & Inventory, Stock Transfers, Customers, Suppliers, Purchase Orders, and Sales Orders.
+
+#### 5. Concurrency & Integrity Controls
+- Acquire multiple `inventory` row locks (`SELECT ... FOR UPDATE`) in **deterministic sorted UUID order** (by `(warehouse_id, product_variant_id)` / `id`) during transfers, multi-line order confirmation, and cancellation to prevent deadlocks.
+- Enforce `quantity_on_hand >= 0`, `quantity_reserved >= 0`, and `quantity_on_hand >= quantity_reserved` via database `CHECK` constraints, append-only `stock_movements` (`REVOKE UPDATE, DELETE` for `app_runtime`), composite `(company_id, id)` FKs, PostgreSQL `FORCE ROW LEVEL SECURITY`, and `AuditLogsService` recording.
+
+### Reconciled Documentation Gaps & Discrepancies
+- Updated `DATABASE.md` §16 (`NUMERIC(12, 3)` quantities -> `INTEGER` MVP quantities), aligned `sales_orders.status` with `BUSINESS_RULES.md` §9 (removing stale `READY_FOR_DELIVERY`), and added `warehouse_id` / `default_warehouse_id` and `idempotency_keys`.
+- Reconciled `RBAC_AND_PERMISSIONS.md` with `packages/shared/src/rbac/permissions.ts` (deferring Finance/Invoicing out of MVP, noting `Sales Staff` requires `inventory.warehouse.view` for Sales Order creation, and adding `purchases.order.cancel` alongside `sales.order.cancel`).
+- Aligned `DESIGN.md` §4.2 and `ARCHITECTURE.md` §4 with the 8 expanded BusinessFlow pages and `/api/v1/businessflow/...` routing.
+
+### Consequences
+- `packages/shared` schemas, `apps/api` Drizzle migration (`0002_businessflow_schema.sql` + inline RLS/triggers/grants), and `seed.ts` (updating `Sales Staff` + `purchases.order.cancel`) must be synchronized before Phase 2 feature implementation.
+- Every monetary test and service calculation must verify zero binary floating-point rounding drift.
+
+---
+
 ## Decision Management Rules
 
 1. Record significant architecture and product decisions here.
@@ -398,4 +445,4 @@ Adopt the following Phase 1 scope, architecture, and security controls:
 
 ---
 
-*Last updated: 2026-12-13*
+*Last updated: 2026-12-15*

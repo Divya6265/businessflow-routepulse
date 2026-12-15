@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-14T22:50:00+05:30
+updated: 2026-12-15T22:25:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,18 @@ updated: 2026-12-14T22:50:00+05:30
 ## Current Position
 
 **Milestone:** MVP v1.0
-**Phase:** 1 - Foundation & Core Platform (verified)
-**Status:** ✅ Complete and verified (`13/13` must-haves passed)
-**Plan:** Phase 1 complete (`15/15` plans verified) — next is Phase 2 (`/plan 2` or `/discuss-phase 2`)
+**Phase:** 2 - BusinessFlow Core Operations
+**Status:** planned (14 plans across 8 waves)
+**Plan:** Ready for Wave 1 (`1-PLAN.md` & `2-PLAN.md`) — next is `/execute 2`
 
 ## Last Action
 
-Independent Phase 1 re-verification (`/verify 1`) passed `13/13` must-haves (`VERIFICATION.md` status: `pass`): `apps/api test` (`5/5` files, `24/24` tests), `pnpm test:e2e` (`1/1` isolated `4100`/`3100`), `typecheck`, `lint`, `shared`/`ui`/`web` tests, and workspace builds all verified passing.
+Planned Phase 2 (`DECISION-008` + `RESEARCH.md`): decomposed BusinessFlow Core Operations into 14 atomic plans across 8 waves (`.gsd/phases/2/1-PLAN.md`..`14-PLAN.md`), passing `plan-checker` after 2 iterations.
 
 ## Next Steps
 
-1. Commit `.gsd/phases/1/VERIFICATION.md`, `.gsd/STATE.md`, and `.gsd/ROADMAP.md` (`docs(phase-1): verification report`).
-2. Proceed to Phase 2: run `/discuss-phase 2` or `/plan 2` for BusinessFlow Core Operations.
+1. Commit Phase 2 research & plans (`DECISIONS.md`, `docs/`, `.gsd/STATE.md`, `.gsd/ROADMAP.md`, `.gsd/phases/2/`).
+2. Run `/execute 2` to implement Phase 2 waves (starting with Wave 1: `1-PLAN.md` & `2-PLAN.md`).
 
 ## Active Decisions
 
@@ -31,6 +31,7 @@ Independent Phase 1 re-verification (`/verify 1`) passed `13/13` must-haves (`VE
 | Async & Storage | `pg-boss` (transactional outbox) + S3/MinIO | 2026-12-11 | Phases 1–4 |
 | Workflow | GSD (`PROJECT_RULES.md`, `.gsd/SPEC.md` finalized) | 2026-12-11 | All phases |
 | Phase 1 Choices | Strict email verify, `X-Company-Id` + session fallback, inline Drizzle SQL, `nestjs-zod`, `NOBYPASSRLS` role | 2026-12-13 | Phase 1+ |
+| Phase 2 Choices | SO `warehouse_id` + PO `default_warehouse_id`/receipt override, `/api/v1/businessflow/...`, RLS `idempotency_keys`, `NUMERIC(12,2)` decimal money + `INTEGER` stock, sorted UUID `FOR UPDATE`, 8 BusinessFlow pages (`DECISION-008`) | 2026-12-15 | Phase 2+ |
 
 ## Blockers
 

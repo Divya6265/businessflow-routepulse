@@ -127,7 +127,11 @@ Where reservations are used:
 
 `Available Quantity = On-hand Quantity - Reserved Quantity`
 
-The backend must prevent available inventory from becoming negative unless the company explicitly enables backorders or negative stock.
+The backend must prevent available inventory from becoming negative unless the company explicitly enables backorders or negative stock (disabled in MVP).
+
+- Stock and order line quantities use integer units in MVP (schema kept extensible for future fractional units).
+- Multi-row inventory locks (`SELECT ... FOR UPDATE`) for transfers, order confirmation, and cancellation must be acquired in deterministic sorted UUID order to prevent deadlocks.
+- Financial totals and unit prices (`NUMERIC(12, 2)`) must use exact decimal / scaled minor-unit arithmetic in backend services rather than JavaScript binary floating-point numbers.
 
 ### Stock Adjustments
 
@@ -182,10 +186,11 @@ A sales order should contain:
 
 - Order number.
 - Customer.
+- Target warehouse (`warehouse_id`, required and belonging to the same company; per-line warehouse allocation is not supported in MVP).
 - Order items.
 - Product and variant references.
-- Quantity.
-- Unit price.
+- Quantity (integer in MVP).
+- Unit price (`NUMERIC(12, 2)`).
 - Discount and tax information where applicable.
 - Order total.
 - Order status.
@@ -241,11 +246,12 @@ stateDiagram-v2
 A purchase order should contain:
 
 - Supplier.
+- Optional `default_warehouse_id` (belonging to the same company).
 - Order number.
 - Purchase items.
 - Product and variant references.
-- Quantities.
-- Unit costs.
+- Quantities (integer in MVP).
+- Unit costs (`NUMERIC(12, 2)`).
 - Taxes and discounts where applicable.
 - Total amount.
 - Status.
@@ -254,11 +260,11 @@ A purchase order should contain:
 
 If purchase receiving is implemented:
 
-- Stock should increase only when goods are recorded as received.
-- Partial receipts must be supported or explicitly disallowed.
-- Received quantities must not exceed ordered quantities unless over-receiving is explicitly allowed.
-- Each receipt must create auditable stock movements.
-- Repeated receipt requests must not duplicate stock.
+- Stock increases only when goods are recorded as received against a validated company-owned receiving `warehouse_id` (specified on the receipt request or defaulting to `purchase_orders.default_warehouse_id`).
+- Partial receipts must be supported (`received_quantity` tracked per item); different partial receipts may target different company warehouses.
+- Received quantities must not exceed ordered quantities unless over-receiving is explicitly allowed (blocked in MVP).
+- Each receipt must create auditable `PURCHASE_RECEIPT` stock movements in the same transaction.
+- Repeated receipt requests with `Idempotency-Key` must return the original response without duplicating stock (and reject mismatched payloads with `409`).
 
 ### Finalized Purchase Order Lifecycle
 

@@ -172,9 +172,7 @@ Permission assignment and modification must be restricted to authorized users.
 
 # 5. BusinessFlow APIs
 
-All BusinessFlow endpoints use:
-
-/api/v1/businessflow
+All BusinessFlow endpoints are mounted under `/api/v1/businessflow` and resolve tenant context via the `X-Company-Id` header with authenticated session fallback (`DECISION-006` / `DECISION-007` / `DECISION-008`), validating active membership and `module.resource.action` permissions on every request.
 
 ## 5.1 Category APIs
 
@@ -262,7 +260,7 @@ Inventory modifications must be validated and recorded through stock movements.
 | POST | /purchase-orders/:id/receive | Receive purchased goods |
 | POST | /purchase-orders/:id/cancel | Cancel purchase order |
 
-Receiving goods must update inventory and stock movements consistently.
+Receiving goods accepts a `warehouseId` (falling back to the PO's `defaultWarehouseId`), validates same-company ownership, and updates inventory balances and stock movements consistently inside a single transaction.
 
 ## 5.8 Sales APIs
 
@@ -276,7 +274,7 @@ Receiving goods must update inventory and stock movements consistently.
 | POST | /sales-orders/:id/cancel | Cancel sales order |
 | GET | /sales-orders/:id/deliveries | List associated deliveries |
 
-Order confirmation must follow the inventory reservation and stock management rules.
+Order creation requires a company-owned `warehouseId`. Order confirmation validates availability and reserves stock against that warehouse transactionally (`DECISION-008`).
 
 # 6. RoutePulse APIs
 
@@ -404,7 +402,7 @@ Error responses must not expose sensitive implementation details.
 
 ### Idempotency (`Idempotency-Key`)
 
-Critical retry-prone endpoints (`POST /sales-orders/:id/confirm`, `POST /purchase-orders/:id/receive`, `POST /routepulse/deliveries`) accept an optional `Idempotency-Key` header (UUID) scoped by `(company_id, endpoint, key)` so retried requests safely return the original result without duplicating stock movements or deliveries.
+Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/confirm`, `POST /api/v1/businessflow/purchase-orders/:id/receive`, `POST /api/v1/routepulse/deliveries`) accept an optional `Idempotency-Key` header (UUID) persisted in the RLS-protected `idempotency_keys` table scoped by `(company_id, endpoint, idempotency_key)` inside the same database transaction. Replaying the same key with an identical request payload returns the original response safely; reusing the same key with a different payload returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely without duplicating stock movements or deliveries.
 
 ## 8.3 HTTP Status Codes
 

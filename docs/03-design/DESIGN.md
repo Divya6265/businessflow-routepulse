@@ -94,18 +94,16 @@ The application should have a shared navigation structure with module-specific s
 
 ### 4.2 BusinessFlow
 
-- Dashboard
-- Products
-- Categories
-- Product Variants
-- Inventory
-- Warehouses
-- Customers
-- Suppliers
-- Sales
-- Purchases
-- Finance *(Phase 2)*
-- Reports
+Expanded into dedicated operational pages (grouped under expandable BusinessFlow sidebar sections in `navigation.ts`):
+
+- Categories (`/businessflow/categories`)
+- Products & Variants (`/businessflow/products`)
+- Warehouses & Inventory (`/businessflow/inventory`)
+- Stock Transfers (`/businessflow/transfers`)
+- Customers (`/businessflow/customers`)
+- Suppliers (`/businessflow/suppliers`)
+- Purchase Orders (`/businessflow/purchase-orders`)
+- Sales Orders (`/businessflow/sales-orders`)
 
 ### 4.3 RoutePulse
 

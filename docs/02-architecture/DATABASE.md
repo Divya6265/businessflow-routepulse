@@ -267,8 +267,9 @@ Relationships:
 - A category belongs to one company.
 
 Constraints:
-- Prevent invalid cross-company parent relationships.
-- Define appropriate category uniqueness rules.
+- Prevent invalid cross-company parent relationships via composite FK `(company_id, parent_id) REFERENCES categories(company_id, id)`.
+- Enforce `UNIQUE (company_id, name)` (or case-insensitive unique index on active category names per company).
+- Composite `UNIQUE (company_id, id)` supports cross-table composite foreign keys.
 
 ## 4.2 products
 
@@ -334,7 +335,8 @@ Fields:
 - updated_at
 
 Constraints:
-- Warehouse code should be unique within a company.
+- Warehouse code must be unique within a company (`UNIQUE (company_id, code)`).
+- Composite `UNIQUE (company_id, id)` supports composite FKs from `inventory`, `stock_movements`, `inventory_transfers`, `purchase_orders`, and `sales_orders`.
 
 ## 4.5 inventory
 
@@ -355,17 +357,18 @@ Relationships:
 - A product variant can have inventory in multiple warehouses.
 
 Constraints:
-- Unique company_id, warehouse_id and product_variant_id combination.
-- Quantities must follow inventory business rules.
-- Reserved quantity must not exceed available physical stock.
+- Unique `(company_id, warehouse_id, product_variant_id)` combination.
+- Composite FKs `(company_id, warehouse_id)` and `(company_id, product_variant_id)` prevent cross-tenant associations.
+- Database `CHECK` constraints: `quantity_on_hand >= 0`, `quantity_reserved >= 0`, `quantity_on_hand >= quantity_reserved`.
+- Multi-row `SELECT ... FOR UPDATE` acquisitions lock rows in deterministic sorted `(warehouse_id, product_variant_id)` UUID order to prevent deadlocks.
 
 Available quantity:
 
-quantity_available = quantity_on_hand - quantity_reserved
+`quantity_available = quantity_on_hand - quantity_reserved`
 
 ## 4.6 stock_movements
 
-Maintains the inventory movement history.
+Maintains the immutable inventory movement history (`REVOKE UPDATE, DELETE ON stock_movements FROM app_runtime`).
 
 Fields:
 - id
@@ -408,6 +411,10 @@ Fields:
 - created_by
 - created_at
 - updated_at
+
+Constraints:
+- `CHECK (source_warehouse_id <> destination_warehouse_id)`
+- Composite FKs `(company_id, source_warehouse_id)` and `(company_id, destination_warehouse_id)` referencing `warehouses(company_id, id)`
 
 ## 4.8 inventory_transfer_items
 
@@ -460,6 +467,7 @@ Fields:
 - id
 - company_id
 - supplier_id
+- default_warehouse_id (nullable)
 - order_number
 - order_date
 - expected_date
@@ -472,6 +480,10 @@ Fields:
 - created_by
 - created_at
 - updated_at
+
+Constraints:
+- `UNIQUE (company_id, order_number)`
+- Composite FKs `(company_id, supplier_id)` and optional `(company_id, default_warehouse_id)` referencing `suppliers` and `warehouses` in the same company.
 
 ## 5.2 purchase_order_items
 
@@ -505,6 +517,7 @@ Fields:
 - id
 - company_id
 - customer_id
+- warehouse_id (required `NOT NULL`)
 - order_number
 - order_date
 - status
@@ -517,11 +530,14 @@ Fields:
 - created_at
 - updated_at
 
-Potential statuses:
+Constraints:
+- `UNIQUE (company_id, order_number)`
+- Composite FKs `(company_id, customer_id)` and `(company_id, warehouse_id)` referencing `customers` and `warehouses` in the same company.
+
+Finalized MVP statuses (`BUSINESS_RULES.md` §9):
 - DRAFT
 - CONFIRMED
 - PROCESSING
-- READY_FOR_DELIVERY
 - PARTIALLY_DELIVERED
 - DELIVERED
 - CANCELLED
@@ -729,6 +745,24 @@ Actual file contents should be stored in a dedicated storage system, not directl
 
 File access must validate company ownership and resource permissions.
 
+## 8.2 idempotency_keys
+
+Stores transactional API idempotency records (`DECISION-008`) under strict `company_id` RLS (`ENABLE` / `FORCE ROW LEVEL SECURITY`).
+
+Fields:
+- id (`uuid` PK)
+- company_id (`uuid` NOT NULL FK -> `companies`)
+- endpoint (`varchar` NOT NULL)
+- idempotency_key (`varchar` NOT NULL)
+- request_hash (`varchar` NOT NULL — SHA-256 of canonical request payload)
+- response_status (`integer` NOT NULL)
+- response_body (`jsonb` NOT NULL)
+- created_at (`timestamptz` NOT NULL DEFAULT now())
+
+Constraints:
+- `UNIQUE (company_id, endpoint, idempotency_key)`
+- Written inside the same PostgreSQL transaction as the mutating business operation (`POST /sales-orders/:id/confirm`, `POST /purchase-orders/:id/receive`, `POST /routepulse/deliveries`).
+
 # 9. Important Database Relationships
 
 Core Platform:
@@ -786,10 +820,12 @@ Examples:
 - Warehouses.
 - Inventory.
 - StockMovements.
+- InventoryTransfers / InventoryTransferItems.
 - Customers.
 - Suppliers.
-- SalesOrders.
-- PurchaseOrders.
+- SalesOrders / SalesOrderItems.
+- PurchaseOrders / PurchaseOrderItems.
+- IdempotencyKeys.
 - Drivers.
 - Vehicles.
 - Routes.
@@ -937,13 +973,15 @@ Testing must cover:
 
 | Topic | Approved MVP Design |
 |---|---|
-| Primary Keys & Types | `UUID` PKs; `NUMERIC(12, 2)` for currency; `NUMERIC(12, 3)` for quantities; `TIMESTAMPTZ` (UTC) |
+| Primary Keys & Types | `UUID` PKs; `NUMERIC(12, 2)` for currency (exact decimal/minor-unit arithmetic); `INTEGER` for MVP stock quantities (extensible to `NUMERIC(12, 3)` post-MVP); `TIMESTAMPTZ` (UTC) |
 | RBAC Model | `roles` (`company_id` nullable for system roles) + `role_permissions` + `membership_roles` (one primary role in MVP UI, join table supports multiple) |
 | Simple Products & Variants | Every product has ≥1 `product_variants` row (auto-managed internal default when `has_variants = false`); partial unique index enforces 1 active default per product |
 | SKU Deletion Policy | Partial unique index `WHERE deleted_at IS NULL`; soft-deleted SKUs may be reused |
-| Inventory & Negative Stock | `quantity_available = quantity_on_hand - quantity_reserved >= 0` enforced by `CHECK` constraints + `FOR UPDATE` row locking; no negative stock in MVP |
+| Inventory & Negative Stock | `quantity_available = quantity_on_hand - quantity_reserved >= 0` enforced by `CHECK` constraints + deterministic sorted UUID `FOR UPDATE` row locking; no negative stock in MVP; append-only `stock_movements` |
+| Warehouse Allocation | `sales_orders.warehouse_id` required (`NOT NULL`); `purchase_orders.default_warehouse_id` optional (`NULLABLE`) with per-receipt `warehouse_id` override; no per-line warehouse allocation in MVP |
 | Stock Reservation | Reserved on `SalesOrder` `CONFIRMED`, released on `CANCELLED`, deducted on dispatch/delivery |
 | Purchase Receiving | Partial receipts supported (`received_quantity` per item, `PARTIALLY_RECEIVED` → `RECEIVED`) |
+| Idempotency | Strict RLS `idempotency_keys` table (`UNIQUE (company_id, endpoint, idempotency_key)`) written in the same DB transaction (`409` on payload mismatch) |
 | Delivery Allocation | Multiple deliveries per sales order supported via `delivery_items.sales_order_item_id` |
 | Driver/Vehicle Conflicts | Multiple deliveries per day allowed; overlapping active `IN_TRANSIT` assignments blocked |
 | Outbox & Jobs | Include `outbox_events` table for reliable async side effects alongside `pg-boss` |
