@@ -1,13 +1,13 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-15T22:25:00+05:30
+updated: 2026-12-15T22:30:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (Planned — 14 Plans in 8 Waves)
-> **Status:** planned
+> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 1 Complete, Wave 2 Next)
+> **Status:** in_progress
 
 ## Must-Haves (from SPEC)
 
@@ -44,12 +44,12 @@ updated: 2026-12-15T22:25:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** 📋 Planned (14 plans across 8 waves — ready for `/execute 2`)
+**Status:** 🔄 In Progress (Wave 1 complete — `2/14` plans)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
 **Plans:**
-- [ ] `1-PLAN.md` (Wave 1): Update RBAC catalog (`purchases.order.cancel`, `Sales Staff` warehouse view), exact `bigint` money math, and BusinessFlow Zod schemas in `packages/shared`
-- [ ] `2-PLAN.md` (Wave 1): Add expandable `Sidebar` sections, `DatePicker`, `Textarea`, and RTL tests in `packages/ui`
+- [x] `1-PLAN.md` (Wave 1): Update RBAC catalog (`purchases.order.cancel`, `Sales Staff` warehouse view), exact `bigint` money math, and BusinessFlow Zod schemas in `packages/shared`
+- [x] `2-PLAN.md` (Wave 1): Add expandable `Sidebar` sections, `DatePicker`, `Textarea`, and RTL tests in `packages/ui`
 - [ ] `3-PLAN.md` (Wave 2): Define 15-table Phase 2 Drizzle schema, inline RLS/append-only grants migrations, `resetTestDb()` sync, and `app_runtime` RLS tests
 - [ ] `4-PLAN.md` (Wave 3): Implement shared `IdempotencyModule`, Warehouses, Inventory balances/movements/transfers with sorted-UUID locking, and concurrency tests
 - [ ] `5-PLAN.md` (Wave 3): Implement Categories, Products & Variants (internal simple default + `FOR UPDATE` default replacement), and concurrency tests
@@ -84,6 +84,6 @@ updated: 2026-12-15T22:25:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | 📋 | 14 | 0% |
+| 2 | 🔄 | 14 | 14% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

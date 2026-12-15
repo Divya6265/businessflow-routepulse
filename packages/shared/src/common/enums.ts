@@ -14,3 +14,44 @@ export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
 
 export const SortOrderSchema = z.enum(['asc', 'desc']);
 export type SortOrder = z.infer<typeof SortOrderSchema>;
+
+export const CatalogStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+export type CatalogStatus = z.infer<typeof CatalogStatusSchema>;
+
+export const ProductTypeSchema = z.enum(['STOCKED', 'SERVICE']);
+export type ProductType = z.infer<typeof ProductTypeSchema>;
+
+export const StockMovementTypeSchema = z.enum([
+  'PURCHASE_RECEIPT',
+  'SALE',
+  'SALE_RETURN',
+  'PURCHASE_RETURN',
+  'ADJUSTMENT',
+  'TRANSFER_IN',
+  'TRANSFER_OUT',
+  'RESERVATION',
+  'RELEASE',
+]);
+export type StockMovementType = z.infer<typeof StockMovementTypeSchema>;
+
+export const TransferStatusSchema = z.enum(['COMPLETED', 'CANCELLED']);
+export type TransferStatus = z.infer<typeof TransferStatusSchema>;
+
+export const PurchaseOrderStatusSchema = z.enum([
+  'DRAFT',
+  'CONFIRMED',
+  'PARTIALLY_RECEIVED',
+  'RECEIVED',
+  'CANCELLED',
+]);
+export type PurchaseOrderStatus = z.infer<typeof PurchaseOrderStatusSchema>;
+
+export const SalesOrderStatusSchema = z.enum([
+  'DRAFT',
+  'CONFIRMED',
+  'PROCESSING',
+  'PARTIALLY_DELIVERED',
+  'DELIVERED',
+  'CANCELLED',
+]);
+export type SalesOrderStatus = z.infer<typeof SalesOrderStatusSchema>;

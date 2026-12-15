@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-15T22:25:00+05:30
+updated: 2026-12-15T22:30:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-15T22:25:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** planned (14 plans across 8 waves)
-**Plan:** Ready for Wave 1 (`1-PLAN.md` & `2-PLAN.md`) — next is `/execute 2`
+**Status:** in_progress (Wave 1 complete — `2/14` plans complete; Wave 2 next)
+**Plan:** Ready for Wave 2 (`3-PLAN.md` Drizzle schema, RLS migration, `resetTestDb()`)
 
 ## Last Action
 
-Planned Phase 2 (`DECISION-008` + `RESEARCH.md`): decomposed BusinessFlow Core Operations into 14 atomic plans across 8 waves (`.gsd/phases/2/1-PLAN.md`..`14-PLAN.md`), passing `plan-checker` after 2 iterations.
+Completed Phase 2 Wave 1 (`1-PLAN.md` & `2-PLAN.md`): added `purchases.order.cancel`, `Sales Staff` `inventory.warehouse.view`, exact `bigint` minor-unit math, BusinessFlow Zod schemas (`@workspace/shared` `15/15` tests + build passed), and `DatePicker`, `Textarea`, collapsible `Sidebar` (`@workspace/ui` `10/10` RTL tests passed).
 
 ## Next Steps
 
-1. Commit Phase 2 research & plans (`DECISIONS.md`, `docs/`, `.gsd/STATE.md`, `.gsd/ROADMAP.md`, `.gsd/phases/2/`).
-2. Run `/execute 2` to implement Phase 2 waves (starting with Wave 1: `1-PLAN.md` & `2-PLAN.md`).
+1. Commit Wave 1 (`packages/shared`, `packages/ui`, `.gsd/STATE.md`, `.gsd/ROADMAP.md`, `.gsd/phases/2/1-SUMMARY.md`, `.gsd/phases/2/2-SUMMARY.md`).
+2. Execute Wave 2 (`3-PLAN.md`: 15-table BusinessFlow Drizzle schema, inline RLS + `idempotency_keys` + append-only `stock_movements` migrations, `resetTestDb()` sync, and `app_runtime` RLS tests).
 
 ## Active Decisions
 

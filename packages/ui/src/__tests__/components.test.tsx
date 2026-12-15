@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ConfirmationDialog,
   DataTable,
+  DatePicker,
   EmptyState,
   ErrorState,
   FormField,
@@ -15,6 +16,7 @@ import {
   Sidebar,
   StatusBadge,
   TenantSwitcher,
+  Textarea,
 } from '../index';
 
 describe('@workspace/ui components and layouts', () => {
@@ -235,5 +237,87 @@ describe('@workspace/ui components and layouts', () => {
 
     await user.keyboard('{Escape}');
     expect(onMobileOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('supports collapsible Sidebar groups with active-path auto-expand and permission hiding', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Sidebar
+        currentPath="/businessflow/sales-orders"
+        userPermissions={['sales.order.view']}
+        groups={[
+          {
+            id: 'bf-catalog',
+            label: 'Catalog',
+            collapsible: true,
+            defaultOpen: false,
+            items: [
+              {
+                id: 'products',
+                label: 'Products',
+                href: '/businessflow/products',
+                requiredPermissions: 'products.product.view',
+              },
+            ],
+          },
+          {
+            id: 'bf-orders',
+            label: 'Orders',
+            collapsible: true,
+            defaultOpen: false,
+            items: [
+              {
+                id: 'sales-orders',
+                label: 'Sales Orders',
+                href: '/businessflow/sales-orders',
+                requiredPermissions: 'sales.order.view',
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    // Group with zero authorized items is hidden
+    expect(screen.queryByRole('button', { name: 'Catalog' })).not.toBeInTheDocument();
+
+    // Group matching currentPath auto-expands
+    const ordersToggle = screen.getByRole('button', { name: 'Orders' });
+    expect(ordersToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Sales Orders' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await user.click(ordersToggle);
+    expect(ordersToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'Sales Orders' })).not.toBeInTheDocument();
+  });
+
+  it('renders DatePicker and Textarea with error accessibility attributes', async () => {
+    const user = userEvent.setup();
+    const onDateChange = vi.fn();
+
+    render(
+      <div>
+        <FormField id="order-date" label="Order Date" error="Date required">
+          <DatePicker hasError onChange={onDateChange} />
+        </FormField>
+        <FormField id="order-notes" label="Notes" error="Too short">
+          <Textarea hasError placeholder="Delivery instructions" />
+        </FormField>
+      </div>,
+    );
+
+    const dateInput = screen.getByLabelText(/Order Date/i);
+    expect(dateInput).toHaveAttribute('type', 'date');
+    expect(dateInput).toHaveAttribute('aria-invalid', 'true');
+    await user.type(dateInput, '2026-12-15');
+    expect(onDateChange).toHaveBeenCalled();
+
+    const notesInput = screen.getByLabelText(/Notes/i);
+    expect(notesInput.tagName).toBe('TEXTAREA');
+    expect(notesInput).toHaveAttribute('aria-invalid', 'true');
   });
 });

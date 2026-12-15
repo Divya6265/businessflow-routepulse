@@ -55,5 +55,21 @@ describe('RBAC permissions and system roles catalog', () => {
     expect(driver!.permissions).not.toContain('users.membership.manage');
     expect(driver!.permissions).not.toContain('suppliers.supplier.create');
     expect(driver!.permissions).not.toContain('sales.order.create');
+    expect(driver!.permissions).not.toContain('purchases.order.cancel');
+  });
+
+  it('grants purchases.order.cancel to Owner/Admin/Manager and inventory.warehouse.view to Sales Staff', () => {
+    const owner = SYSTEM_ROLES.find((r) => r.slug === 'owner')!;
+    const admin = SYSTEM_ROLES.find((r) => r.slug === 'admin')!;
+    const manager = SYSTEM_ROLES.find((r) => r.slug === 'manager')!;
+    const purchaseStaff = SYSTEM_ROLES.find((r) => r.slug === 'purchase_staff')!;
+    const salesStaff = SYSTEM_ROLES.find((r) => r.slug === 'sales_staff')!;
+
+    expect(PERMISSION_KEYS).toContain('purchases.order.cancel');
+    expect(owner.permissions).toContain('purchases.order.cancel');
+    expect(admin.permissions).toContain('purchases.order.cancel');
+    expect(manager.permissions).toContain('purchases.order.cancel');
+    expect(purchaseStaff.permissions).not.toContain('purchases.order.cancel');
+    expect(salesStaff.permissions).toContain('inventory.warehouse.view');
   });
 });

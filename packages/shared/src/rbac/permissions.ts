@@ -318,6 +318,13 @@ export const PERMISSION_CATALOG = [
     description: 'Receive purchase order goods into warehouse inventory',
   },
   {
+    key: 'purchases.order.cancel',
+    module: 'purchases',
+    resource: 'order',
+    action: 'cancel',
+    description: 'Cancel purchase orders',
+  },
+  {
     key: 'reports.businessflow.view',
     module: 'reports',
     resource: 'businessflow',
