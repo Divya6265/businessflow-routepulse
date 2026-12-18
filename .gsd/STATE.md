@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T00:22:00+05:30
+updated: 2026-12-19T00:34:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-19T00:22:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** in_progress (Wave 2 complete — `3/14` plans complete; Wave 3 next)
-**Plan:** Wave 3 (`4-PLAN.md`, `5-PLAN.md`, `6-PLAN.md`)
+**Status:** in_progress (Wave 3 complete — `6/14` plans complete; Wave 4 next)
+**Plan:** Wave 4 (`7-PLAN.md` Purchase Orders & `8-PLAN.md` Sales Orders)
 
 ## Last Action
 
-Completed Phase 2 Wave 2 (`3-PLAN.md`): authored 15-table BusinessFlow & Idempotency Drizzle schemas, generated `0002_businessflow_schema.sql` & `0003_businessflow_rls_grants.sql` (`FORCE ROW LEVEL SECURITY` + append-only revokes), updated `resetTestDb()`, and added `businessflow-rls.spec.ts`.
+Completed Phase 2 Wave 3 (`4-PLAN.md`, `5-PLAN.md`, `6-PLAN.md`): implemented `IdempotencyModule`, `InventoryModule` (`Warehouses`, balances, signed movements, sorted-UUID deadlock-free transfers), `CatalogModule` (`Categories`, `Products` & `FOR UPDATE` atomic default variants), `PartnersModule` (`Customers`, `Suppliers`), and integration/concurrency test suites.
 
 ## Next Steps
 
-1. Execute Wave 3 (`4-PLAN.md`: Idempotency, Warehouses, Inventory/Transfers; `5-PLAN.md`: Categories, Products & Variants; `6-PLAN.md`: Customers & Suppliers).
-2. Re-run `businessflow-rls.spec.ts` / `pnpm --filter @workspace/api test` to verify `6/6` pass after CHECK assertion fix.
+1. Commit Wave 3 (`apps/api/src/common/database`, `apps/api/src/common/idempotency`, `apps/api/src/modules/businessflow`, Wave 3 tests, `4/5/6-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
+2. Execute Wave 4 (`7-PLAN.md` Purchase Orders & `8-PLAN.md` Sales Orders).
 
 ## Active Decisions
 

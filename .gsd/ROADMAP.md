@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-19T00:22:00+05:30
+updated: 2026-12-19T00:34:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 2 Complete, Wave 3 Next)
+> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 3 Complete, Wave 4 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -44,16 +44,16 @@ updated: 2026-12-19T00:22:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** 🔄 In Progress (Wave 2 complete — `3/14` plans)
+**Status:** 🔄 In Progress (Wave 3 complete — `6/14` plans)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
 **Plans:**
 - [x] `1-PLAN.md` (Wave 1): Update RBAC catalog (`purchases.order.cancel`, `Sales Staff` warehouse view), exact `bigint` money math, and BusinessFlow Zod schemas in `packages/shared`
 - [x] `2-PLAN.md` (Wave 1): Add expandable `Sidebar` sections, `DatePicker`, `Textarea`, and RTL tests in `packages/ui`
 - [x] `3-PLAN.md` (Wave 2): Define 15-table Phase 2 Drizzle schema, inline RLS/append-only grants migrations, `resetTestDb()` sync, and `app_runtime` RLS tests
-- [ ] `4-PLAN.md` (Wave 3): Implement shared `IdempotencyModule`, Warehouses, Inventory balances/movements/transfers with sorted-UUID locking, and concurrency tests
-- [ ] `5-PLAN.md` (Wave 3): Implement Categories, Products & Variants (internal simple default + `FOR UPDATE` default replacement), and concurrency tests
-- [ ] `6-PLAN.md` (Wave 3): Implement Customers and Suppliers CRUD, soft-delete preservation, and integration tests
+- [x] `4-PLAN.md` (Wave 3): Implement shared `IdempotencyModule`, Warehouses, Inventory balances/movements/transfers with sorted-UUID locking, and concurrency tests
+- [x] `5-PLAN.md` (Wave 3): Implement Categories, Products & Variants (internal simple default + `FOR UPDATE` default replacement), and concurrency tests
+- [x] `6-PLAN.md` (Wave 3): Implement Customers and Suppliers CRUD, soft-delete preservation, and integration tests
 - [ ] `7-PLAN.md` (Wave 4): Implement Purchase Orders with exact `bigint` totals, snapshots, partial receiving, and `Idempotency-Key` tests
 - [ ] `8-PLAN.md` (Wave 4): Implement Sales Orders with required `warehouse_id`, exact `bigint` totals, stock reservation/release, and `Idempotency-Key` tests
 - [ ] `9-PLAN.md` (Wave 5): Wire `BusinessFlowModule` into `AppModule` and run Supertest cross-company isolation, RBAC, concurrency, and idempotency suites
@@ -84,6 +84,6 @@ updated: 2026-12-19T00:22:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | 🔄 | 14 | 21% |
+| 2 | 🔄 | 14 | 43% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |
