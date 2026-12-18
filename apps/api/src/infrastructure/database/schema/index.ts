@@ -2,3 +2,8 @@ export * from './users.schema';
 export * from './companies.schema';
 export * from './rbac.schema';
 export * from './audit-outbox.schema';
+export * from './idempotency.schema';
+export * from './businessflow-catalog.schema';
+export * from './businessflow-inventory.schema';
+export * from './businessflow-partners.schema';
+export * from './businessflow-orders.schema';

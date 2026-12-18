@@ -15,6 +15,20 @@
       "when": 1797242886469,
       "tag": "0001_rls_triggers_pgboss",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797618616476,
+      "tag": "0002_businessflow_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797618626644,
+      "tag": "0003_businessflow_rls_grants",
+      "breakpoints": true
     }
   ]
 }
