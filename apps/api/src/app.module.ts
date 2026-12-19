@@ -7,12 +7,14 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { TenantContextGuard } from './common/guards/tenant-context.guard';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response-envelope.interceptor';
+import { IdempotencyModule } from './common/idempotency/idempotency.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { JobsModule } from './infrastructure/jobs/jobs.module';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { OutboxModule } from './infrastructure/outbox/outbox.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BusinessFlowModule } from './modules/businessflow/businessflow.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { HealthController } from './modules/health/health.controller';
 import { MembershipsModule } from './modules/memberships/memberships.module';
@@ -28,6 +30,7 @@ import { UsersModule } from './modules/users/users.module';
       },
     ]),
     DatabaseModule,
+    IdempotencyModule,
     MailModule,
     JobsModule,
     OutboxModule,
@@ -37,6 +40,7 @@ import { UsersModule } from './modules/users/users.module';
     CompaniesModule,
     MembershipsModule,
     RolesModule,
+    BusinessFlowModule,
   ],
   controllers: [HealthController],
   providers: [

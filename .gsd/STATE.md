@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T13:43:00+05:30
+updated: 2026-12-19T19:27:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-19T13:43:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** in_progress (Wave 4 complete — `8/14` plans complete; Wave 5 next)
-**Plan:** Wave 5 (`9-PLAN.md` Wire `BusinessFlowModule` & Supertest security/RBAC/concurrency suites)
+**Status:** in_progress (Wave 5 complete — `9/14` plans complete; Wave 6 next)
+**Plan:** Wave 6 (`10-PLAN.md` Web API client `idempotencyKey`, typed `businessflow-api.ts`, 8-page collapsible `navigation.ts`)
 
 ## Last Action
 
-Completed Phase 2 Wave 4 (`7-PLAN.md`, `8-PLAN.md`): implemented `PurchaseOrdersModule` (exact `bigint` totals, item snapshots, partial multi-warehouse receiving, `Idempotency-Key`) and `SalesOrdersModule` (required `warehouse_id`, atomic multi-line reservation/release, `CONFIRMED` edit locks, `Idempotency-Key`). All Wave 4 offline checks and PostgreSQL integration tests passed (`3/3` tests).
+Completed Phase 2 Wave 5 (`9-PLAN.md`): created `BusinessFlowModule`, wired `IdempotencyModule` + `BusinessFlowModule` into `AppModule`, and added/verified Supertest cross-company isolation, RBAC matrix, OpenAPI, default-variant race, stock over-reservation, and `Idempotency-Key` concurrency/mismatch suites.
 
 ## Next Steps
 
-1. Commit Wave 4 (`apps/api/src/modules/businessflow/orders`, `purchase-orders.spec.ts`, `sales-orders.spec.ts`, `7/8-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
-2. Execute Wave 5 (`9-PLAN.md` wire `BusinessFlowModule` into `AppModule` & run Supertest suites).
+1. Commit Wave 5 (`apps/api/src/modules/businessflow/businessflow.module.ts`, `apps/api/src/app.module.ts`, `businessflow-isolation.spec.ts`, `businessflow-concurrency.spec.ts`, `9-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
+2. Execute Wave 6 (`10-PLAN.md` Web API client, `businessflow-api.ts`, 8-page collapsible sidebar navigation).
 
 ## Active Decisions
 

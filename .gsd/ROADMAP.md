@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-19T13:43:00+05:30
+updated: 2026-12-19T19:27:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 4 Complete, Wave 5 Next)
+> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 5 Complete, Wave 6 Next)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -44,7 +44,7 @@ updated: 2026-12-19T13:43:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** 🔄 In Progress (Wave 4 complete — `8/14` plans)
+**Status:** 🔄 In Progress (Wave 5 complete — `9/14` plans)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
 **Plans:**
@@ -56,7 +56,7 @@ updated: 2026-12-19T13:43:00+05:30
 - [x] `6-PLAN.md` (Wave 3): Implement Customers and Suppliers CRUD, soft-delete preservation, and integration tests
 - [x] `7-PLAN.md` (Wave 4): Implement Purchase Orders with exact `bigint` totals, snapshots, partial receiving, and `Idempotency-Key` tests
 - [x] `8-PLAN.md` (Wave 4): Implement Sales Orders with required `warehouse_id`, exact `bigint` totals, stock reservation/release, and `Idempotency-Key` tests
-- [ ] `9-PLAN.md` (Wave 5): Wire `BusinessFlowModule` into `AppModule` and run Supertest cross-company isolation, RBAC, concurrency, and idempotency suites
+- [x] `9-PLAN.md` (Wave 5): Wire `BusinessFlowModule` into `AppModule` and run Supertest cross-company isolation, RBAC, concurrency, and idempotency suites
 - [ ] `10-PLAN.md` (Wave 6): Add `idempotencyKey` to `api-client.ts`, typed `businessflow-api.ts`, 8-page expandable `navigation.ts`, and updated `core-shell.test.tsx`
 - [ ] `11-PLAN.md` (Wave 7): Build Catalog & Partners web pages (`/businessflow/categories`, `/products`, `/products/[id]`, `/customers`, `/suppliers`) with default replacement UI
 - [ ] `12-PLAN.md` (Wave 7): Build Warehouses, Inventory & Transfers web pages (`/businessflow/inventory`, `/transfers`) with adjustments and movement ledger
@@ -84,6 +84,6 @@ updated: 2026-12-19T13:43:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | 🔄 | 14 | 57% |
+| 2 | 🔄 | 14 | 64% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |
