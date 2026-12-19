@@ -1,13 +1,18 @@
 import * as React from 'react';
 import {
   Activity,
+  ArrowLeftRight,
   Building2,
   ClipboardList,
+  Factory,
+  FolderTree,
   LayoutDashboard,
   Package,
   Settings,
+  ShoppingBag,
   ShoppingCart,
   Truck,
+  UserCheck,
   Users,
   Warehouse,
 } from 'lucide-react';
@@ -56,30 +61,64 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
   {
     id: 'businessflow',
     label: 'BusinessFlow',
+    collapsible: true,
+    defaultOpen: true,
     items: [
+      {
+        id: 'bf-categories',
+        label: 'Categories',
+        href: '/businessflow/categories',
+        icon: React.createElement(FolderTree, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'products.category.view',
+      },
       {
         id: 'bf-products',
         label: 'Products & Variants',
-        href: '/products',
+        href: '/businessflow/products',
         icon: React.createElement(Package, { className: 'h-4 w-4', 'aria-hidden': true }),
-        badge: 'Phase 2',
-        disabled: true,
+        requiredPermissions: 'products.product.view',
       },
       {
         id: 'bf-inventory',
-        label: 'Inventory & Warehouses',
-        href: '/inventory',
+        label: 'Warehouses & Inventory',
+        href: '/businessflow/inventory',
         icon: React.createElement(Warehouse, { className: 'h-4 w-4', 'aria-hidden': true }),
-        badge: 'Phase 2',
-        disabled: true,
+        requiredPermissions: ['inventory.warehouse.view', 'inventory.stock.view'],
       },
       {
-        id: 'bf-orders',
-        label: 'Sales & Purchases',
-        href: '/orders',
+        id: 'bf-transfers',
+        label: 'Stock Transfers',
+        href: '/businessflow/transfers',
+        icon: React.createElement(ArrowLeftRight, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'inventory.stock.view',
+      },
+      {
+        id: 'bf-customers',
+        label: 'Customers',
+        href: '/businessflow/customers',
+        icon: React.createElement(UserCheck, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'customers.customer.view',
+      },
+      {
+        id: 'bf-suppliers',
+        label: 'Suppliers',
+        href: '/businessflow/suppliers',
+        icon: React.createElement(Factory, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'suppliers.supplier.view',
+      },
+      {
+        id: 'bf-purchase-orders',
+        label: 'Purchase Orders',
+        href: '/businessflow/purchase-orders',
+        icon: React.createElement(ShoppingBag, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'purchases.order.view',
+      },
+      {
+        id: 'bf-sales-orders',
+        label: 'Sales Orders',
+        href: '/businessflow/sales-orders',
         icon: React.createElement(ShoppingCart, { className: 'h-4 w-4', 'aria-hidden': true }),
-        badge: 'Phase 2',
-        disabled: true,
+        requiredPermissions: 'sales.order.view',
       },
     ],
   },
@@ -107,7 +146,7 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
   },
 ];
 
-const ROUTE_TITLES: Record<string, string> = {
+const CORE_ROUTE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/company/profile': 'Company Profile',
   '/team': 'Team & Roles',
@@ -115,13 +154,50 @@ const ROUTE_TITLES: Record<string, string> = {
   '/settings/profile': 'Account Settings',
 };
 
+const BUSINESSFLOW_ROUTE_TITLES: Record<string, string> = {
+  '/businessflow/categories': 'Categories',
+  '/businessflow/products': 'Products & Variants',
+  '/businessflow/inventory': 'Warehouses & Inventory',
+  '/businessflow/transfers': 'Stock Transfers',
+  '/businessflow/customers': 'Customers',
+  '/businessflow/suppliers': 'Suppliers',
+  '/businessflow/purchase-orders': 'Purchase Orders',
+  '/businessflow/sales-orders': 'Sales Orders',
+};
+
 export function getBreadcrumbsForPath(pathname: string): BreadcrumbItem[] {
-  const title = ROUTE_TITLES[pathname];
-  if (!title || pathname === '/dashboard') {
+  const bfTitle = BUSINESSFLOW_ROUTE_TITLES[pathname];
+  if (bfTitle) {
+    return [{ label: 'BusinessFlow', href: '/businessflow/products' }, { label: bfTitle }];
+  }
+
+  if (pathname.startsWith('/businessflow/products/')) {
+    return [
+      { label: 'BusinessFlow', href: '/businessflow/products' },
+      { label: 'Products & Variants', href: '/businessflow/products' },
+      { label: 'Product Details' },
+    ];
+  }
+
+  if (pathname.startsWith('/businessflow/purchase-orders/')) {
+    return [
+      { label: 'BusinessFlow', href: '/businessflow/products' },
+      { label: 'Purchase Orders', href: '/businessflow/purchase-orders' },
+      { label: 'Purchase Order Details' },
+    ];
+  }
+
+  if (pathname.startsWith('/businessflow/sales-orders/')) {
+    return [
+      { label: 'BusinessFlow', href: '/businessflow/products' },
+      { label: 'Sales Orders', href: '/businessflow/sales-orders' },
+      { label: 'Sales Order Details' },
+    ];
+  }
+
+  const coreTitle = CORE_ROUTE_TITLES[pathname];
+  if (!coreTitle || pathname === '/dashboard') {
     return [{ label: 'Core Platform' }, { label: 'Dashboard' }];
   }
-  return [
-    { label: 'Core Platform', href: '/dashboard' },
-    { label: title },
-  ];
+  return [{ label: 'Core Platform', href: '/dashboard' }, { label: coreTitle }];
 }

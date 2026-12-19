@@ -117,6 +117,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'headers'> {
   headers?: Record<string, string>;
+  idempotencyKey?: string;
   skipAuth?: boolean;
   skipRefresh?: boolean;
   skipTenantHeader?: boolean;
@@ -148,23 +149,37 @@ async function parseErrorResponse(response: Response): Promise<ApiClientError> {
 }
 
 async function rawFetch(path: string, options: ApiRequestOptions = {}): Promise<Response> {
+  const {
+    headers: optionHeaders,
+    idempotencyKey,
+    skipAuth,
+    skipRefresh: _skipRefresh,
+    skipTenantHeader,
+    ...fetchOptions
+  } = options;
+  void _skipRefresh;
+
   const headers: Record<string, string> = {
-    ...(options.body && !(options.body instanceof FormData)
+    ...(fetchOptions.body && !(fetchOptions.body instanceof FormData)
       ? { 'Content-Type': 'application/json' }
       : {}),
-    ...options.headers,
+    ...optionHeaders,
   };
 
-  if (!options.skipAuth && accessToken) {
+  if (idempotencyKey) {
+    headers['Idempotency-Key'] = idempotencyKey;
+  }
+
+  if (!skipAuth && accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  if (!options.skipTenantHeader && activeCompanyId && !headers['X-Company-Id']) {
+  if (!skipTenantHeader && activeCompanyId && !headers['X-Company-Id']) {
     headers['X-Company-Id'] = activeCompanyId;
   }
 
   return fetch(`${API_BASE_URL}${path}`, {
-    ...options,
+    ...fetchOptions,
     headers,
     credentials: 'include',
   });

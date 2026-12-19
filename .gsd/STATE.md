@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T19:27:00+05:30
+updated: 2026-12-19T19:31:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-19T19:27:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** in_progress (Wave 5 complete — `9/14` plans complete; Wave 6 next)
-**Plan:** Wave 6 (`10-PLAN.md` Web API client `idempotencyKey`, typed `businessflow-api.ts`, 8-page collapsible `navigation.ts`)
+**Status:** in_progress (Wave 6 complete — `10/14` plans complete; Wave 7 next)
+**Plan:** Wave 7 (`11-PLAN.md`, `12-PLAN.md`, `13-PLAN.md` — 8 BusinessFlow web pages & detail views)
 
 ## Last Action
 
-Completed Phase 2 Wave 5 (`9-PLAN.md`): created `BusinessFlowModule`, wired `IdempotencyModule` + `BusinessFlowModule` into `AppModule`, and added/verified Supertest cross-company isolation, RBAC matrix, OpenAPI, default-variant race, stock over-reservation, and `Idempotency-Key` concurrency/mismatch suites.
+Completed Phase 2 Wave 6 (`10-PLAN.md`): added `idempotencyKey` header support to `api-client.ts`, created typed `businessflow-api.ts`, added collapsible `SidebarNavGroup` support in `@workspace/ui`, expanded `navigation.ts` to 8 live BusinessFlow routes with detail breadcrumbs, updated Dashboard BusinessFlow card, and passed all `@workspace/ui` typecheck + `@workspace/web` typecheck, lint, and Vitest checks (`10/10` tests).
 
 ## Next Steps
 
-1. Commit Wave 5 (`apps/api/src/modules/businessflow/businessflow.module.ts`, `apps/api/src/app.module.ts`, `businessflow-isolation.spec.ts`, `businessflow-concurrency.spec.ts`, `9-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
-2. Execute Wave 6 (`10-PLAN.md` Web API client, `businessflow-api.ts`, 8-page collapsible sidebar navigation).
+1. Commit Wave 6 (`packages/ui/src/layouts/sidebar.tsx`, `apps/web/src/lib/api-client.ts`, `apps/web/src/lib/businessflow-api.ts`, `apps/web/src/modules/core/navigation.ts`, `apps/web/src/app/(app)/dashboard/page.tsx`, `apps/web/src/test/core-shell.test.tsx`, `10-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
+2. Execute Wave 7 (`11-PLAN.md`, `12-PLAN.md`, `13-PLAN.md` — BusinessFlow web operational pages).
 
 ## Active Decisions
 

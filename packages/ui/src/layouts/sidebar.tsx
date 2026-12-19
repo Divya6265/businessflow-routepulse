@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { hasRequiredPermissions } from '../components/permission-guard';
 import { Badge } from '../components/badge';
 import { cn } from '../lib/utils';
@@ -19,6 +19,8 @@ export interface SidebarNavItem {
 export interface SidebarNavGroup {
   id: string;
   label: string;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
   items: readonly SidebarNavItem[];
 }
 
@@ -71,6 +73,43 @@ export function Sidebar({
     }))
     .filter((group) => group.items.length > 0);
 
+  const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const group of groups) {
+      if (group.collapsible) {
+        const hasActiveChild = group.items.some(
+          (item) => currentPath === item.href || currentPath.startsWith(`${item.href}/`),
+        );
+        initial[group.id] = hasActiveChild || (group.defaultOpen ?? true);
+      }
+    }
+    return initial;
+  });
+
+  React.useEffect(() => {
+    setOpenGroups((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const group of groups) {
+        if (!group.collapsible) {
+          continue;
+        }
+        const hasActiveChild = group.items.some(
+          (item) => currentPath === item.href || currentPath.startsWith(`${item.href}/`),
+        );
+        if (hasActiveChild && !next[group.id]) {
+          next[group.id] = true;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [currentPath, groups]);
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !(prev[groupId] ?? true) }));
+  };
+
   const renderNav = (isCollapsed: boolean, closeMobileOnClick: boolean) => (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between border-b border-border px-4">
@@ -107,80 +146,103 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Primary navigation" className="flex-1 space-y-5 overflow-y-auto p-3">
-        {visibleGroups.map((group) => (
-          <div key={group.id} className="space-y-1">
-            {!isCollapsed ? (
-              <p className="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                {group.label}
-              </p>
-            ) : null}
-            <ul className="space-y-1">
-              {group.items.map((item) => {
-                const isActive =
-                  currentPath === item.href || currentPath.startsWith(`${item.href}/`);
+        {visibleGroups.map((group) => {
+          const isCollapsible = Boolean(group.collapsible) && !isCollapsed;
+          const isExpanded = !isCollapsible || (openGroups[group.id] ?? group.defaultOpen ?? true);
 
-                if (item.disabled) {
-                  return (
-                    <li key={item.id}>
-                      <span
-                        aria-disabled="true"
-                        className={cn(
-                          'flex cursor-not-allowed items-center justify-between gap-2 rounded-[var(--radius-input)] px-2.5 py-2 text-sm text-text-secondary opacity-60',
-                          isCollapsed && 'justify-center',
-                        )}
-                      >
-                        <span className="flex items-center gap-2.5 truncate">
-                          {item.icon}
-                          {!isCollapsed ? <span className="truncate">{item.label}</span> : null}
-                        </span>
-                        {!isCollapsed && item.badge ? (
-                          <Badge variant="neutral" className="text-[10px]">
-                            {item.badge}
-                          </Badge>
-                        ) : null}
-                      </span>
-                    </li>
-                  );
-                }
+          return (
+            <div key={group.id} className="space-y-1">
+              {!isCollapsed ? (
+                isCollapsible ? (
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleGroup(group.id)}
+                    className="flex w-full items-center justify-between rounded-[var(--radius-control)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:bg-background hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <span>{group.label}</span>
+                    {isExpanded ? (
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  <p className="px-2.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                    {group.label}
+                  </p>
+                )
+              ) : null}
+              {isExpanded ? (
+                <ul className="space-y-1">
+                  {group.items.map((item) => {
+                    const isActive =
+                      currentPath === item.href || currentPath.startsWith(`${item.href}/`);
 
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={item.href}
-                      aria-current={isActive ? 'page' : undefined}
-                      onClick={(event) => {
-                        if (onNavigate) {
-                          event.preventDefault();
-                          onNavigate(item.href);
-                        }
-                        if (closeMobileOnClick && onMobileOpenChange) {
-                          onMobileOpenChange(false);
-                        }
-                      }}
-                      className={cn(
-                        'flex items-center justify-between gap-2 rounded-[var(--radius-input)] px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                        isActive
-                          ? 'bg-primary-tint text-primary'
-                          : 'text-text-secondary hover:bg-background hover:text-text-primary',
-                        isCollapsed && 'justify-center',
-                      )}
-                    >
-                      <span className="flex items-center gap-2.5 truncate">
-                        {item.icon}
-                        {!isCollapsed ? <span className="truncate">{item.label}</span> : null}
-                      </span>
-                      {!isCollapsed && item.badge ? (
-                        <Badge variant="primary" className="text-[10px]">
-                          {item.badge}
-                        </Badge>
-                      ) : null}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                    if (item.disabled) {
+                      return (
+                        <li key={item.id}>
+                          <span
+                            aria-disabled="true"
+                            className={cn(
+                              'flex cursor-not-allowed items-center justify-between gap-2 rounded-[var(--radius-input)] px-2.5 py-2 text-sm text-text-secondary opacity-60',
+                              isCollapsed && 'justify-center',
+                            )}
+                          >
+                            <span className="flex items-center gap-2.5 truncate">
+                              {item.icon}
+                              {!isCollapsed ? <span className="truncate">{item.label}</span> : null}
+                            </span>
+                            {!isCollapsed && item.badge ? (
+                              <Badge variant="neutral" className="text-[10px]">
+                                {item.badge}
+                              </Badge>
+                            ) : null}
+                          </span>
+                        </li>
+                      );
+                    }
+
+                    return (
+                      <li key={item.id}>
+                        <a
+                          href={item.href}
+                          aria-current={isActive ? 'page' : undefined}
+                          onClick={(event) => {
+                            if (onNavigate) {
+                              event.preventDefault();
+                              onNavigate(item.href);
+                            }
+                            if (closeMobileOnClick && onMobileOpenChange) {
+                              onMobileOpenChange(false);
+                            }
+                          }}
+                          className={cn(
+                            'flex items-center justify-between gap-2 rounded-[var(--radius-input)] px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                            isActive
+                              ? 'bg-primary-tint text-primary'
+                              : 'text-text-secondary hover:bg-background hover:text-text-primary',
+                            isCollapsed && 'justify-center',
+                          )}
+                        >
+                          <span className="flex items-center gap-2.5 truncate">
+                            {item.icon}
+                            {!isCollapsed ? <span className="truncate">{item.label}</span> : null}
+                          </span>
+                          {!isCollapsed && item.badge ? (
+                            <Badge variant="primary" className="text-[10px]">
+                              {item.badge}
+                            </Badge>
+                          ) : null}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          );
+        })}
       </nav>
 
       {footerSlot && !isCollapsed ? (

@@ -106,15 +106,37 @@ export default function DashboardPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>BusinessFlow Operations</CardTitle>
-              <Badge variant="neutral">Phase 2</Badge>
+              <Badge variant="success">Active</Badge>
             </div>
             <CardDescription>
               Products &amp; variants, warehouses, inventory movements, customers, suppliers,
               purchases, and sales orders.
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-text-secondary">
-            Scheduled in Phase 2 once Core Platform multi-tenancy and RBAC are verified.
+          <CardContent className="flex flex-wrap gap-2">
+            <PermissionGuard userPermissions={permissions} required="products.product.view">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/businessflow/products">Products</Link>
+              </Button>
+            </PermissionGuard>
+            <PermissionGuard
+              userPermissions={permissions}
+              required={['inventory.warehouse.view', 'inventory.stock.view']}
+            >
+              <Button asChild variant="outline" size="sm">
+                <Link href="/businessflow/inventory">Inventory</Link>
+              </Button>
+            </PermissionGuard>
+            <PermissionGuard userPermissions={permissions} required="purchases.order.view">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/businessflow/purchase-orders">Purchase Orders</Link>
+              </Button>
+            </PermissionGuard>
+            <PermissionGuard userPermissions={permissions} required="sales.order.view">
+              <Button asChild variant="outline" size="sm">
+                <Link href="/businessflow/sales-orders">Sales Orders</Link>
+              </Button>
+            </PermissionGuard>
           </CardContent>
         </Card>
 

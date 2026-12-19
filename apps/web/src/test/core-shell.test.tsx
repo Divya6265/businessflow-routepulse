@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Sidebar } from '@workspace/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearClientSession } from '../lib/api-client';
-import { CORE_NAV_GROUPS } from '../modules/core/navigation';
+import { apiRequest, clearClientSession, setAccessToken, setActiveCompanyId } from '../lib/api-client';
+import { CORE_NAV_GROUPS, getBreadcrumbsForPath } from '../modules/core/navigation';
 import { AppProviders } from '../providers/auth-provider';
 import AuditLogsPage from '../app/(app)/audit-logs/page';
 import SettingsProfilePage from '../app/(app)/settings/profile/page';
@@ -66,7 +66,8 @@ describe('Core App Shell & Platform Management Pages', () => {
     vi.restoreAllMocks();
   });
 
-  it('filters Sidebar navigation by RBAC permissions (Driver vs Owner) and renders Phase 2/3 badges', () => {
+  it('filters Sidebar navigation by RBAC permissions (Driver, Sales Staff, Owner), toggles BusinessFlow group, and builds detail breadcrumbs', async () => {
+    const user = userEvent.setup();
     const { rerender } = render(
       <Sidebar
         groups={CORE_NAV_GROUPS}
@@ -78,8 +79,45 @@ describe('Core App Shell & Platform Management Pages', () => {
     expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
     expect(screen.queryByText('Team & Roles')).not.toBeInTheDocument();
     expect(screen.queryByText('Audit Logs')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Phase 2').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Products & Variants')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sales Orders')).not.toBeInTheDocument();
+    expect(screen.queryByText('Purchase Orders')).not.toBeInTheDocument();
+    expect(screen.queryByText('Warehouses & Inventory')).not.toBeInTheDocument();
     expect(screen.getAllByText('Phase 3').length).toBeGreaterThan(0);
+
+    // Sales Staff sees permitted BusinessFlow links, not Suppliers or Purchase Orders
+    rerender(
+      <Sidebar
+        groups={CORE_NAV_GROUPS}
+        currentPath="/businessflow/sales-orders"
+        userPermissions={[
+          'products.product.view',
+          'inventory.warehouse.view',
+          'customers.customer.view',
+          'sales.order.view',
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByText('Products & Variants').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Warehouses & Inventory').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Customers').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Sales Orders').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Suppliers')).not.toBeInTheDocument();
+    expect(screen.queryByText('Purchase Orders')).not.toBeInTheDocument();
+
+    // Collapsible BusinessFlow section toggles aria-expanded
+    const bfToggle = screen.getAllByRole('button', { name: /BusinessFlow/i })[0]!;
+    expect(bfToggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(bfToggle);
+    expect(bfToggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Breadcrumbs for BusinessFlow detail route
+    expect(getBreadcrumbsForPath('/businessflow/sales-orders/123')).toEqual([
+      { label: 'BusinessFlow', href: '/businessflow/products' },
+      { label: 'Sales Orders', href: '/businessflow/sales-orders' },
+      { label: 'Sales Order Details' },
+    ]);
 
     rerender(
       <Sidebar
@@ -91,6 +129,28 @@ describe('Core App Shell & Platform Management Pages', () => {
 
     expect(screen.getAllByText('Team & Roles').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Audit Logs').length).toBeGreaterThan(0);
+  });
+
+  it('emits Idempotency-Key header when supplied to apiRequest', async () => {
+    setAccessToken('tok-test');
+    setActiveCompanyId('comp-a');
+
+    const fetchSpy = vi.fn(async () =>
+      jsonResponse(200, { success: true, data: { id: '123', status: 'CONFIRMED' } }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await apiRequest('/businessflow/sales-orders/123/confirm', {
+      method: 'POST',
+      idempotencyKey: 'idem-key-1',
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = init.headers as Record<string, string>;
+    expect(headers['Idempotency-Key']).toBe('idem-key-1');
+    expect(headers['X-Company-Id']).toBe('comp-a');
+    expect(headers.Authorization).toBe('Bearer tok-test');
   });
 
   it('renders TeamPage, invites member, confirms revocation, and surfaces last-Owner 409 error', async () => {
