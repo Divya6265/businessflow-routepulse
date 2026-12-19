@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T00:34:00+05:30
+updated: 2026-12-19T13:43:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-19T00:34:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** in_progress (Wave 3 complete — `6/14` plans complete; Wave 4 next)
-**Plan:** Wave 4 (`7-PLAN.md` Purchase Orders & `8-PLAN.md` Sales Orders)
+**Status:** in_progress (Wave 4 complete — `8/14` plans complete; Wave 5 next)
+**Plan:** Wave 5 (`9-PLAN.md` Wire `BusinessFlowModule` & Supertest security/RBAC/concurrency suites)
 
 ## Last Action
 
-Completed Phase 2 Wave 3 (`4-PLAN.md`, `5-PLAN.md`, `6-PLAN.md`): implemented `IdempotencyModule`, `InventoryModule` (`Warehouses`, balances, signed movements, sorted-UUID deadlock-free transfers), `CatalogModule` (`Categories`, `Products` & `FOR UPDATE` atomic default variants), `PartnersModule` (`Customers`, `Suppliers`), and integration/concurrency test suites.
+Completed Phase 2 Wave 4 (`7-PLAN.md`, `8-PLAN.md`): implemented `PurchaseOrdersModule` (exact `bigint` totals, item snapshots, partial multi-warehouse receiving, `Idempotency-Key`) and `SalesOrdersModule` (required `warehouse_id`, atomic multi-line reservation/release, `CONFIRMED` edit locks, `Idempotency-Key`). All Wave 4 offline checks and PostgreSQL integration tests passed (`3/3` tests).
 
 ## Next Steps
 
-1. Commit Wave 3 (`apps/api/src/common/database`, `apps/api/src/common/idempotency`, `apps/api/src/modules/businessflow`, Wave 3 tests, `4/5/6-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
-2. Execute Wave 4 (`7-PLAN.md` Purchase Orders & `8-PLAN.md` Sales Orders).
+1. Commit Wave 4 (`apps/api/src/modules/businessflow/orders`, `purchase-orders.spec.ts`, `sales-orders.spec.ts`, `7/8-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
+2. Execute Wave 5 (`9-PLAN.md` wire `BusinessFlowModule` into `AppModule` & run Supertest suites).
 
 ## Active Decisions
 
