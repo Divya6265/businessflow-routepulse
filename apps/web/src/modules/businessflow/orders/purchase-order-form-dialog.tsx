@@ -62,9 +62,9 @@ export function PurchaseOrderFormDialog({
     defaultValues: {
       supplierId: '',
       defaultWarehouseId: null,
-      orderNumber: '',
+      orderNumber: undefined,
       orderDate: todayIsoDate(),
-      expectedDate: '',
+      expectedDate: null,
       notes: '',
       items: [
         {
@@ -130,7 +130,7 @@ export function PurchaseOrderFormDialog({
           defaultWarehouseId: order.defaultWarehouseId,
           orderNumber: order.orderNumber,
           orderDate: order.orderDate,
-          expectedDate: order.expectedDate ?? '',
+          expectedDate: order.expectedDate ?? null,
           notes: order.notes ?? '',
           items: order.items.map((item) => ({
             productVariantId: item.productVariantId,
@@ -144,9 +144,9 @@ export function PurchaseOrderFormDialog({
         form.reset({
           supplierId: '',
           defaultWarehouseId: null,
-          orderNumber: '',
+          orderNumber: undefined,
           orderDate: todayIsoDate(),
-          expectedDate: '',
+          expectedDate: null,
           notes: '',
           items: [
             {
@@ -294,13 +294,22 @@ export function PurchaseOrderFormDialog({
               <DatePicker id="po-order-date" {...form.register('orderDate')} />
             </FormField>
             <FormField id="po-expected-date" label="Expected date">
-              <DatePicker id="po-expected-date" {...form.register('expectedDate')} />
+              <DatePicker
+                id="po-expected-date"
+                {...form.register('expectedDate', {
+                  setValueAs: (v: unknown) =>
+                    typeof v === 'string' && v.trim() === '' ? null : v,
+                })}
+              />
             </FormField>
             <FormField id="po-number" label="Order # (optional)">
               <Input
                 id="po-number"
                 placeholder="Auto-generated if blank"
-                {...form.register('orderNumber')}
+                {...form.register('orderNumber', {
+                  setValueAs: (v: unknown) =>
+                    typeof v === 'string' && v.trim() === '' ? undefined : v,
+                })}
               />
             </FormField>
           </div>

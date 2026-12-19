@@ -1,12 +1,12 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-19T19:43:00+05:30
+updated: 2026-12-19T20:59:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (In Progress — Wave 7 Complete, Wave 8 Final Next)
+> **Current Phase:** 2 - BusinessFlow Core Operations (All 14/14 Plans Complete — Ready for `/verify 2`)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -44,7 +44,7 @@ updated: 2026-12-19T19:43:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** 🔄 In Progress (Wave 7 complete — `13/14` plans)
+**Status:** ✅ Implementation Complete (`14/14` plans — awaiting `/verify 2`)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
 **Plans:**
@@ -61,7 +61,7 @@ updated: 2026-12-19T19:43:00+05:30
 - [x] `11-PLAN.md` (Wave 7): Build Catalog & Partners web pages (`/businessflow/categories`, `/products`, `/products/[id]`, `/customers`, `/suppliers`) with default replacement UI
 - [x] `12-PLAN.md` (Wave 7): Build Warehouses, Inventory & Transfers web pages (`/businessflow/inventory`, `/transfers`) with adjustments and movement ledger
 - [x] `13-PLAN.md` (Wave 7): Build Purchase Orders & Sales Orders list/detail web pages with exact decimal previews and stable `Idempotency-Key` dialogs
-- [ ] `14-PLAN.md` (Wave 8): Add BusinessFlow RTL page tests, Playwright Phase 2 multi-tenant E2E suite, `API.md` sync, and full workspace CI verification gate
+- [x] `14-PLAN.md` (Wave 8): Add BusinessFlow RTL page tests, Playwright Phase 2 multi-tenant E2E suite, `API.md` sync, and full workspace CI verification gate
 
 ---
 
@@ -84,6 +84,6 @@ updated: 2026-12-19T19:43:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | 🔄 | 14 | 93% |
+| 2 | 🔄 | 14 | 100% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |

@@ -58,7 +58,7 @@ export function SalesOrderFormDialog({ open, onOpenChange, order }: SalesOrderFo
     defaultValues: {
       customerId: '',
       warehouseId: '',
-      orderNumber: '',
+      orderNumber: undefined,
       orderDate: todayIsoDate(),
       notes: '',
       items: [
@@ -138,7 +138,7 @@ export function SalesOrderFormDialog({ open, onOpenChange, order }: SalesOrderFo
         form.reset({
           customerId: '',
           warehouseId: '',
-          orderNumber: '',
+          orderNumber: undefined,
           orderDate: todayIsoDate(),
           notes: '',
           items: [
@@ -292,7 +292,10 @@ export function SalesOrderFormDialog({ open, onOpenChange, order }: SalesOrderFo
               <Input
                 id="so-number"
                 placeholder="Auto-generated if blank"
-                {...form.register('orderNumber')}
+                {...form.register('orderNumber', {
+                  setValueAs: (v: unknown) =>
+                    typeof v === 'string' && v.trim() === '' ? undefined : v,
+                })}
               />
             </FormField>
           </div>

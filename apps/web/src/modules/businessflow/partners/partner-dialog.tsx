@@ -65,7 +65,7 @@ export function PartnerDialog({ mode, open, onOpenChange, partner }: PartnerDial
     ) as unknown as Resolver<PartnerFormValues>,
     defaultValues: {
       name: '',
-      email: '',
+      email: null,
       phone: '',
       billingAddress: '',
       shippingAddress: '',
@@ -81,7 +81,7 @@ export function PartnerDialog({ mode, open, onOpenChange, partner }: PartnerDial
       const supp = !isCustomer ? (partner as SupplierSummary | null | undefined) : null;
       form.reset({
         name: partner?.name ?? '',
-        email: partner?.email ?? '',
+        email: partner?.email ?? null,
         phone: partner?.phone ?? '',
         billingAddress: cust?.billingAddress ?? '',
         shippingAddress: cust?.shippingAddress ?? '',
@@ -185,7 +185,10 @@ export function PartnerDialog({ mode, open, onOpenChange, partner }: PartnerDial
                 type="email"
                 placeholder="contact@company.com"
                 hasError={Boolean(form.formState.errors.email)}
-                {...form.register('email')}
+                {...form.register('email', {
+                  setValueAs: (v: unknown) =>
+                    typeof v === 'string' && v.trim() === '' ? null : v,
+                })}
               />
             </FormField>
 

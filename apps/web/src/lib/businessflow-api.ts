@@ -169,7 +169,7 @@ export function deleteVariant(
 ): Promise<void> {
   return apiRequest<void>(`/businessflow/products/${productId}/variants/${variantId}`, {
     method: 'DELETE',
-    ...(input ? { body: JSON.stringify(input) } : {}),
+    body: JSON.stringify(input ?? {}),
   });
 }
 

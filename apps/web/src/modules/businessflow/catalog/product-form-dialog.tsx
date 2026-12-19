@@ -58,10 +58,10 @@ export function ProductFormDialog({
       productType: 'STOCKED',
       status: 'ACTIVE',
       hasVariants: false,
-      sku: '',
-      barcode: '',
-      sellingPrice: '',
-      costPrice: '',
+      sku: undefined,
+      barcode: undefined,
+      sellingPrice: undefined,
+      costPrice: undefined,
       variants: [],
     },
   });
@@ -99,10 +99,10 @@ export function ProductFormDialog({
           productType: 'STOCKED',
           status: 'ACTIVE',
           hasVariants: false,
-          sku: '',
-          barcode: '',
-          sellingPrice: '',
-          costPrice: '',
+          sku: undefined,
+          barcode: undefined,
+          sellingPrice: undefined,
+          costPrice: undefined,
           variants: [],
         });
       }
@@ -188,16 +188,23 @@ export function ProductFormDialog({
 
   const handleToggleHasVariants = (checked: boolean) => {
     form.setValue('hasVariants', checked);
-    if (checked && fields.length === 0) {
-      append({
-        name: '',
-        sku: '',
-        barcode: '',
-        sellingPrice: '',
-        costPrice: '',
-        isDefault: true,
-        status: 'ACTIVE',
-      });
+    if (checked) {
+      form.setValue('sku', undefined);
+      form.setValue('barcode', undefined);
+      form.setValue('sellingPrice', undefined);
+      form.setValue('costPrice', undefined);
+      form.clearErrors(['sku', 'barcode', 'sellingPrice', 'costPrice']);
+      if (fields.length === 0) {
+        append({
+          name: '',
+          sku: '',
+          barcode: undefined,
+          sellingPrice: '',
+          costPrice: '',
+          isDefault: true,
+          status: 'ACTIVE',
+        });
+      }
     }
   };
 
@@ -394,7 +401,7 @@ export function ProductFormDialog({
                     append({
                       name: '',
                       sku: '',
-                      barcode: '',
+                      barcode: undefined,
                       sellingPrice: '',
                       costPrice: '',
                       isDefault: false,

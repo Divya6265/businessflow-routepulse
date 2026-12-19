@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T19:43:00+05:30
+updated: 2026-12-19T20:59:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,17 @@ updated: 2026-12-19T19:43:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** in_progress (Wave 7 complete — `13/14` plans complete; Wave 8 final verification next)
-**Plan:** Wave 8 (`14-PLAN.md` — BusinessFlow RTL tests, Playwright Phase 2 E2E suite, `API.md` sync & full CI gate)
+**Status:** ready_for_verification (All `14/14` Phase 2 plans complete!)
+**Plan:** `/verify 2` (independent verification of Phase 2 must-haves)
 
 ## Last Action
 
-Completed Phase 2 Wave 7 (`11-PLAN.md`, `12-PLAN.md`, `13-PLAN.md`): built all 8 BusinessFlow operational pages and 3 dynamic detail pages in `apps/web` (Catalog, Partners, Inventory/Transfers, Purchase Orders, Sales Orders) with exact `bigint` money math, default-variant replacement dialogs, and stable `Idempotency-Key` lifecycles. `web` typecheck, lint, and production `next build` passed (`0` errors).
+Completed Phase 2 Wave 8 (`14-PLAN.md`): added `businessflow-pages.test.tsx` (15/15 web RTL tests passing) and `tests/e2e/phase2/businessflow.spec.ts` (Playwright Phase 2 E2E passing 1/1 in 1.8m). Fixed 4 real bugs caught during testing (Inventory tab init, ProductFormDialog hidden simple fields, deleteVariant empty body, optional blank partner/order inputs).
 
 ## Next Steps
 
-1. Commit Wave 7 (`apps/web/src/modules/businessflow`, `apps/web/src/app/(app)/businessflow`, `11/12/13-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
-2. Execute Wave 8 (`14-PLAN.md` — RTL tests, Playwright Phase 2 E2E suite, `API.md` sync, full workspace CI gate).
+1. Commit Wave 8 (`apps/web/src/test/businessflow-pages.test.tsx`, `tests/e2e/phase2/businessflow.spec.ts`, bug fixes in `inventory/page.tsx`, `product-form-dialog.tsx`, `businessflow-api.ts`, `partner-dialog.tsx`, `purchase-order-form-dialog.tsx`, `sales-order-form-dialog.tsx`, `14-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
+2. Run `pnpm --filter @workspace/api test`, `pnpm -r build`, and `/verify 2`.
 
 ## Active Decisions
 
