@@ -48,6 +48,18 @@ export default function InventoryPage() {
   const [activeTab, setActiveTab] = React.useState<InventoryTab>(
     canViewStock ? 'balances' : 'warehouses',
   );
+  const userPickedTabRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (userPickedTabRef.current) {
+      return;
+    }
+    if (canViewStock && activeTab !== 'balances') {
+      setActiveTab('balances');
+    } else if (!canViewStock && canViewWarehouses && activeTab !== 'warehouses') {
+      setActiveTab('warehouses');
+    }
+  }, [canViewStock, canViewWarehouses, activeTab]);
 
   // Balances state
   const [balSearch, setBalSearch] = React.useState('');
@@ -312,7 +324,10 @@ export default function InventoryPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === 'balances'}
-              onClick={() => setActiveTab('balances')}
+              onClick={() => {
+                userPickedTabRef.current = true;
+                setActiveTab('balances');
+              }}
               className={`border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
                 activeTab === 'balances'
                   ? 'border-primary text-primary'
@@ -325,7 +340,10 @@ export default function InventoryPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === 'movements'}
-              onClick={() => setActiveTab('movements')}
+              onClick={() => {
+                userPickedTabRef.current = true;
+                setActiveTab('movements');
+              }}
               className={`border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
                 activeTab === 'movements'
                   ? 'border-primary text-primary'
