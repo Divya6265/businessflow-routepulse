@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-22T16:14:00+05:30
+updated: 2026-12-22T22:07:30+05:30
 ---
 
 # Project State
@@ -7,19 +7,23 @@ updated: 2026-12-22T16:14:00+05:30
 ## Current Position
 
 **Milestone:** MVP v1.0
-**Phase:** 2 - BusinessFlow Core Operations
-**Status:** gap_closure_in_progress (15-PLAN.md fixes applied; API 13/13 & Web 15/15 passing; Playwright E2E pending Docker DB restart)
-**Plan:** Finish Playwright Phase 2/1 E2E once PostgreSQL (`5433`) is running, then re-run `/verify 2`
+**Phase:** 2 - BusinessFlow Core Operations (Complete and Verified)
+**Status:** phase_2_verified (Ready for `/plan 3` — RoutePulse & Sales-to-Delivery Integration)
+**Plan:** `/plan 3`
 
 ## Last Action
 
-Completed `/verify 2` (`.gsd/phases/2/VERIFICATION.md`, `.gsd/phases/2/15-PLAN.md`). Fixed the `Warehouses` tab click guard in `inventory/page.tsx` and 5 minor UI/doc warnings (`categories/page.tsx`, `product-form-dialog.tsx`, `variant-dialogs.tsx`, `receive-po-dialog.tsx`, `API.md`). Verified: `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4), `pnpm --filter @workspace/web test` (3/3 files, 15/15 tests), and `pnpm --filter @workspace/api test` (13/13 files, 46/46 tests against live PostgreSQL `app_runtime`).
+Closed Phase 2 gap closure (`15-PLAN.md`): fixed `Warehouses` tab guard in `inventory/page.tsx` and 5 minor warnings. Verified:
+- `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4)
+- `@workspace/shared` (15/15), `@workspace/ui` (10/10), `@workspace/web` (15/15, zero warnings)
+- `@workspace/api` (13/13 files, 46/46 tests against live PostgreSQL `app_runtime`)
+- `tests/e2e/phase2/businessflow.spec.ts` (1 passed in 1.5m)
+- `tests/e2e/phase1/core-platform.spec.ts` (1 passed in 54.5s)
 
 ## Next Steps
 
-1. Start Docker Compose (`docker compose up -d`) so PostgreSQL (`5433`) and Mailpit are running.
-2. Run `pnpm exec playwright test tests/e2e/phase2/businessflow.spec.ts --timeout=180000` and `pnpm exec playwright test tests/e2e/phase1/core-platform.spec.ts`.
-3. Re-run `/verify 2` to mark Phase 2 `passed`, then begin Phase 3 (`/plan 3`).
+1. Run `/plan 3` to plan Phase 3 (RoutePulse & Sales-to-Delivery Integration: Drivers, Vehicles, Deliveries, Assignments, POD uploads via MinIO/S3, and `pg-boss` outbox sync).
+2. Execute Phase 3 plans and verify with `/verify 3`.
 
 ## Active Decisions
 

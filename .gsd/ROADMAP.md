@@ -6,14 +6,14 @@ updated: 2026-12-19T20:59:00+05:30
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (All 14/14 Plans Complete — Ready for `/verify 2`)
+> **Current Phase:** 2 - BusinessFlow Core Operations (Complete and Verified — Ready for `/plan 3`)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
 
 - [x] `pnpm` monorepo (`apps/api`, `apps/web`, `packages/ui`, `packages/shared`) + Docker Compose (PostgreSQL 16, MinIO, Mailpit)
 - [x] Core Platform: Auth (Argon2id + JWT + rotating refresh cookie), Companies, Memberships, Company Switching, RBAC (`module.resource.action`), `company_id` + RLS isolation
-- [ ] BusinessFlow MVP: Categories, Products & Variants, Warehouses, Inventory & Transfers, Customers, Suppliers, Purchase Orders, Sales Orders
+- [x] BusinessFlow MVP: Categories, Products & Variants, Warehouses, Inventory & Transfers, Customers, Suppliers, Purchase Orders, Sales Orders
 - [ ] RoutePulse MVP & Integration: Drivers, Vehicles, Deliveries (multi-delivery allocation), Assignments, POD + S3/MinIO files, `pg-boss` outbox sync
 - [ ] Automated Unit, Integration, Cross-Company Security, and Playwright E2E test suites
 
@@ -44,7 +44,7 @@ updated: 2026-12-19T20:59:00+05:30
 ---
 
 ### Phase 2: BusinessFlow Core Operations
-**Status:** ✅ Implementation Complete (`14/14` plans — awaiting `/verify 2`)
+**Status:** ✅ Complete and Verified (`15/15` plans, API 46/46, Web 15/15, Playwright Phase 1 & 2 E2E passed)
 **Objective:** Implement Categories, Products & Variants (internal default + atomic replacement), Warehouses, Stock Movements & Transfers, Customers, Suppliers, Purchase Orders (partial receipts), and Sales Orders (stock reservation).
 **Depends on:** Phase 1
 **Plans:**
@@ -62,6 +62,7 @@ updated: 2026-12-19T20:59:00+05:30
 - [x] `12-PLAN.md` (Wave 7): Build Warehouses, Inventory & Transfers web pages (`/businessflow/inventory`, `/transfers`) with adjustments and movement ledger
 - [x] `13-PLAN.md` (Wave 7): Build Purchase Orders & Sales Orders list/detail web pages with exact decimal previews and stable `Idempotency-Key` dialogs
 - [x] `14-PLAN.md` (Wave 8): Add BusinessFlow RTL page tests, Playwright Phase 2 multi-tenant E2E suite, `API.md` sync, and full workspace CI verification gate
+- [x] `15-PLAN.md` (Gap Closure): Fix `Warehouses` tab guard in `inventory/page.tsx`, clean up 5 minor warnings, add regression tests, and pass live API/E2E gates
 
 ---
 
@@ -84,6 +85,6 @@ updated: 2026-12-19T20:59:00+05:30
 | Phase | Status | Plans | Complete |
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
-| 2 | 🔄 | 14 | 100% |
+| 2 | ✅ | 15 | 100% |
 | 3 | ⬜ | TBD | 0% |
 | 4 | ⬜ | TBD | 0% |
