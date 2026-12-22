@@ -6,7 +6,7 @@ updated: 2026-12-19T20:59:00+05:30
 
 # Roadmap
 
-> **Current Phase:** 2 - BusinessFlow Core Operations (Complete and Verified — Ready for `/plan 3`)
+> **Current Phase:** 3 - RoutePulse & Sales-to-Delivery Integration (Planned — Ready for `/execute 3`)
 > **Status:** in_progress
 
 ## Must-Haves (from SPEC)
@@ -67,9 +67,21 @@ updated: 2026-12-19T20:59:00+05:30
 ---
 
 ### Phase 3: RoutePulse & Sales-to-Delivery Integration
-**Status:** ⬜ Not Started
+**Status:** 📋 Planned (`11` plans across `7` waves)
 **Objective:** Implement Drivers, Vehicles, Deliveries from eligible Sales Orders, conflict-checked assignments, POD uploads (MinIO/S3), failed-delivery handling, and `pg-boss` transactional outbox sync back to BusinessFlow.
 **Depends on:** Phase 2
+**Plans:**
+- [ ] `1-PLAN.md` (Wave 1): RoutePulse enums, Zod contracts, and unit tests in `packages/shared`
+- [ ] `2-PLAN.md` (Wave 1): Phase 3 Drizzle schemas (`files`, `processed_events`, `routepulse`, `sales_order_items` composite unique), inline SQL migrations (`0004`, `0005`), `resetTestDb()` sync, and `app_runtime` RLS tests
+- [ ] `3-PLAN.md` (Wave 1): S3/MinIO storage adapter (`@aws-sdk/client-s3`), env config, `FilesModule`, and decoupled `OutboxWorker` (`routepulse.events` queue)
+- [ ] `4-PLAN.md` (Wave 2): BusinessFlow `SalesFulfillmentService`, `InventoryService` dispatch/return helpers, and idempotent `processed_events` outbox consumer
+- [ ] `5-PLAN.md` (Wave 2): RoutePulse Fleet module (`Drivers` & `Vehicles` CRUD, soft deactivation, unique constraints) and integration tests
+- [ ] `6-PLAN.md` (Wave 3): RoutePulse Deliveries module (multi-delivery allocation, `Idempotency-Key`, conflict-checked lifecycle, POD/presign uploads, outbox events, `AppModule` & `SalesOrders` wiring)
+- [ ] `7-PLAN.md` (Wave 4): RoutePulse Supertest integration, cross-company isolation, driver RBAC, concurrent `IN_TRANSIT` assignment, and outbox-sync test suites
+- [ ] `8-PLAN.md` (Wave 5): Typed `routepulse-api.ts`, enable RoutePulse navigation, update `core-shell.test.tsx`, and wire Sales Order detail linked deliveries
+- [ ] `9-PLAN.md` (Wave 6): Fleet web page (`/routepulse/fleet` — Drivers & Vehicles tabs, CRUD dialogs, status toggles)
+- [ ] `10-PLAN.md` (Wave 6): Deliveries list (`/routepulse/deliveries`), Create Delivery dialog (`Idempotency-Key`), and Delivery detail page (`/routepulse/deliveries/[id]`)
+- [ ] `11-PLAN.md` (Wave 7): RoutePulse RTL tests, Playwright Phase 3 E2E suite, `API.md`/`SETUP.md` sync, and full workspace CI verification gate
 
 ---
 
@@ -86,5 +98,5 @@ updated: 2026-12-19T20:59:00+05:30
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
 | 2 | ✅ | 15 | 100% |
-| 3 | ⬜ | TBD | 0% |
+| 3 | 📋 | 11 | 0% |
 | 4 | ⬜ | TBD | 0% |
