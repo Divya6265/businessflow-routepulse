@@ -373,7 +373,7 @@ export function DeleteVariantDialog({
               <FormField id="del-var-replacement" label="Replacement default variant" required>
                 <SelectInput
                   id="del-var-replacement"
-                  value={replacementId || undefined}
+                  value={replacementId}
                   onValueChange={setReplacementId}
                   placeholder="Select replacement variant"
                   options={otherActiveVariants.map((v) => ({

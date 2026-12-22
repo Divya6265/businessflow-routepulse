@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-19T20:59:00+05:30
+updated: 2026-12-22T16:14:00+05:30
 ---
 
 # Project State
@@ -8,17 +8,18 @@ updated: 2026-12-19T20:59:00+05:30
 
 **Milestone:** MVP v1.0
 **Phase:** 2 - BusinessFlow Core Operations
-**Status:** ready_for_verification (All `14/14` Phase 2 plans complete!)
-**Plan:** `/verify 2` (independent verification of Phase 2 must-haves)
+**Status:** gap_closure_in_progress (15-PLAN.md fixes applied; API 13/13 & Web 15/15 passing; Playwright E2E pending Docker DB restart)
+**Plan:** Finish Playwright Phase 2/1 E2E once PostgreSQL (`5433`) is running, then re-run `/verify 2`
 
 ## Last Action
 
-Completed Phase 2 Wave 8 (`14-PLAN.md`): added `businessflow-pages.test.tsx` (15/15 web RTL tests passing) and `tests/e2e/phase2/businessflow.spec.ts` (Playwright Phase 2 E2E passing 1/1 in 1.8m). Fixed 4 real bugs caught during testing (Inventory tab init, ProductFormDialog hidden simple fields, deleteVariant empty body, optional blank partner/order inputs).
+Completed `/verify 2` (`.gsd/phases/2/VERIFICATION.md`, `.gsd/phases/2/15-PLAN.md`). Fixed the `Warehouses` tab click guard in `inventory/page.tsx` and 5 minor UI/doc warnings (`categories/page.tsx`, `product-form-dialog.tsx`, `variant-dialogs.tsx`, `receive-po-dialog.tsx`, `API.md`). Verified: `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4), `pnpm --filter @workspace/web test` (3/3 files, 15/15 tests), and `pnpm --filter @workspace/api test` (13/13 files, 46/46 tests against live PostgreSQL `app_runtime`).
 
 ## Next Steps
 
-1. Commit Wave 8 (`apps/web/src/test/businessflow-pages.test.tsx`, `tests/e2e/phase2/businessflow.spec.ts`, bug fixes in `inventory/page.tsx`, `product-form-dialog.tsx`, `businessflow-api.ts`, `partner-dialog.tsx`, `purchase-order-form-dialog.tsx`, `sales-order-form-dialog.tsx`, `14-SUMMARY.md`, `STATE.md`, `ROADMAP.md`).
-2. Run `pnpm --filter @workspace/api test`, `pnpm -r build`, and `/verify 2`.
+1. Start Docker Compose (`docker compose up -d`) so PostgreSQL (`5433`) and Mailpit are running.
+2. Run `pnpm exec playwright test tests/e2e/phase2/businessflow.spec.ts --timeout=180000` and `pnpm exec playwright test tests/e2e/phase1/core-platform.spec.ts`.
+3. Re-run `/verify 2` to mark Phase 2 `passed`, then begin Phase 3 (`/plan 3`).
 
 ## Active Decisions
 

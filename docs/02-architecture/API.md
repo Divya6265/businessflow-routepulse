@@ -402,7 +402,7 @@ Error responses must not expose sensitive implementation details.
 
 ### Idempotency (`Idempotency-Key`)
 
-Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/confirm`, `POST /api/v1/businessflow/purchase-orders/:id/receive`, `POST /api/v1/routepulse/deliveries`) accept an optional `Idempotency-Key` header (UUID) persisted in the RLS-protected `idempotency_keys` table scoped by `(company_id, endpoint, idempotency_key)` inside the same database transaction. Replaying the same key with an identical request payload returns the original response safely; reusing the same key with a different payload returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely without duplicating stock movements or deliveries.
+Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/confirm`, `POST /api/v1/businessflow/purchase-orders/:id/receive`, `POST /api/v1/routepulse/deliveries`) accept an optional `Idempotency-Key` header (1–128 ASCII chars matching `[A-Za-z0-9._-]+`; UUID recommended) persisted in the RLS-protected `idempotency_keys` table scoped by `(company_id, endpoint, idempotency_key)` inside the same database transaction. Replaying the same key with an identical request payload returns the original response safely; reusing the same key with a different payload returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely without duplicating stock movements or deliveries.
 
 ## 8.3 HTTP Status Codes
 

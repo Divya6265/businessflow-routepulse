@@ -493,6 +493,11 @@ describe('BusinessFlow UI Workflows & Idempotency-Key Stability (RTL)', () => {
     );
     expect(await screen.findByText('Out of Stock')).toBeInTheDocument();
     expect(screen.getByText('Low Stock')).toBeInTheDocument();
+
+    const warehousesTab = screen.getByRole('tab', { name: 'Warehouses' });
+    await user.click(warehousesTab);
+    expect(warehousesTab).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('WH-MAIN')).toBeInTheDocument();
     invRender.unmount();
 
     render(
@@ -503,7 +508,6 @@ describe('BusinessFlow UI Workflows & Idempotency-Key Stability (RTL)', () => {
     expect(await screen.findByText('Sales Order SO-1001')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirm Order' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel Order' })).not.toBeInTheDocument();
-    void user;
   });
 
   it('prevents selecting identical source and destination warehouses in CreateTransferDialog', async () => {

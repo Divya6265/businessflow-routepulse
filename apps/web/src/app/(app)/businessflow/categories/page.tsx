@@ -250,7 +250,7 @@ export default function CategoriesPage() {
           if (!open) setDeletingCategory(null);
         }}
         title="Delete category?"
-        description={`"${deletingCategory?.name ?? ''}" will be deactivated. Products linked to it remain intact.`}
+        description={`"${deletingCategory?.name ?? ''}" will be permanently deleted. Categories referenced by child categories or products cannot be deleted.`}
         confirmLabel="Delete category"
         variant="danger"
         isLoading={deleteMutation.isPending}

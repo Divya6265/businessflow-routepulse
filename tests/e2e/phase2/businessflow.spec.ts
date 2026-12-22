@@ -114,6 +114,11 @@ test.describe('Phase 2 BusinessFlow End-to-End & Multi-Tenant Isolation', () => 
     await page.getByLabel(/Warehouse code/i).fill('WH-EAST');
     await page.getByRole('button', { name: 'Create warehouse' }).click();
 
+    await page.getByRole('tab', { name: 'Warehouses' }).click();
+    await expect(page.getByRole('tab', { name: 'Warehouses' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByText('Main Warehouse', { exact: true })).toBeVisible();
+    await expect(page.getByText('East Hub', { exact: true })).toBeVisible();
+
     await page.getByRole('button', { name: '+ Adjust Stock' }).click();
     await page.locator('#adj-warehouse').click();
     await page.getByRole('option', { name: /Main Warehouse/i }).click();

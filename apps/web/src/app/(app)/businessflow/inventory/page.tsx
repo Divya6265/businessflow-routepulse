@@ -359,7 +359,10 @@ export default function InventoryPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === 'warehouses'}
-            onClick={() => setActiveTab('warehouses')}
+            onClick={() => {
+              userPickedTabRef.current = true;
+              setActiveTab('warehouses');
+            }}
             className={`border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === 'warehouses'
                 ? 'border-primary text-primary'

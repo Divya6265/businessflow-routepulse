@@ -205,6 +205,9 @@ export function ProductFormDialog({
           status: 'ACTIVE',
         });
       }
+    } else {
+      form.setValue('variants', []);
+      form.clearErrors('variants');
     }
   };
 

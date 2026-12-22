@@ -47,8 +47,10 @@ export function ReceivePoDialog({ open, onOpenChange, order, warehouses }: Recei
     [order.items],
   );
 
+  const wasOpenRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
       setWarehouseId(order.defaultWarehouseId ?? '');
       setNotes('');
       const initial: Record<string, number> = {};
@@ -59,6 +61,7 @@ export function ReceivePoDialog({ open, onOpenChange, order, warehouses }: Recei
       setError(null);
       setIdempotencyKey(crypto.randomUUID());
     }
+    wasOpenRef.current = open;
   }, [open, order.defaultWarehouseId, receivableItems]);
 
   const mutation = useMutation({
