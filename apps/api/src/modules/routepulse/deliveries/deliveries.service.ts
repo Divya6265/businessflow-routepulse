@@ -75,7 +75,10 @@ function generateDeliveryNumber(deliveryDate: string): string {
 }
 
 function isRestrictedToOwnDriver(actorPermissions: readonly string[]): boolean {
-  return !actorPermissions.includes('routepulse.delivery.assign');
+  return (
+    actorPermissions.includes('routepulse.delivery.update_status') &&
+    !actorPermissions.includes('routepulse.delivery.assign')
+  );
 }
 
 @Injectable()

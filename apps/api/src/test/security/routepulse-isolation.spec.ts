@@ -582,6 +582,110 @@ describe('RoutePulse Cross-Company Isolation, Driver RBAC & Concurrency Races (S
     expect(completeRes.body.data.status).toBe('DELIVERED');
   });
 
+  it('allows warehouse_staff and accountant roles to view company deliveries while blocking all mutations', async () => {
+    const companyAId = await seedCompany('Viewer Roles Co', 'viewer-roles');
+    const ownerA = await seedActor(companyAId, 'owner', 'owner-view', 'Owner View');
+    const warehouseStaff = await seedActor(
+      companyAId,
+      'warehouse_staff',
+      'warehouse-staff',
+      'Warehouse Staff',
+    );
+    const accountant = await seedActor(companyAId, 'accountant', 'accountant', 'Accountant');
+
+    const fixture = await seedCompanyFixture(companyAId, ownerA.headers, 'VIEW');
+
+    // Create a second assigned delivery to ensure viewers see ALL company deliveries, not just unassigned ones
+    const d2Res = await request(app.getHttpServer())
+      .post('/api/v1/routepulse/deliveries')
+      .set(ownerA.headers)
+      .send({
+        salesOrderId: fixture.salesOrderId,
+        deliveryDate: '2026-12-22',
+        items: [{ salesOrderItemId: fixture.salesOrderItemId, quantity: 2 }],
+      })
+      .expect(201);
+    const d2Id = d2Res.body.data.id as string;
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/routepulse/deliveries/${d2Id}/assign`)
+      .set(ownerA.headers)
+      .send({ driverId: fixture.driverId, vehicleId: fixture.vehicleId })
+      .expect(200);
+
+    for (const viewer of [warehouseStaff, accountant]) {
+      const listRes = await request(app.getHttpServer())
+        .get('/api/v1/routepulse/deliveries')
+        .set(viewer.headers)
+        .expect(200);
+
+      const ids = (listRes.body.data as Array<{ id: string }>).map((d) => d.id);
+      expect(ids).toEqual(expect.arrayContaining([fixture.deliveryId, d2Id]));
+
+      const detailRes = await request(app.getHttpServer())
+        .get(`/api/v1/routepulse/deliveries/${d2Id}`)
+        .set(viewer.headers)
+        .expect(200);
+      expect(detailRes.body.data.id).toBe(d2Id);
+
+      const deniedMutations = [
+        request(app.getHttpServer())
+          .post('/api/v1/routepulse/deliveries')
+          .set(viewer.headers)
+          .send({
+            salesOrderId: fixture.salesOrderId,
+            deliveryDate: '2026-12-22',
+            items: [{ salesOrderItemId: fixture.salesOrderItemId, quantity: 1 }],
+          }),
+        request(app.getHttpServer())
+          .patch(`/api/v1/routepulse/deliveries/${fixture.deliveryId}`)
+          .set(viewer.headers)
+          .send({ notes: 'Viewer edit attempt' }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${fixture.deliveryId}/assign`)
+          .set(viewer.headers)
+          .send({ driverId: fixture.driverId, vehicleId: fixture.vehicleId }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/start`)
+          .set(viewer.headers),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/complete`)
+          .set(viewer.headers)
+          .send({ deliveredAt: '2026-12-22T16:00:00.000Z', receivedBy: 'Viewer Attempt' }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/fail`)
+          .set(viewer.headers)
+          .send({ failureReason: 'Viewer fail attempt' }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/return`)
+          .set(viewer.headers)
+          .send({ warehouseId: fixture.warehouseId }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${fixture.deliveryId}/cancel`)
+          .set(viewer.headers),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/attachments/presign`)
+          .set(viewer.headers)
+          .send({
+            fileName: 'viewer-denied.png',
+            mimeType: 'image/png',
+            fileSize: 512,
+            attachmentType: 'PHOTO',
+          }),
+        request(app.getHttpServer())
+          .post(`/api/v1/routepulse/deliveries/${d2Id}/proof-of-delivery`)
+          .set(viewer.headers)
+          .send({ fileId: fixture.presignedFileId, attachmentType: 'PHOTO' }),
+      ];
+
+      for (const reqPromise of deniedMutations) {
+        const res = await reqPromise;
+        expect(res.status).toBe(403);
+        expect(res.body.error.code).toBe('PERMISSION_DENIED');
+      }
+    }
+  });
+
   it('prevents concurrent IN_TRANSIT assignment conflicts for shared driver or shared vehicle', async () => {
     const companyAId = await seedCompany('Race Fleet Co', 'race-fleet');
     const ownerA = await seedActor(companyAId, 'owner', 'owner-race', 'Race Owner');

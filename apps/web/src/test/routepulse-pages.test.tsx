@@ -477,4 +477,37 @@ describe('RoutePulse UI Pages & RBAC Guards (RTL)', () => {
     expect(screen.queryByRole('button', { name: 'Return to Warehouse' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
+
+  it('skips fetching /businessflow/warehouses in ReturnDeliveryDialog without inventory.warehouse.view and keeps SO warehouse default', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubDeliveryDetailFetch(
+      ['routepulse.delivery.view', 'routepulse.delivery.assign'],
+      makeDelivery('FAILED'),
+    );
+
+    render(
+      <AppProviders>
+        <DeliveryDetailPage />
+      </AppProviders>,
+    );
+
+    expect(await screen.findByText('Delivery DEL-1001')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Return to Warehouse' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Return to Warehouse — DEL-1001' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /return warehouse/i })).toHaveTextContent(
+      'Main Warehouse — SO Warehouse',
+    );
+    expect(
+      screen.getByRole('option', { name: 'Main Warehouse — SO Warehouse', hidden: true }),
+    ).toHaveAttribute('value', 'wh-1');
+
+    const warehouseCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes('/businessflow/warehouses'),
+    );
+    expect(warehouseCalls).toHaveLength(0);
+    expect(screen.queryByText(/Could not load additional warehouses/i)).not.toBeInTheDocument();
+  });
 });

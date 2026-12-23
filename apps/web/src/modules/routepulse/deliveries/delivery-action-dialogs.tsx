@@ -691,8 +691,9 @@ export function ReturnDeliveryDialog({
   delivery,
 }: DeliveryActionDialogProps) {
   const queryClient = useQueryClient();
-  const { activeCompanyId } = useAuth();
+  const { activeCompanyId, permissions } = useAuth();
   const { toast } = useToast();
+  const canViewWarehouses = permissions.includes('inventory.warehouse.view');
 
   const [warehouseId, setWarehouseId] = React.useState('');
   const [notes, setNotes] = React.useState('');
@@ -710,7 +711,7 @@ export function ReturnDeliveryDialog({
 
   const warehousesQuery = useQuery({
     queryKey: ['bf-warehouses', activeCompanyId, 'active-return-options'],
-    enabled: Boolean(open && activeCompanyId),
+    enabled: Boolean(open && activeCompanyId && canViewWarehouses),
     queryFn: () => listWarehouses({ status: 'ACTIVE', page: 1, limit: 100 }),
   });
 
