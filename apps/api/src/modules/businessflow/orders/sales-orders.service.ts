@@ -34,14 +34,28 @@ function generateOrderNumber(prefix: 'SO', orderDate: string): string {
   return `${prefix}-${compactDate}-${suffix}`;
 }
 
+export type SalesOrderDeliveryReader = (
+  companyId: string,
+  salesOrderId: string,
+) => Promise<{
+  deliveries: unknown[];
+  remainingByOrderItemId: Record<string, number>;
+}>;
+
 @Injectable()
 export class SalesOrdersService {
+  private deliveryReader?: SalesOrderDeliveryReader;
+
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly auditLogsService: AuditLogsService,
     private readonly inventoryService: InventoryService,
     private readonly idempotencyService: IdempotencyService,
   ) {}
+
+  registerDeliveryReader(reader: SalesOrderDeliveryReader): void {
+    this.deliveryReader = reader;
+  }
 
   private computeTotalsOrThrow(items: readonly SalesOrderLineInput[]) {
     try {
@@ -682,7 +696,7 @@ export class SalesOrdersService {
   }
 
   async listDeliveries(companyId: string, orderId: string): Promise<unknown[]> {
-    return this.databaseService.runInTenantTransaction(companyId, async (tx) => {
+    await this.databaseService.runInTenantTransaction(companyId, async (tx) => {
       const [order] = await tx
         .select({ id: salesOrders.id })
         .from(salesOrders)
@@ -692,9 +706,13 @@ export class SalesOrdersService {
       if (!order) {
         throw new AppError('RESOURCE_NOT_FOUND', 404, 'Sales order not found.');
       }
-
-      // Phase 3 RoutePulse will join deliveries for this sales order
-      return [];
     });
+
+    if (!this.deliveryReader) {
+      return [];
+    }
+
+    const result = await this.deliveryReader(companyId, orderId);
+    return result.deliveries;
   }
 }

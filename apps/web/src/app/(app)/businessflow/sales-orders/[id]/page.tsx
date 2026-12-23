@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatMoneyDisplay } from '@workspace/shared';
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -31,10 +30,16 @@ import {
   cancelSalesOrder,
   confirmSalesOrder,
   getSalesOrder,
-  listSalesOrderDeliveries,
 } from '../../../../../lib/businessflow-api';
+import { listDeliveries } from '../../../../../lib/routepulse-api';
 import { SalesOrderFormDialog } from '../../../../../modules/businessflow/orders/sales-order-form-dialog';
 import { useAuth } from '../../../../../providers/auth-provider';
+
+const DELIVERY_ELIGIBLE_STATUSES = new Set([
+  'CONFIRMED',
+  'PROCESSING',
+  'PARTIALLY_DELIVERED',
+]);
 
 export default function SalesOrderDetailPage() {
   const params = useParams<{ id: string }>();
@@ -58,10 +63,12 @@ export default function SalesOrderDetailPage() {
     queryFn: () => getSalesOrder(soId),
   });
 
+  const canViewDeliveries = permissions.includes('routepulse.delivery.view');
+
   const deliveriesQuery = useQuery({
-    queryKey: ['bf-sales-order-deliveries', soId],
-    enabled: Boolean(activeCompanyId && soId),
-    queryFn: () => listSalesOrderDeliveries(soId),
+    queryKey: ['rp-deliveries', { salesOrderId: soId }],
+    enabled: Boolean(activeCompanyId && soId && canViewDeliveries),
+    queryFn: () => listDeliveries({ salesOrderId: soId, limit: 50 }),
   });
 
   const openConfirmDialog = () => {
@@ -203,8 +210,8 @@ export default function SalesOrderDetailPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="space-y-6">
+        <Card>
           <CardHeader>
             <CardTitle>Line Item Snapshots</CardTitle>
             <CardDescription>
@@ -267,31 +274,79 @@ export default function SalesOrderDetailPage() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Fulfillment &amp; Deliveries</CardTitle>
-              <Badge variant="neutral">Phase 3</Badge>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Fulfillment &amp; Deliveries</CardTitle>
+                <CardDescription>
+                  RoutePulse deliveries linked to this sales order.
+                </CardDescription>
+              </div>
+              {DELIVERY_ELIGIBLE_STATUSES.has(order.status) ? (
+                <PermissionGuard userPermissions={permissions} required="routepulse.delivery.create">
+                  <Button asChild size="sm">
+                    <Link href={`/routepulse/deliveries?salesOrderId=${order.id}`}>
+                      Create Delivery
+                    </Link>
+                  </Button>
+                </PermissionGuard>
+              ) : null}
             </div>
-            <CardDescription>
-              RoutePulse deliveries linked to this sales order.
-            </CardDescription>
           </CardHeader>
           <CardContent>
-            {deliveriesQuery.data && deliveriesQuery.data.length > 0 ? (
-              <ul className="space-y-2 text-sm">
-                {deliveriesQuery.data.map((d) => (
-                  <li
-                    key={d.id}
-                    className="flex items-center justify-between rounded-[var(--radius-control)] border border-border p-2.5"
-                  >
-                    <span className="font-mono text-xs">{d.id.slice(0, 8)}</span>
-                    <StatusBadge status={d.status} />
-                  </li>
-                ))}
-              </ul>
+            {!canViewDeliveries ? (
+              <p className="text-sm text-text-secondary">
+                You do not have permission to view RoutePulse deliveries.
+              </p>
+            ) : deliveriesQuery.isLoading ? (
+              <LoadingState rows={2} label="Loading linked deliveries..." />
+            ) : deliveriesQuery.isError ? (
+              <ErrorState
+                message={
+                  deliveriesQuery.error instanceof Error
+                    ? deliveriesQuery.error.message
+                    : 'Failed to load linked deliveries.'
+                }
+                onRetry={() => void deliveriesQuery.refetch()}
+              />
+            ) : deliveriesQuery.data && deliveriesQuery.data.data.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Delivery #</TableHead>
+                    <TableHead>Delivery Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {deliveriesQuery.data.data.map((d) => (
+                    <TableRow key={d.id}>
+                      <TableCell>
+                        <Link
+                          href={`/routepulse/deliveries/${d.id}`}
+                          className="font-mono text-xs font-medium text-primary hover:underline"
+                        >
+                          {d.deliveryNumber}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{d.deliveryDate}</TableCell>
+                      <TableCell>
+                        <StatusBadge status={d.status} />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/routepulse/deliveries/${d.id}`}>View</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             ) : (
               <p className="text-sm text-text-secondary">
-                No deliveries scheduled yet. Confirmed orders are eligible for RoutePulse delivery
-                creation in Phase 3.
+                {DELIVERY_ELIGIBLE_STATUSES.has(order.status)
+                  ? 'No deliveries scheduled yet. Create a delivery to begin fulfillment for this order.'
+                  : 'No deliveries linked to this sales order.'}
               </p>
             )}
           </CardContent>

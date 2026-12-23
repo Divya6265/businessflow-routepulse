@@ -269,6 +269,95 @@ export class InventoryService {
     }
   }
 
+  async deductReservedStockInTx(tx: DrizzleTx, params: InventoryTxStockOperation): Promise<void> {
+    const totals = consolidateItems(params.items);
+    const keys = Array.from(totals.keys()).map((productVariantId) => ({
+      warehouseId: params.warehouseId,
+      productVariantId,
+    }));
+
+    const lockedRows = await this.lockSortedInventoryRows(tx, params.companyId, keys, false);
+    const now = new Date();
+
+    for (const key of sortInventoryKeys(keys)) {
+      const qty = totals.get(key.productVariantId) ?? 0;
+      if (qty <= 0) {
+        continue;
+      }
+      const current = lockedRows.get(makeKey(key.warehouseId, key.productVariantId));
+      if (!current || current.quantityReserved < qty || current.quantityOnHand < qty) {
+        throw new AppError(
+          'INSUFFICIENT_STOCK',
+          409,
+          `Cannot deduct ${qty} reserved units for variant ${key.productVariantId} (on hand: ${current?.quantityOnHand ?? 0}, reserved: ${current?.quantityReserved ?? 0}).`,
+        );
+      }
+
+      await tx
+        .update(inventory)
+        .set({
+          quantityOnHand: current.quantityOnHand - qty,
+          quantityReserved: current.quantityReserved - qty,
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.companyId, params.companyId), eq(inventory.id, current.id)));
+
+      await tx.insert(stockMovements).values({
+        companyId: params.companyId,
+        warehouseId: key.warehouseId,
+        productVariantId: key.productVariantId,
+        movementType: 'SALE',
+        quantity: -qty,
+        referenceType: params.referenceType,
+        referenceId: params.referenceId,
+        notes: params.notes ?? null,
+        createdBy: params.userId,
+      });
+    }
+  }
+
+  async returnStockInTx(tx: DrizzleTx, params: InventoryTxStockOperation): Promise<void> {
+    const totals = consolidateItems(params.items);
+    const keys = Array.from(totals.keys()).map((productVariantId) => ({
+      warehouseId: params.warehouseId,
+      productVariantId,
+    }));
+
+    const lockedRows = await this.lockSortedInventoryRows(tx, params.companyId, keys, true);
+    const now = new Date();
+
+    for (const key of sortInventoryKeys(keys)) {
+      const qty = totals.get(key.productVariantId) ?? 0;
+      if (qty <= 0) {
+        continue;
+      }
+      const current = lockedRows.get(makeKey(key.warehouseId, key.productVariantId));
+      if (!current) {
+        throw new AppError('INTERNAL_ERROR', 500, 'Failed to lock inventory balance row.');
+      }
+
+      await tx
+        .update(inventory)
+        .set({
+          quantityOnHand: current.quantityOnHand + qty,
+          updatedAt: now,
+        })
+        .where(and(eq(inventory.companyId, params.companyId), eq(inventory.id, current.id)));
+
+      await tx.insert(stockMovements).values({
+        companyId: params.companyId,
+        warehouseId: key.warehouseId,
+        productVariantId: key.productVariantId,
+        movementType: 'SALE_RETURN',
+        quantity: qty,
+        referenceType: params.referenceType,
+        referenceId: params.referenceId,
+        notes: params.notes ?? null,
+        createdBy: params.userId,
+      });
+    }
+  }
+
   async listBalances(
     companyId: string,
     query: InventoryQuery,

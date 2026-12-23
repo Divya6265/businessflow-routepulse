@@ -12,13 +12,16 @@ import { DatabaseModule } from './infrastructure/database/database.module';
 import { JobsModule } from './infrastructure/jobs/jobs.module';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { OutboxModule } from './infrastructure/outbox/outbox.module';
+import { StorageModule } from './infrastructure/storage/storage.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BusinessFlowModule } from './modules/businessflow/businessflow.module';
 import { CompaniesModule } from './modules/companies/companies.module';
+import { FilesModule } from './modules/files/files.module';
 import { HealthController } from './modules/health/health.controller';
 import { MembershipsModule } from './modules/memberships/memberships.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { RoutePulseModule } from './modules/routepulse/routepulse.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -30,17 +33,20 @@ import { UsersModule } from './modules/users/users.module';
       },
     ]),
     DatabaseModule,
+    StorageModule,
     IdempotencyModule,
     MailModule,
     JobsModule,
     OutboxModule,
     AuditLogsModule,
+    FilesModule,
     AuthModule,
     UsersModule,
     CompaniesModule,
     MembershipsModule,
     RolesModule,
     BusinessFlowModule,
+    RoutePulseModule,
   ],
   controllers: [HealthController],
   providers: [

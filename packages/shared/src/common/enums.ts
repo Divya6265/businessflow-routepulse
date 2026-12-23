@@ -55,3 +55,38 @@ export const SalesOrderStatusSchema = z.enum([
   'CANCELLED',
 ]);
 export type SalesOrderStatus = z.infer<typeof SalesOrderStatusSchema>;
+
+export const DriverStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+export type DriverStatus = z.infer<typeof DriverStatusSchema>;
+
+export const DriverAvailabilityStatusSchema = z.enum([
+  'AVAILABLE',
+  'UNAVAILABLE',
+  'ON_DELIVERY',
+]);
+export type DriverAvailabilityStatus = z.infer<typeof DriverAvailabilityStatusSchema>;
+
+export const VehicleStatusSchema = z.enum(['ACTIVE', 'INACTIVE', 'MAINTENANCE']);
+export type VehicleStatus = z.infer<typeof VehicleStatusSchema>;
+
+export const DeliveryStatusSchema = z.enum([
+  'PENDING',
+  'ASSIGNED',
+  'IN_TRANSIT',
+  'DELIVERED',
+  'FAILED',
+  'RETURNED',
+  'CANCELLED',
+]);
+export type DeliveryStatus = z.infer<typeof DeliveryStatusSchema>;
+
+export const DeliveryAssignmentStatusSchema = z.enum([
+  'ASSIGNED',
+  'IN_TRANSIT',
+  'COMPLETED',
+  'CANCELLED',
+]);
+export type DeliveryAssignmentStatus = z.infer<typeof DeliveryAssignmentStatusSchema>;
+
+export const DeliveryAttachmentTypeSchema = z.enum(['SIGNATURE', 'PHOTO', 'DOCUMENT']);
+export type DeliveryAttachmentType = z.infer<typeof DeliveryAttachmentTypeSchema>;

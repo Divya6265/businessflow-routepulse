@@ -125,22 +125,22 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
   {
     id: 'routepulse',
     label: 'RoutePulse',
+    collapsible: true,
+    defaultOpen: true,
     items: [
       {
         id: 'rp-fleet',
         label: 'Drivers & Vehicles',
         href: '/routepulse/fleet',
         icon: React.createElement(Truck, { className: 'h-4 w-4', 'aria-hidden': true }),
-        badge: 'Phase 3',
-        disabled: true,
+        requiredPermissions: ['routepulse.driver.view', 'routepulse.vehicle.view'],
       },
       {
         id: 'rp-deliveries',
         label: 'Deliveries',
         href: '/routepulse/deliveries',
         icon: React.createElement(Activity, { className: 'h-4 w-4', 'aria-hidden': true }),
-        badge: 'Phase 3',
-        disabled: true,
+        requiredPermissions: 'routepulse.delivery.view',
       },
     ],
   },
@@ -165,7 +165,25 @@ const BUSINESSFLOW_ROUTE_TITLES: Record<string, string> = {
   '/businessflow/sales-orders': 'Sales Orders',
 };
 
+const ROUTEPULSE_ROUTE_TITLES: Record<string, string> = {
+  '/routepulse/fleet': 'Drivers & Vehicles',
+  '/routepulse/deliveries': 'Deliveries',
+};
+
 export function getBreadcrumbsForPath(pathname: string): BreadcrumbItem[] {
+  const rpTitle = ROUTEPULSE_ROUTE_TITLES[pathname];
+  if (rpTitle) {
+    return [{ label: 'RoutePulse', href: '/routepulse/deliveries' }, { label: rpTitle }];
+  }
+
+  if (pathname.startsWith('/routepulse/deliveries/')) {
+    return [
+      { label: 'RoutePulse', href: '/routepulse/deliveries' },
+      { label: 'Deliveries', href: '/routepulse/deliveries' },
+      { label: 'Delivery Details' },
+    ];
+  }
+
   const bfTitle = BUSINESSFLOW_ROUTE_TITLES[pathname];
   if (bfTitle) {
     return [{ label: 'BusinessFlow', href: '/businessflow/products' }, { label: bfTitle }];

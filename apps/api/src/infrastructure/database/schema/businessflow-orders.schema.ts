@@ -166,6 +166,7 @@ export const salesOrderItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    unique('sales_order_items_company_id_id_uq').on(table.companyId, table.id),
     foreignKey({
       columns: [table.companyId, table.salesOrderId],
       foreignColumns: [salesOrders.companyId, salesOrders.id],

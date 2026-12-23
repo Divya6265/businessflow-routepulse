@@ -83,9 +83,11 @@ describe('Core App Shell & Platform Management Pages', () => {
     expect(screen.queryByText('Sales Orders')).not.toBeInTheDocument();
     expect(screen.queryByText('Purchase Orders')).not.toBeInTheDocument();
     expect(screen.queryByText('Warehouses & Inventory')).not.toBeInTheDocument();
-    expect(screen.getAllByText('Phase 3').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Phase 3')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Deliveries').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Drivers & Vehicles')).not.toBeInTheDocument();
 
-    // Sales Staff sees permitted BusinessFlow links, not Suppliers or Purchase Orders
+    // Sales Staff sees permitted BusinessFlow links, not Suppliers, Purchase Orders, or RoutePulse
     rerender(
       <Sidebar
         groups={CORE_NAV_GROUPS}
@@ -105,6 +107,8 @@ describe('Core App Shell & Platform Management Pages', () => {
     expect(screen.getAllByText('Sales Orders').length).toBeGreaterThan(0);
     expect(screen.queryByText('Suppliers')).not.toBeInTheDocument();
     expect(screen.queryByText('Purchase Orders')).not.toBeInTheDocument();
+    expect(screen.queryByText('Deliveries')).not.toBeInTheDocument();
+    expect(screen.queryByText('Drivers & Vehicles')).not.toBeInTheDocument();
 
     // Collapsible BusinessFlow section toggles aria-expanded
     const bfToggle = screen.getAllByRole('button', { name: /BusinessFlow/i })[0]!;
@@ -112,12 +116,42 @@ describe('Core App Shell & Platform Management Pages', () => {
     await user.click(bfToggle);
     expect(bfToggle).toHaveAttribute('aria-expanded', 'false');
 
-    // Breadcrumbs for BusinessFlow detail route
+    // Breadcrumbs for BusinessFlow and RoutePulse routes
     expect(getBreadcrumbsForPath('/businessflow/sales-orders/123')).toEqual([
       { label: 'BusinessFlow', href: '/businessflow/products' },
       { label: 'Sales Orders', href: '/businessflow/sales-orders' },
       { label: 'Sales Order Details' },
     ]);
+    expect(getBreadcrumbsForPath('/routepulse/fleet')).toEqual([
+      { label: 'RoutePulse', href: '/routepulse/deliveries' },
+      { label: 'Drivers & Vehicles' },
+    ]);
+    expect(getBreadcrumbsForPath('/routepulse/deliveries')).toEqual([
+      { label: 'RoutePulse', href: '/routepulse/deliveries' },
+      { label: 'Deliveries' },
+    ]);
+    expect(getBreadcrumbsForPath('/routepulse/deliveries/del-123')).toEqual([
+      { label: 'RoutePulse', href: '/routepulse/deliveries' },
+      { label: 'Deliveries', href: '/routepulse/deliveries' },
+      { label: 'Delivery Details' },
+    ]);
+
+    // RoutePulse manager sees both enabled RoutePulse links and collapsible RoutePulse toggle
+    rerender(
+      <Sidebar
+        groups={CORE_NAV_GROUPS}
+        currentPath="/routepulse/deliveries"
+        userPermissions={['routepulse.vehicle.view', 'routepulse.delivery.view']}
+      />,
+    );
+
+    expect(screen.getAllByText('Drivers & Vehicles').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Deliveries').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Phase 3')).not.toBeInTheDocument();
+    const rpToggle = screen.getAllByRole('button', { name: /RoutePulse/i })[0]!;
+    expect(rpToggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(rpToggle);
+    expect(rpToggle).toHaveAttribute('aria-expanded', 'false');
 
     rerender(
       <Sidebar

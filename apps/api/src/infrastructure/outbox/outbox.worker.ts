@@ -7,6 +7,7 @@ import { JobsService } from '../jobs/jobs.service';
 import { MailService } from '../mail/mail.service';
 
 export const EMAIL_OUTBOX_QUEUE = 'core.email.send';
+export const DOMAIN_OUTBOX_QUEUE = 'routepulse.events';
 
 export interface EmailJobPayload {
   outboxEventId: string;
@@ -15,9 +16,28 @@ export interface EmailJobPayload {
   payload: Record<string, unknown>;
 }
 
+export interface DomainEventJobPayload {
+  outboxEventId: string;
+  eventType: string;
+  companyId: string | null;
+  aggregateType: string;
+  aggregateId: string;
+  payload: Record<string, unknown>;
+  occurredAt: string;
+}
+
+export type DomainEventHandler = (payload: DomainEventJobPayload) => Promise<void>;
+
+interface RegisteredDomainEventHandler {
+  consumerName: string;
+  eventTypes: ReadonlySet<string>;
+  handler: DomainEventHandler;
+}
+
 @Injectable()
 export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxWorker.name);
+  private readonly domainEventHandlers = new Map<string, RegisteredDomainEventHandler>();
   private pollTimer: NodeJS.Timeout | null = null;
   private isDispatching = false;
 
@@ -27,10 +47,26 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
     private readonly mailService: MailService,
   ) {}
 
+  registerDomainEventHandler(
+    consumerName: string,
+    eventTypes: string[],
+    handler: DomainEventHandler,
+  ): void {
+    this.domainEventHandlers.set(consumerName, {
+      consumerName,
+      eventTypes: new Set(eventTypes),
+      handler,
+    });
+  }
+
   async onModuleInit(): Promise<void> {
     await this.jobsService.registerQueue(EMAIL_OUTBOX_QUEUE);
+    await this.jobsService.registerQueue(DOMAIN_OUTBOX_QUEUE);
     await this.jobsService.work<EmailJobPayload>(EMAIL_OUTBOX_QUEUE, (job) =>
       this.handleEmailJob(job),
+    );
+    await this.jobsService.work<DomainEventJobPayload>(DOMAIN_OUTBOX_QUEUE, (job) =>
+      this.handleDomainEventJob(job),
     );
 
     if (this.jobsService.isPollingEnabled) {
@@ -89,6 +125,24 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
                   retryBackoff: true,
                 },
               );
+            } else if (this.isDomainEvent(event.eventType)) {
+              await this.jobsService.send<DomainEventJobPayload>(
+                DOMAIN_OUTBOX_QUEUE,
+                {
+                  outboxEventId: event.id,
+                  eventType: event.eventType,
+                  companyId: event.companyId,
+                  aggregateType: event.aggregateType,
+                  aggregateId: event.aggregateId,
+                  payload: event.payload,
+                  occurredAt: event.occurredAt.toISOString(),
+                },
+                {
+                  singletonKey: event.id,
+                  retryLimit: 5,
+                  retryBackoff: true,
+                },
+              );
             }
 
             await tx
@@ -129,6 +183,36 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
       eventType === 'core.auth.password_reset_email.v1' ||
       eventType === 'core.company.invitation_email.v1'
     );
+  }
+
+  private isDomainEvent(eventType: string): boolean {
+    return eventType.startsWith('routepulse.delivery.');
+  }
+
+  async handleDomainEventJob(job: Job<DomainEventJobPayload>): Promise<void> {
+    const { outboxEventId, eventType, companyId } = job.data;
+    const matchingHandlers = Array.from(this.domainEventHandlers.values()).filter((entry) =>
+      entry.eventTypes.has(eventType),
+    );
+
+    if (matchingHandlers.length === 0) {
+      this.logger.warn(
+        `No domain event handler registered for ${eventType} (outboxEventId=${outboxEventId}, companyId=${companyId ?? 'null'})`,
+      );
+      return;
+    }
+
+    for (const entry of matchingHandlers) {
+      try {
+        await entry.handler(job.data);
+      } catch (error) {
+        this.logger.error(
+          `Domain event handler "${entry.consumerName}" failed for ${eventType} (outboxEventId=${outboxEventId}, companyId=${companyId ?? 'null'})`,
+          error instanceof Error ? error.stack : String(error),
+        );
+        throw error;
+      }
+    }
   }
 
   async handleEmailJob(job: Job<EmailJobPayload>): Promise<void> {

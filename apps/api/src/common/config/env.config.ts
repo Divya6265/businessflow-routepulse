@@ -38,6 +38,15 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v !== 'false'),
+  S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+  S3_BUCKET: z.string().min(1).default('businessflow-dev'),
+  S3_ACCESS_KEY: z.string().min(1).default('minioadmin'),
+  S3_SECRET_KEY: z.string().min(1).default('minioadmin'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_FORCE_PATH_STYLE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v !== 'false'),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

@@ -321,17 +321,23 @@ All RoutePulse endpoints use:
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | /deliveries | List deliveries |
-| POST | /deliveries | Create delivery |
+| POST | /deliveries | Create delivery (supports optional `Idempotency-Key` header) |
 | GET | /deliveries/:id | Get delivery |
 | PATCH | /deliveries/:id | Update delivery |
 | POST | /deliveries/:id/assign | Assign driver and vehicle |
 | POST | /deliveries/:id/start | Start delivery |
 | POST | /deliveries/:id/complete | Complete delivery |
 | POST | /deliveries/:id/fail | Record failed delivery |
+| POST | /deliveries/:id/return | Explicitly return stock from a `FAILED` delivery to a warehouse |
 | POST | /deliveries/:id/cancel | Cancel delivery |
-| POST | /deliveries/:id/proof-of-delivery | Submit delivery evidence |
+| POST | /deliveries/:id/attachments/presign | Generate a tenant-scoped presigned upload URL for delivery evidence |
+| POST | /deliveries/:id/proof-of-delivery | Attach uploaded proof-of-delivery evidence |
 
 All delivery operations must validate the delivery lifecycle and assignment permissions.
+
+- `POST /routepulse/deliveries` accepts an optional `Idempotency-Key` header scoped by `(company_id, endpoint, idempotency_key)` to prevent duplicate deliveries on retried requests (replays return the original response; payload mismatches return `409 DUPLICATE_IDEMPOTENCY_KEY`).
+- `POST /routepulse/deliveries/:id/return` requires `routepulse.delivery.assign`, transitions a `FAILED` delivery to `RETURNED`, and records an explicit `SALE_RETURN` stock movement back to the specified (or sales order) warehouse.
+- `POST /routepulse/deliveries/:id/attachments/presign` requires `routepulse.delivery.update_status` and issues a short-lived, tenant-scoped S3/MinIO presigned `PUT` URL before attaching the uploaded `fileId` via `POST /routepulse/deliveries/:id/proof-of-delivery`.
 
 # 7. Cross-Module Integration APIs
 

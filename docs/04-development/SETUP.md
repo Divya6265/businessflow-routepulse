@@ -170,7 +170,11 @@ S3_ENDPOINT=http://localhost:9000
 S3_BUCKET=businessflow-dev
 S3_ACCESS_KEY=minioadmin
 S3_SECRET_KEY=minioadmin
+S3_REGION=us-east-1
+S3_FORCE_PATH_STYLE=true
 ```
+
+> Note: `S3_REGION` defaults to `us-east-1` and `S3_FORCE_PATH_STYLE` defaults to `true` in `apps/api/src/common/config/env.config.ts` (required for path-style MinIO URLs; set `S3_FORCE_PATH_STYLE=false` for virtual-hosted-style AWS S3/R2 endpoints if needed).
 
 ### Environment Security Rules
 
