@@ -276,6 +276,23 @@ Receiving goods accepts a `warehouseId` (falling back to the PO's `defaultWareho
 
 Order creation requires a company-owned `warehouseId`. Order confirmation validates availability and reserves stock against that warehouse transactionally (`DECISION-008`).
 
+## 5.9 BusinessFlow Dashboard API
+
+Base endpoint: `GET /api/v1/businessflow/dashboard`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /dashboard | Get BusinessFlow KPI dashboard summary for the active company |
+
+- **Permission:** `reports.businessflow.view`
+- **Query parameters:**
+  - `lowStockThreshold` (optional integer, `0..10000`, default `10`) — flags active stocked variants where `(quantityOnHand - quantityReserved) <= lowStockThreshold`.
+  - `recentLimit` (optional integer, `1..10`, default `5`) — caps `lowStockItems`, `recentSalesOrders`, and `recentMovements`.
+- **Precision & scoping notes:**
+  - Aggregate monetary values (`inventoryValue`, `confirmedSalesValue`, and `recentSalesOrders[].totalAmount`) are returned as exact `NUMERIC(18,2)` decimal strings (e.g., `"0.00"`, `"45.00"`) to avoid floating-point precision loss.
+  - Low-stock alerts include only non-deleted `STOCKED` products where the product, variant, and warehouse are all `ACTIVE` and available stock (`quantityOnHand - quantityReserved`) is at or below `lowStockThreshold`.
+  - `confirmedSalesValue` sums `totalAmount` across non-`DRAFT`, non-`CANCELLED` sales orders inside the active company.
+
 # 6. RoutePulse APIs
 
 All RoutePulse endpoints use:
@@ -338,6 +355,22 @@ All delivery operations must validate the delivery lifecycle and assignment perm
 - `POST /routepulse/deliveries` accepts an optional `Idempotency-Key` header scoped by `(company_id, endpoint, idempotency_key)` to prevent duplicate deliveries on retried requests (replays return the original response; payload mismatches return `409 DUPLICATE_IDEMPOTENCY_KEY`).
 - `POST /routepulse/deliveries/:id/return` requires `routepulse.delivery.assign`, transitions a `FAILED` delivery to `RETURNED`, and records an explicit `SALE_RETURN` stock movement back to the specified (or sales order) warehouse.
 - `POST /routepulse/deliveries/:id/attachments/presign` requires `routepulse.delivery.update_status` and issues a short-lived, tenant-scoped S3/MinIO presigned `PUT` URL before attaching the uploaded `fileId` via `POST /routepulse/deliveries/:id/proof-of-delivery`.
+
+## 6.5 RoutePulse Dashboard API
+
+Base endpoint: `GET /api/v1/routepulse/dashboard`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /dashboard | Get RoutePulse KPI dashboard summary for the active company |
+
+- **Permission:** `routepulse.report.view`
+- **Query parameters:**
+  - `recentLimit` (optional integer, `1..10`, default `5`) — caps `actionNeededDeliveries` and `recentDeliveries`.
+- **Metric notes:**
+  - `completionRatePercent` is nullable (`null` when `DELIVERED + FAILED + RETURNED === 0`); otherwise it equals `round((DELIVERED / (DELIVERED + FAILED + RETURNED)) * 100, 1)`.
+  - `actionNeededDeliveries` returns `FAILED`, `PENDING`, and `ASSIGNED` deliveries ordered by priority (`FAILED`, then `PENDING`, then `ASSIGNED`), earliest `deliveryDate`, and creation order.
+  - Returns fleet counts (`activeDrivers`, `availableDrivers`, `onDeliveryDrivers`, `activeVehicles`, `vehiclesInTransit`) strictly scoped to the active tenant.
 
 # 7. Cross-Module Integration APIs
 
@@ -505,9 +538,9 @@ Validation should include:
 
 Use consistent error codes and response structures.
 
-# 13. API Documentation
+# 13. API Documentation & Runtime Hardening
 
-Use OpenAPI/Swagger to document APIs.
+Use OpenAPI/Swagger to document APIs (mounted at `/api/docs`).
 
 Documentation should include:
 - Endpoint descriptions.
@@ -519,6 +552,13 @@ Documentation should include:
 - Error responses.
 - Example requests.
 - Example responses.
+
+Runtime hardening applied in `apps/api`:
+- **`SWAGGER_ENABLED` toggle:** Optional boolean env var (`'true' | 'false'`). Defaults to `true` in `development`/`test` and `false` in `NODE_ENV=production` so OpenAPI docs are disabled by default in production unless explicitly enabled.
+- **Disabled `X-Powered-By`:** Express's `x-powered-by` header is disabled on startup.
+- **Baseline HTTP security headers:** All API responses set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-site`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()`. When `NODE_ENV=production`, `Strict-Transport-Security: max-age=31536000; includeSubDomains` is also set.
+- **Graceful shutdown hooks:** `app.enableShutdownHooks()` is enabled so database pools and background workers drain cleanly on termination signals.
+- **Production CORS check:** Wildcard `CORS_ORIGIN=*` is rejected at startup when `NODE_ENV=production` because credentialed cookies are enabled.
 
 # 14. API Testing
 

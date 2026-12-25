@@ -1,0 +1,1185 @@
+{
+  "nodes": [
+    {
+      "id": "90749851e6ca241e",
+      "type": "text",
+      "x": 0,
+      "y": -240,
+      "width": 760,
+      "height": 170,
+      "color": "5",
+      "text": "# BusinessFlow + RoutePulse — Visual Roadmap (MVP v1.0)\n\nAll 4 phases, waves, plans, dependencies, and verification status.\n\n- **Phase 1:** 15/15 Complete & Verified\n- **Phase 2:** 15/15 Executed — 0 code defects (live DB/E2E & web build pending outside sandbox)\n- **Phase 3:** 12/12 Executed — Plan 3.12 code fixes done (live DB/MinIO/E2E pending outside sandbox)\n- **Phase 4:** Not Started (TBD)"
+    },
+    {
+      "id": "9c920abbec67a202",
+      "type": "text",
+      "x": 820,
+      "y": -240,
+      "width": 440,
+      "height": 170,
+      "text": "## Color Legend\n\n- **Green (`4`)** — Complete & Verified\n- **Yellow (`3`)** — Executed / Live Gate Pending\n- **Orange (`2`)** — Gap Closure Plan\n- **Cyan (`5`)** — Overview / Active Docs\n- **Purple (`6`)** — Next Phase (Not Started)"
+    },
+    {
+      "id": "22fe20dac910bb1b",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 3860,
+      "height": 338,
+      "label": "Phase 1: Workspace Foundation, Database & Core Platform (15/15 — Verified)",
+      "color": "4"
+    },
+    {
+      "id": "b84b1100d8d65d21",
+      "type": "text",
+      "x": 40,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 1**"
+    },
+    {
+      "id": "3f796ccfa0bdc082",
+      "type": "text",
+      "x": 40,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.1 Bootstrap**\n\nGit, pnpm, root TS/ESLint, Docker Compose (PG16, MinIO, Mailpit)"
+    },
+    {
+      "id": "1ea45a61ce1e63f2",
+      "type": "text",
+      "x": 390,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 2**"
+    },
+    {
+      "id": "b9b8151da1025265",
+      "type": "text",
+      "x": 390,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.2 Packages**\n\nWorkspace manifests, strict TS configs & pnpm-lock.yaml"
+    },
+    {
+      "id": "a4265fb6bb4eb41c",
+      "type": "text",
+      "x": 740,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 3**"
+    },
+    {
+      "id": "529fd28195d611ac",
+      "type": "text",
+      "x": 740,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.3 Shared Contracts**\n\nZod schemas, error envelopes & RBAC catalog"
+    },
+    {
+      "id": "f4d3c23b37aa7563",
+      "type": "text",
+      "x": 740,
+      "y": 198,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.4 UI Primitives**\n\nLight/dark tokens, ThemeProvider & Radix"
+    },
+    {
+      "id": "2ae376de8e447faf",
+      "type": "text",
+      "x": 1090,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 4**"
+    },
+    {
+      "id": "5b1b03d59edbc688",
+      "type": "text",
+      "x": 1090,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.5 UI Composites**\n\nOperational composites, shells & RTL tests"
+    },
+    {
+      "id": "ba9db286e2377fe5",
+      "type": "text",
+      "x": 1090,
+      "y": 198,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.6 Core DB & RLS**\n\n13-table schema, RLS/triggers, seed & RLS tests"
+    },
+    {
+      "id": "ce9b65a37c2b07c7",
+      "type": "text",
+      "x": 1440,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 5**"
+    },
+    {
+      "id": "523decc75ab89ebc",
+      "type": "text",
+      "x": 1440,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.7 API Bootstrap**\n\nNestJS, nestjs-zod, pg-boss, Mailpit & Outbox"
+    },
+    {
+      "id": "0ce50074af80bbdf",
+      "type": "text",
+      "x": 1790,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 6**"
+    },
+    {
+      "id": "03c1fdbf16d1dab5",
+      "type": "text",
+      "x": 1790,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.8 Auth & Audit**\n\nArgon2id, email verify, 15m JWT, refresh cookie"
+    },
+    {
+      "id": "6b787930dea76a66",
+      "type": "text",
+      "x": 2140,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 7**"
+    },
+    {
+      "id": "2355225e72842e03",
+      "type": "text",
+      "x": 2140,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.9 Tenant & Companies**\n\nTenantContextGuard, PermissionsGuard, Audit API"
+    },
+    {
+      "id": "9907c5f49b849f0d",
+      "type": "text",
+      "x": 2490,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 8**"
+    },
+    {
+      "id": "de460b610ba89136",
+      "type": "text",
+      "x": 2490,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.10 Memberships & Roles**\n\nOutbox invites, Roles API & RBAC tests"
+    },
+    {
+      "id": "3e193f439e25e8e4",
+      "type": "text",
+      "x": 2490,
+      "y": 198,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.11 Web Auth**\n\nNext.js @workspace/ui, refresh client & Auth pages"
+    },
+    {
+      "id": "7abb58fe41499b1f",
+      "type": "text",
+      "x": 2840,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 9**"
+    },
+    {
+      "id": "5d3a56ba35137647",
+      "type": "text",
+      "x": 2840,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.12 Core App Shell**\n\nOnboarding, Dashboard, Team, Roles & Settings"
+    },
+    {
+      "id": "b19f2a81f66da798",
+      "type": "text",
+      "x": 3190,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 10**"
+    },
+    {
+      "id": "340c58df93bd0dcf",
+      "type": "text",
+      "x": 3190,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "4",
+      "text": "**1.13 E2E & CI Gate**\n\nPlaywright Phase 1 E2E, SETUP.md sync"
+    },
+    {
+      "id": "c554daee9d7a9977",
+      "type": "text",
+      "x": 3540,
+      "y": 24,
+      "width": 280,
+      "height": 36,
+      "text": "**Gap Closure**"
+    },
+    {
+      "id": "8d5759b8c7d6bf75",
+      "type": "text",
+      "x": 3540,
+      "y": 70,
+      "width": 280,
+      "height": 100,
+      "color": "2",
+      "text": "**1.14 Vitest Timeout**\n\nFix testTimeout for memberships-rbac.spec.ts"
+    },
+    {
+      "id": "a32848cafc4c3eee",
+      "type": "text",
+      "x": 3540,
+      "y": 198,
+      "width": 280,
+      "height": 100,
+      "color": "2",
+      "text": "**1.15 E2E Isolation**\n\nIsolate Playwright .next build output"
+    },
+    {
+      "id": "5aab1a4b64d0f090",
+      "type": "group",
+      "x": 0,
+      "y": 438,
+      "width": 3160,
+      "height": 466,
+      "label": "Phase 2: BusinessFlow Core Operations (15/15 — 0 Code Defects, Live Gate Pending)",
+      "color": "3"
+    },
+    {
+      "id": "82cfc5deca9fa111",
+      "type": "text",
+      "x": 40,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 1**"
+    },
+    {
+      "id": "c01cc5f31104be2c",
+      "type": "text",
+      "x": 40,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.1 Shared & Money**\n\nRBAC updates, exact bigint math & Zod schemas"
+    },
+    {
+      "id": "24fcfdb0f4fe8ee4",
+      "type": "text",
+      "x": 40,
+      "y": 636,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.2 UI Controls**\n\nCollapsible Sidebar, DatePicker & Textarea"
+    },
+    {
+      "id": "872cdd29a06bf716",
+      "type": "text",
+      "x": 390,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 2**"
+    },
+    {
+      "id": "28451e8bb628d7df",
+      "type": "text",
+      "x": 390,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.3 Phase 2 DB & RLS**\n\n15-table schema, append-only grants & RLS tests"
+    },
+    {
+      "id": "40ea7f45c675dc32",
+      "type": "text",
+      "x": 740,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 3**"
+    },
+    {
+      "id": "b2a0410e91b5e539",
+      "type": "text",
+      "x": 740,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.4 Inventory & Locks**\n\nIdempotencyModule, Warehouses & FOR UPDATE locks"
+    },
+    {
+      "id": "e3e8c60bedc21340",
+      "type": "text",
+      "x": 740,
+      "y": 636,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.5 Catalog & Variants**\n\nCategories, Products & default variant rules"
+    },
+    {
+      "id": "be524e83ab41c543",
+      "type": "text",
+      "x": 740,
+      "y": 764,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.6 Partners**\n\nCustomers & Suppliers CRUD + soft-delete"
+    },
+    {
+      "id": "c3920da82981fd62",
+      "type": "text",
+      "x": 1090,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 4**"
+    },
+    {
+      "id": "f7e3146b2834c622",
+      "type": "text",
+      "x": 1090,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.7 Purchase Orders**\n\nExact totals, snapshots & partial receiving"
+    },
+    {
+      "id": "4314c1bd69c4698d",
+      "type": "text",
+      "x": 1090,
+      "y": 636,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.8 Sales Orders**\n\nRequired warehouse, reservation & release"
+    },
+    {
+      "id": "35b6d3c1ac9ce43b",
+      "type": "text",
+      "x": 1440,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 5**"
+    },
+    {
+      "id": "5e129a62e5f171e1",
+      "type": "text",
+      "x": 1440,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.9 API Tests & Wire**\n\nAppModule wiring, isolation & concurrency tests"
+    },
+    {
+      "id": "961d585f6a6dfd17",
+      "type": "text",
+      "x": 1790,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 6**"
+    },
+    {
+      "id": "565cdd7dc5f4cb92",
+      "type": "text",
+      "x": 1790,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.10 Web API & Nav**\n\nIdempotency-Key client, 8-page nav config"
+    },
+    {
+      "id": "bcc21736d96dfd76",
+      "type": "text",
+      "x": 2140,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 7**"
+    },
+    {
+      "id": "d64d6aecbd5fde5e",
+      "type": "text",
+      "x": 2140,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.11 Catalog & Partners UI**\n\nCategories, Products, Customers, Suppliers"
+    },
+    {
+      "id": "76a926a559b22037",
+      "type": "text",
+      "x": 2140,
+      "y": 636,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.12 Inventory UI**\n\nWarehouses, Balances, Movements & Transfers"
+    },
+    {
+      "id": "d7f7fe294fd9d3f5",
+      "type": "text",
+      "x": 2140,
+      "y": 764,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.13 Orders UI**\n\nPO & SO list/detail with Idempotency-Key dialogs"
+    },
+    {
+      "id": "8f7cf2d97772caf4",
+      "type": "text",
+      "x": 2490,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 8**"
+    },
+    {
+      "id": "e1d4edab6224de4d",
+      "type": "text",
+      "x": 2490,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**2.14 E2E & Docs**\n\nRTL tests, Playwright Phase 2 E2E & API.md"
+    },
+    {
+      "id": "02ee49a49d8f71f5",
+      "type": "text",
+      "x": 2840,
+      "y": 462,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 9 (Gap Closure)**"
+    },
+    {
+      "id": "918728cc10ba6794",
+      "type": "text",
+      "x": 2840,
+      "y": 508,
+      "width": 280,
+      "height": 100,
+      "color": "2",
+      "text": "**2.15 Tab Fix & Polish**\n\nFix Warehouses tab bug + 5 minor warnings"
+    },
+    {
+      "id": "6035429380ffa265",
+      "type": "group",
+      "x": 0,
+      "y": 1004,
+      "width": 2810,
+      "height": 466,
+      "label": "Phase 3: RoutePulse & Sales-to-Delivery Integration (12/12 — Live Gate Pending)",
+      "color": "3"
+    },
+    {
+      "id": "210e85974a6fcf6e",
+      "type": "text",
+      "x": 40,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 1**"
+    },
+    {
+      "id": "4eed4a8a2d655246",
+      "type": "text",
+      "x": 40,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.1 Shared Contracts**\n\nRoutePulse enums, Zod schemas & unit tests"
+    },
+    {
+      "id": "898c05d7e9821838",
+      "type": "text",
+      "x": 40,
+      "y": 1202,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.2 Phase 3 DB & RLS**\n\nfiles, processed_events, routepulse schema"
+    },
+    {
+      "id": "e45feeaf004ce205",
+      "type": "text",
+      "x": 40,
+      "y": 1330,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.3 Storage & Outbox**\n\nS3/MinIO adapter, FilesModule & OutboxWorker"
+    },
+    {
+      "id": "7ea8ffff752c9ab3",
+      "type": "text",
+      "x": 390,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 2**"
+    },
+    {
+      "id": "17375d88a76ce151",
+      "type": "text",
+      "x": 390,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.4 Fulfillment Sync**\n\nSalesFulfillmentService & outbox consumer"
+    },
+    {
+      "id": "112dd4d7c47562fc",
+      "type": "text",
+      "x": 390,
+      "y": 1202,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.5 Fleet Module**\n\nDrivers & Vehicles CRUD + unique constraints"
+    },
+    {
+      "id": "f1d059677d1c29b0",
+      "type": "text",
+      "x": 740,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 3**"
+    },
+    {
+      "id": "5e29ddf6d625f878",
+      "type": "text",
+      "x": 740,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.6 Deliveries Module**\n\nAllocation, POD uploads, conflicts & outbox"
+    },
+    {
+      "id": "171a5c4965867f88",
+      "type": "text",
+      "x": 1090,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 4**"
+    },
+    {
+      "id": "2cc72ca523dd2e17",
+      "type": "text",
+      "x": 1090,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.7 Security & Races**\n\nIsolation, driver RBAC, IN_TRANSIT race tests"
+    },
+    {
+      "id": "9d0535b9dc4e9ecc",
+      "type": "text",
+      "x": 1440,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 5**"
+    },
+    {
+      "id": "904c1856f9afb654",
+      "type": "text",
+      "x": 1440,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.8 Web API & SO Link**\n\nroutepulse-api.ts, nav & SO linked deliveries"
+    },
+    {
+      "id": "f0ad859350117bcf",
+      "type": "text",
+      "x": 1790,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 6**"
+    },
+    {
+      "id": "911516604b4cce14",
+      "type": "text",
+      "x": 1790,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.9 Fleet UI**\n\n/routepulse/fleet — Drivers & Vehicles tabs"
+    },
+    {
+      "id": "fb12963a1489ffac",
+      "type": "text",
+      "x": 1790,
+      "y": 1202,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.10 Deliveries UI**\n\n/routepulse/deliveries list, create & detail"
+    },
+    {
+      "id": "7eb30460faef72dd",
+      "type": "text",
+      "x": 2140,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 7**"
+    },
+    {
+      "id": "437e07aa81e72015",
+      "type": "text",
+      "x": 2140,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "3",
+      "text": "**3.11 E2E & Docs**\n\nRTL tests, Playwright E2E, API.md/SETUP.md"
+    },
+    {
+      "id": "8d1e8c19ad7edaa8",
+      "type": "text",
+      "x": 2490,
+      "y": 1028,
+      "width": 280,
+      "height": 36,
+      "text": "**Wave 8 (Gap Closure)**"
+    },
+    {
+      "id": "292e75d708122126",
+      "type": "text",
+      "x": 2490,
+      "y": 1074,
+      "width": 280,
+      "height": 100,
+      "color": "2",
+      "text": "**3.12 RBAC & Guard Fix**\n\nViewer RBAC fix & Return dialog guard (2/3 done)"
+    },
+    {
+      "id": "e5cfaf89c63c6a98",
+      "type": "group",
+      "x": 0,
+      "y": 1570,
+      "width": 760,
+      "height": 220,
+      "label": "Phase 4: Dashboards, Hardening & E2E Verification (Not Started)",
+      "color": "6"
+    },
+    {
+      "id": "b53f3b6593a0fe10",
+      "type": "text",
+      "x": 40,
+      "y": 1630,
+      "width": 680,
+      "height": 120,
+      "color": "6",
+      "text": "### Next Up: `/plan 4`\n\n- BusinessFlow & RoutePulse KPI dashboards\n- Complete cross-company security & concurrency coverage\n- Full Playwright E2E smoke suite\n- Production build & documentation verification"
+    }
+  ],
+  "edges": [
+    {
+      "id": "081947c423403458",
+      "fromNode": "3f796ccfa0bdc082",
+      "toNode": "b9b8151da1025265",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "8661d6a84b58f90c",
+      "fromNode": "b9b8151da1025265",
+      "toNode": "529fd28195d611ac",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "f3e6c257051fee41",
+      "fromNode": "b9b8151da1025265",
+      "toNode": "f4d3c23b37aa7563",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "dbeeb923daff21c7",
+      "fromNode": "f4d3c23b37aa7563",
+      "toNode": "5b1b03d59edbc688",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "69a84b24878d14d0",
+      "fromNode": "529fd28195d611ac",
+      "toNode": "ba9db286e2377fe5",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c46ce342dbde78a4",
+      "fromNode": "ba9db286e2377fe5",
+      "toNode": "523decc75ab89ebc",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "8d918b4b98bf70ff",
+      "fromNode": "523decc75ab89ebc",
+      "toNode": "03c1fdbf16d1dab5",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "1ed560e4e85d8835",
+      "fromNode": "03c1fdbf16d1dab5",
+      "toNode": "2355225e72842e03",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "fe57b59ac8d30e56",
+      "fromNode": "2355225e72842e03",
+      "toNode": "de460b610ba89136",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "794bab34a92a4df2",
+      "fromNode": "5b1b03d59edbc688",
+      "toNode": "3e193f439e25e8e4",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ac6d9720b22e71ee",
+      "fromNode": "529fd28195d611ac",
+      "toNode": "3e193f439e25e8e4",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "55c24824bbcc66bf",
+      "fromNode": "de460b610ba89136",
+      "toNode": "5d3a56ba35137647",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a2c0f94abe219170",
+      "fromNode": "3e193f439e25e8e4",
+      "toNode": "5d3a56ba35137647",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a794ef8298a5bd99",
+      "fromNode": "5d3a56ba35137647",
+      "toNode": "340c58df93bd0dcf",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "03062f8b879ee9d2",
+      "fromNode": "340c58df93bd0dcf",
+      "toNode": "8d5759b8c7d6bf75",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "0e59df2ab6ad8a02",
+      "fromNode": "340c58df93bd0dcf",
+      "toNode": "a32848cafc4c3eee",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "249d7372cdb07a1a",
+      "fromNode": "c01cc5f31104be2c",
+      "toNode": "28451e8bb628d7df",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "15b7ad6325bcc507",
+      "fromNode": "28451e8bb628d7df",
+      "toNode": "b2a0410e91b5e539",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "2b9ed01ece61173b",
+      "fromNode": "28451e8bb628d7df",
+      "toNode": "e3e8c60bedc21340",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "dff68ce9fe743313",
+      "fromNode": "28451e8bb628d7df",
+      "toNode": "be524e83ab41c543",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ebdff6a175849ba1",
+      "fromNode": "b2a0410e91b5e539",
+      "toNode": "f7e3146b2834c622",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "cd815c8fb60ed7bb",
+      "fromNode": "e3e8c60bedc21340",
+      "toNode": "f7e3146b2834c622",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "5b02368d0010d869",
+      "fromNode": "be524e83ab41c543",
+      "toNode": "f7e3146b2834c622",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "63022fc2f92a279d",
+      "fromNode": "b2a0410e91b5e539",
+      "toNode": "4314c1bd69c4698d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c1806964caa6c16d",
+      "fromNode": "e3e8c60bedc21340",
+      "toNode": "4314c1bd69c4698d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "7e70749fde5ad19e",
+      "fromNode": "be524e83ab41c543",
+      "toNode": "4314c1bd69c4698d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ff54ab9fc019bc05",
+      "fromNode": "f7e3146b2834c622",
+      "toNode": "5e129a62e5f171e1",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "b9e83ec23ecbc4c1",
+      "fromNode": "4314c1bd69c4698d",
+      "toNode": "5e129a62e5f171e1",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a2f97c7d6b557d9e",
+      "fromNode": "24fcfdb0f4fe8ee4",
+      "toNode": "565cdd7dc5f4cb92",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e024b0d61bead9bb",
+      "fromNode": "5e129a62e5f171e1",
+      "toNode": "565cdd7dc5f4cb92",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "23d6c1ed685c5ea8",
+      "fromNode": "565cdd7dc5f4cb92",
+      "toNode": "d64d6aecbd5fde5e",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "f2119664a0d11acc",
+      "fromNode": "565cdd7dc5f4cb92",
+      "toNode": "76a926a559b22037",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "d20b870d9540c034",
+      "fromNode": "565cdd7dc5f4cb92",
+      "toNode": "d7f7fe294fd9d3f5",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "45250c7ad9f22f6a",
+      "fromNode": "d64d6aecbd5fde5e",
+      "toNode": "e1d4edab6224de4d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "f1ad7401babdcdc5",
+      "fromNode": "76a926a559b22037",
+      "toNode": "e1d4edab6224de4d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "9e8dc70017f2de66",
+      "fromNode": "d7f7fe294fd9d3f5",
+      "toNode": "e1d4edab6224de4d",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "6fb521114acdb8dd",
+      "fromNode": "e1d4edab6224de4d",
+      "toNode": "918728cc10ba6794",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "3a7299303760274b",
+      "fromNode": "4eed4a8a2d655246",
+      "toNode": "898c05d7e9821838",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e08a1ed5ff969c06",
+      "fromNode": "4eed4a8a2d655246",
+      "toNode": "e45feeaf004ce205",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c769cb7118678204",
+      "fromNode": "898c05d7e9821838",
+      "toNode": "17375d88a76ce151",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e766cac4ef89e0df",
+      "fromNode": "e45feeaf004ce205",
+      "toNode": "17375d88a76ce151",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e35c9a5c5a7e47a9",
+      "fromNode": "898c05d7e9821838",
+      "toNode": "112dd4d7c47562fc",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "97a46923ec131c5e",
+      "fromNode": "17375d88a76ce151",
+      "toNode": "5e29ddf6d625f878",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "2b2f23ecbd23352e",
+      "fromNode": "112dd4d7c47562fc",
+      "toNode": "5e29ddf6d625f878",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "d55d73cbac575e49",
+      "fromNode": "5e29ddf6d625f878",
+      "toNode": "2cc72ca523dd2e17",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "0cfb750c7e998edc",
+      "fromNode": "2cc72ca523dd2e17",
+      "toNode": "904c1856f9afb654",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "2d40bab0d6caf3d1",
+      "fromNode": "904c1856f9afb654",
+      "toNode": "911516604b4cce14",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "65c2561fb2cc2c50",
+      "fromNode": "904c1856f9afb654",
+      "toNode": "fb12963a1489ffac",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "8db130cc69408026",
+      "fromNode": "911516604b4cce14",
+      "toNode": "437e07aa81e72015",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "68498965a66334fe",
+      "fromNode": "fb12963a1489ffac",
+      "toNode": "437e07aa81e72015",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "bdf0ba94d41c6aef",
+      "fromNode": "437e07aa81e72015",
+      "toNode": "292e75d708122126",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "25c1ac3b57636358",
+      "fromNode": "22fe20dac910bb1b",
+      "toNode": "5aab1a4b64d0f090",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Depends on Phase 1",
+      "color": "4"
+    },
+    {
+      "id": "44908c97a11222e5",
+      "fromNode": "5aab1a4b64d0f090",
+      "toNode": "6035429380ffa265",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Depends on Phase 2",
+      "color": "3"
+    },
+    {
+      "id": "8d2b6fbf8d89c55e",
+      "fromNode": "6035429380ffa265",
+      "toNode": "e5cfaf89c63c6a98",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Depends on Phase 3",
+      "color": "6"
+    }
+  ]
+}

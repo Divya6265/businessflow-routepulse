@@ -86,9 +86,17 @@ updated: 2026-12-19T20:59:00+05:30
 ---
 
 ### Phase 4: Dashboards, Hardening & E2E Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 Executed (`7/7` plans complete — live API/E2E tests & commit pending outside sandbox)
 **Objective:** Build BusinessFlow/RoutePulse KPI dashboards, complete cross-company security & concurrency test coverage, run Playwright E2E smoke suite, and verify production build & docs.
 **Depends on:** Phase 3
+**Plans:**
+- [x] `1-PLAN.md` (Wave 1): Dashboard Zod contracts, aggregate money validators, and unit tests in `packages/shared`
+- [x] `2-PLAN.md` (Wave 1): API security headers, production env guards (`SWAGGER_ENABLED`, no wildcard `CORS_ORIGIN`), shutdown hooks, and hardening tests
+- [x] `3-PLAN.md` (Wave 2): BusinessFlow KPI dashboard endpoint (`GET /api/v1/businessflow/dashboard`) with tenant-scoped SQL aggregations
+- [x] `4-PLAN.md` (Wave 2): RoutePulse KPI dashboard endpoint (`GET /api/v1/routepulse/dashboard`) with tenant-scoped SQL aggregations
+- [x] `5-PLAN.md` (Wave 3): Unified operational dashboard UI (`/dashboard`), typed API helper, RBAC gating, and RTL tests
+- [x] `6-PLAN.md` (Wave 3): Dashboard isolation/RBAC/OpenAPI suite and cross-module security audit tests
+- [x] `7-PLAN.md` (Wave 4): Full MVP Playwright E2E smoke suite, `API.md`/`SETUP.md`/`README.md` sync, and full workspace release gate
 
 ---
 
@@ -99,4 +107,4 @@ updated: 2026-12-19T20:59:00+05:30
 | 1 | ✅ | 15 | 100% |
 | 2 | ✅ | 15 | 100% |
 | 3 | 🟡 | 11 | 100% |
-| 4 | ⬜ | TBD | 0% |
+| 4 | 🟡 | 7 | 100% |

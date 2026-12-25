@@ -26,6 +26,9 @@ saas project/
 ├── .gemini/                # Gemini GSD integration
 ├── .gsd/                   # Active project state (SPEC, ROADMAP, STATE, STACK, templates)
 ├── adapters/               # Optional model-specific adapters
+├── apps/
+│   ├── api/                # NestJS backend modular monolith, Drizzle schema & migrations
+│   └── web/                # Next.js (App Router) frontend application
 ├── docs/
 │   ├── 01-product/         # PRD.md, BUSINESS_RULES.md
 │   ├── 02-architecture/    # ARCHITECTURE.md, DATABASE.md, API.md, MULTI_TENANCY.md, RBAC_AND_PERMISSIONS.md
@@ -34,27 +37,18 @@ saas project/
 │   ├── 05-security/        # AUTHENTICATION_SECURITY.md
 │   ├── 06-integrations/    # INTEGRATION_FLOWS.md
 │   └── 07-quality/         # TESTING_STRATEGY.md
+├── packages/
+│   ├── shared/             # Shared Zod schemas, enums, and domain types
+│   └── ui/                 # Shared design tokens, themes, and shadcn/ui components
 ├── scripts/                # Validation and search utilities
+├── tests/
+│   └── e2e/                # Playwright end-to-end suites (Phases 1–4) and Mailpit helpers
 ├── AGENTS.md               # Domain, multi-tenancy, and security rules
 ├── DECISIONS.md            # Architecture Decision Records (ADRs)
 ├── GSD-STYLE.md            # GSD authoring style guide
 ├── PROJECT_RULES.md        # Canonical GSD methodology rules
 ├── model_capabilities.yaml # Model capability matrix
 └── VERSION
-```
-
-## Quick Links
-
-- [SPEC.md](.gsd/SPEC.md) — Finalized project specification & planning lock
-- [DECISIONS.md](DECISIONS.md) — Architecture Decision Records
-- [PRD.md](docs/01-product/PRD.md) & [BUSINESS_RULES.md](docs/01-product/BUSINESS_RULES.md)
-- [ARCHITECTURE.md](docs/02-architecture/ARCHITECTURE.md) & [DATABASE.md](docs/02-architecture/DATABASE.md)
-- [MULTI_TENANCY.md](docs/02-architecture/MULTI_TENANCY.md) & [RBAC_AND_PERMISSIONS.md](docs/02-architecture/RBAC_AND_PERMISSIONS.md)
-- [API.md](docs/02-architecture/API.md) & [DESIGN.md](docs/03-design/DESIGN.md)
-- [SETUP.md](docs/04-development/SETUP.md) & [FEATURE_DEVELOPMENT.md](docs/04-development/FEATURE_DEVELOPMENT.md)
-- [AUTHENTICATION_SECURITY.md](docs/05-security/AUTHENTICATION_SECURITY.md)
-- [INTEGRATION_FLOWS.md](docs/06-integrations/INTEGRATION_FLOWS.md) & [TESTING_STRATEGY.md](docs/07-quality/TESTING_STRATEGY.md)
-
 ```
 
 ## Quick Links

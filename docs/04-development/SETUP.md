@@ -138,7 +138,10 @@ PORT=4000
 APP_URL=http://localhost:3000
 API_URL=http://localhost:4000
 CORS_ORIGIN=http://localhost:3000
+SWAGGER_ENABLED=true # Optional ('true' | 'false'); defaults to false when NODE_ENV=production
 ```
+
+> Note on production hardening: When `NODE_ENV=production`, wildcard `CORS_ORIGIN=*` is forbidden at startup (because credentialed cookies are enabled — specify explicit allowed origin(s)), `Strict-Transport-Security` is enabled on API responses, and OpenAPI/Swagger at `/api/docs` is disabled by default unless `SWAGGER_ENABLED=true` is explicitly configured.
 
 #### Database (Owner / Migration Role vs `NOBYPASSRLS` Runtime Role)
 
@@ -359,15 +362,37 @@ Test important user workflows:
 11. Complete the delivery.
 12. Verify the delivery status in BusinessFlow.
 
-Use the configured workspace commands before merging changes:
+Use the configured workspace commands for full MVP release verification (one command per invocation — do **not** chain with `&&` in PowerShell):
 
-```bash
+**PowerShell:**
+
+```powershell
+docker compose up -d
+pnpm db:migrate:test
 pnpm -r typecheck
 pnpm -r lint
+pnpm --filter @workspace/shared build
 pnpm --filter @workspace/shared test
 pnpm --filter @workspace/ui test
-pnpm --filter @workspace/api test
 pnpm --filter @workspace/web test
+pnpm --filter @workspace/api test
+pnpm -r build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+**Bash:**
+
+```bash
+docker compose up -d
+pnpm db:migrate:test
+pnpm -r typecheck
+pnpm -r lint
+pnpm --filter @workspace/shared build
+pnpm --filter @workspace/shared test
+pnpm --filter @workspace/ui test
+pnpm --filter @workspace/web test
+pnpm --filter @workspace/api test
 pnpm -r build
 pnpm exec playwright install chromium
 pnpm test:e2e

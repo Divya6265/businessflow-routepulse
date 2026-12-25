@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import cookieParser from 'cookie-parser';
 import { AppModule } from '../../app.module';
+import { configureAppSecurity } from '../../common/config/app-security';
 import { getEnv } from '../../common/config/env.config';
 import { getTestRuntimeUrl } from './test-db';
 
@@ -16,7 +16,7 @@ export async function createTestApp(): Promise<INestApplication> {
 
   const app = moduleRef.createNestApplication();
   app.setGlobalPrefix('api/v1');
-  app.use(cookieParser(env.COOKIE_SECRET));
+  configureAppSecurity(app, env);
   await app.init();
 
   return app;

@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-22T22:07:30+05:30
+updated: 2026-12-25T22:16:00+05:30
 ---
 
 # Project State
@@ -7,23 +7,25 @@ updated: 2026-12-22T22:07:30+05:30
 ## Current Position
 
 **Milestone:** MVP v1.0
-**Phase:** 3 - RoutePulse & Sales-to-Delivery Integration (Executed)
-**Status:** phase_3_executed (11/11 plans complete — live API/E2E & web build pending outside sandbox)
-**Plan:** `/verify 3`
+**Phase:** 4 - Dashboards, Hardening & E2E Verification (Executed)
+**Status:** phase_4_executed (7/7 plans complete — live API/E2E & git commit pending outside sandbox)
+**Plan:** Host live tests + commit + `/verify 4`
 
 ## Last Action
 
-Completed all 11 Phase 3 plans (`1-PLAN.md` through `11-PLAN.md` across 7 waves) for RoutePulse & Sales-to-Delivery Integration. Verified inside sandbox:
+Completed all 7 Phase 4 plans (`1-PLAN.md` through `7-PLAN.md` across 4 waves) for Dashboards, Hardening & E2E Verification. Verified inside sandbox:
 - `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4)
-- `@workspace/shared` (22/22 tests, build passed), `@workspace/ui` (10/10 tests), `@workspace/web` (22/22 tests, 7 new RoutePulse RTL tests)
-- `@workspace/api` build (`nest build` passed), Playwright spec discovered & linted (`tests/e2e/phase3/routepulse.spec.ts`)
-- Blocked inside sandbox (run on host): `pnpm --filter @workspace/api test` (SWC cache + PG unreachable), `pnpm --filter @workspace/web build` (`next/font/google` network blocked), and live Playwright E2E (Docker/PG/MinIO/Mailpit unreachable).
+- `@workspace/shared` (build OK, 31/31 tests), `@workspace/ui` (10/10 tests), `@workspace/web` (29/29 RTL tests, `next build` OK with 25/25 routes)
+- `@workspace/api` build (`nest build` OK)
+- `tests/e2e/phase4/mvp-smoke.spec.ts` discovered (4 total E2E tests across 4 files), ESLint & strict TS check clean
+- Docs synced: `docs/02-architecture/API.md`, `docs/04-development/SETUP.md`, `README.md`
+- Blocked inside sandbox (run on host): `pnpm --filter @workspace/api test` (`ERR_SWC_NATIVE_CACHE` + PG unreachable), live Playwright E2E (`pnpm test:e2e`), and `git commit` (`.git/index.lock` blocked).
 
 ## Next Steps
 
-1. Run live verification commands on host (`docker compose up -d`, `pnpm db:migrate:test`, `pnpm --filter @workspace/api test`, `pnpm --filter @workspace/web build`, `pnpm test:e2e -- tests/e2e/phase3/routepulse.spec.ts`).
-2. Commit Phase 3 changes (sandbox blocks `.git/index.lock`).
-3. Run `/verify 3` and proceed to `/plan 4` (Dashboards, Hardening & E2E Verification).
+1. Run live verification commands on host (`docker compose up -d`, `pnpm db:migrate:test`, `pnpm --filter @workspace/api test`, `pnpm test:e2e`).
+2. Commit Phase 4 changes on host.
+3. Run `/verify 4` to complete MVP v1.0 verification.
 
 ## Active Decisions
 

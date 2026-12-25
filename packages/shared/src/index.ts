@@ -14,9 +14,11 @@ export * from './businessflow/catalog.schema';
 export * from './businessflow/inventory.schema';
 export * from './businessflow/partners.schema';
 export * from './businessflow/orders.schema';
+export * from './businessflow/dashboard.schema';
 
 export * from './routepulse/fleet.schema';
 export * from './routepulse/deliveries.schema';
+export * from './routepulse/dashboard.schema';
 
 export * from './rbac/permissions';
 export * from './rbac/system-roles';
