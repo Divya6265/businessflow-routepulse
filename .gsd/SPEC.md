@@ -1,7 +1,8 @@
 ---
 status: FINALIZED
 created: 2026-12-11T23:20:00+05:30
-finalized: 2026-12-11T23:20:00+05:30
+finalized: 2026-12-26T23:25:00+05:30
+milestone: MVP v2.0
 ---
 
 # SPEC.md — Project Specification
@@ -19,13 +20,15 @@ Build **BusinessFlow + RoutePulse**, a secure, multi-tenant modular monolith Saa
 1. **Core Multi-Tenant Platform** — Email/password auth (Argon2id, 15m JWT + rotating HttpOnly refresh cookies), company registration/switching, memberships, and `module.resource.action` RBAC with `company_id` + PostgreSQL RLS isolation.
 2. **BusinessFlow MVP** — Categories, products & variants (auto-internal default for simple products; atomic manual replacement for multi-variant defaults), warehouses, auditable inventory movements & transfers (no negative stock), customers, suppliers, purchase orders (partial receiving), and sales orders (stock reservation on confirmation).
 3. **RoutePulse MVP & Integration** — Drivers, vehicles, multi-delivery allocation from eligible sales orders, conflict-checked driver/vehicle assignments, delivery lifecycle (`PENDING → ASSIGNED → IN_TRANSIT → DELIVERED / FAILED / RETURNED`), proof of delivery (`delivered_at`, `received_by`, optional attachments via MinIO/S3), and outbox-backed sales order status sync.
+4. **Finance & Accounting (MVP v2.0 — Phase 5)** — Dedicated sibling `FinanceModule` (`/api/v1/finance/...`, `/finance/...`) with Customer Invoices (AR, standalone or generated from eligible Sales Orders with partial/remaining support), Invoice Payments (`PARTIALLY_PAID`/`PAID`, `Idempotency-Key`), Expenses with tenant-scoped expense categories and optional S3/MinIO receipts, `Accountant` system role, exact `NUMERIC(12,2)` `bigint` minor-unit arithmetic in single company currency, and P&L / AR summary dashboard (no double-entry GL yet).
 
-## Non-Goals (Out of Scope for MVP)
+## Non-Goals (Out of Scope for MVP v2.0 Phase 5)
 
-- Finance / Accounting module (invoices, payments, expenses, tax filings) — Phase 2
-- Route optimization, multi-stop route sequencing, and live GPS tracking — Phase 2
-- Full customer RMA return portal & automated accounting refunds — Phase 2
-- Subscription billing / payment gateways, AI forecasting, and Redis caching — Phase 2+
+- Double-entry general ledger (Chart of Accounts, Journal Entries, Trial Balance) — Deferred
+- Supplier Bills / Accounts Payable (AP) and multi-currency FX conversion — Deferred
+- Route optimization, multi-stop route sequencing, and live GPS tracking — Future v2.0 phases
+- Full customer RMA return portal & automated accounting refunds — Future v2.0 phase
+- Subscription billing (Stripe) & Platform Admin — Future v2.0 phase
 - Microservices or distributed message brokers (Kafka/RabbitMQ)
 
 ## Constraints
@@ -54,6 +57,18 @@ Build **BusinessFlow + RoutePulse**, a secure, multi-tenant modular monolith Saa
 | S3/MinIO signed URLs for POD & product files | Must-have | Company-scoped object keys |
 | Light & Dark theme tokens (`packages/ui`) | Should-have | Tailwind + shadcn/ui |
 
+## MVP v2.0 Phase 5 — Finalized Finance & Accounting Decisions
+
+| Area | Finalized Decision |
+|---|---|
+| Module boundary | Dedicated top-level `FinanceModule` (`apps/api/src/modules/finance`, `/api/v1/finance/...`, `/finance/...`) reading Sales/Customer snapshots via exported BusinessFlow service interfaces. |
+| Accounting scope | Customer Invoices (AR) + Payments + Expenses + P&L / AR summary report (no double-entry GL / AP bills in Phase 5). |
+| Invoice creation | Both standalone invoices AND invoices generated from eligible Sales Orders (supporting partial/remaining allocation per order line). |
+| Invoice lifecycle | `DRAFT → ISSUED → PARTIALLY_PAID → PAID`, `VOID` (only when no payments exist), and computed `OVERDUE` when past `due_date` and unpaid/partially paid. |
+| Currency & math | Single company currency, exact `NUMERIC(12,2)` scaled `bigint` minor-unit arithmetic via `@workspace/shared`. |
+| Expenses | Tenant-scoped `expense_categories` table, status `DRAFT → RECORDED → VOIDED`, optional receipt upload via existing S3/MinIO `FilesModule`. |
+| RBAC & `Accountant` | Add `Accountant` system role (full `finance.*`, read-only sales/purchases/customers/suppliers/dashboard). `Owner` & `Admin` get full `finance.*`; `Manager` gets `finance.*.view` + `finance.report.view`. |
+
 ---
 
-*Last updated: 2026-12-11*
+*Last updated: 2026-12-26*
