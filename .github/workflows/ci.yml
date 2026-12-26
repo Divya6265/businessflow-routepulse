@@ -182,6 +182,9 @@ jobs:
       - name: Run database migrations
         run: pnpm db:migrate
 
+      - name: Seed database roles and permissions
+        run: pnpm db:seed
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
