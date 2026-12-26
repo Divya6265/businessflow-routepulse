@@ -194,57 +194,56 @@ export class DeliveriesService implements OnModuleInit {
 
     const deliveryIds = rows.map((row) => row.delivery.id);
 
-    const [itemTotals, assignmentRows] = await Promise.all([
-      tx
-        .select({
-          deliveryId: deliveryItems.deliveryId,
-          itemCount: sql<number>`count(*)::int`,
-          totalQuantity: sql<number>`coalesce(sum(${deliveryItems.quantity}), 0)::int`,
-        })
-        .from(deliveryItems)
-        .where(
-          and(
-            eq(deliveryItems.companyId, companyId),
-            inArray(deliveryItems.deliveryId, deliveryIds),
-          ),
-        )
-        .groupBy(deliveryItems.deliveryId),
-      tx
-        .select({
-          deliveryId: deliveryAssignments.deliveryId,
-          driverId: deliveryAssignments.driverId,
-          driverName: drivers.name,
-          vehicleId: deliveryAssignments.vehicleId,
-          vehicleRegistrationNumber: vehicles.registrationNumber,
-        })
-        .from(deliveryAssignments)
-        .innerJoin(
-          drivers,
-          and(
-            eq(drivers.companyId, deliveryAssignments.companyId),
-            eq(drivers.id, deliveryAssignments.driverId),
-          ),
-        )
-        .innerJoin(
-          vehicles,
-          and(
-            eq(vehicles.companyId, deliveryAssignments.companyId),
-            eq(vehicles.id, deliveryAssignments.vehicleId),
-          ),
-        )
-        .where(
-          and(
-            eq(deliveryAssignments.companyId, companyId),
-            inArray(deliveryAssignments.deliveryId, deliveryIds),
-            ne(deliveryAssignments.status, 'CANCELLED'),
-          ),
-        )
-        .orderBy(
-          desc(deliveryAssignments.assignedAt),
-          desc(deliveryAssignments.createdAt),
-          desc(deliveryAssignments.id),
+    const itemTotals = await tx
+      .select({
+        deliveryId: deliveryItems.deliveryId,
+        itemCount: sql<number>`count(*)::int`,
+        totalQuantity: sql<number>`coalesce(sum(${deliveryItems.quantity}), 0)::int`,
+      })
+      .from(deliveryItems)
+      .where(
+        and(
+          eq(deliveryItems.companyId, companyId),
+          inArray(deliveryItems.deliveryId, deliveryIds),
         ),
-    ]);
+      )
+      .groupBy(deliveryItems.deliveryId);
+
+    const assignmentRows = await tx
+      .select({
+        deliveryId: deliveryAssignments.deliveryId,
+        driverId: deliveryAssignments.driverId,
+        driverName: drivers.name,
+        vehicleId: deliveryAssignments.vehicleId,
+        vehicleRegistrationNumber: vehicles.registrationNumber,
+      })
+      .from(deliveryAssignments)
+      .innerJoin(
+        drivers,
+        and(
+          eq(drivers.companyId, deliveryAssignments.companyId),
+          eq(drivers.id, deliveryAssignments.driverId),
+        ),
+      )
+      .innerJoin(
+        vehicles,
+        and(
+          eq(vehicles.companyId, deliveryAssignments.companyId),
+          eq(vehicles.id, deliveryAssignments.vehicleId),
+        ),
+      )
+      .where(
+        and(
+          eq(deliveryAssignments.companyId, companyId),
+          inArray(deliveryAssignments.deliveryId, deliveryIds),
+          ne(deliveryAssignments.status, 'CANCELLED'),
+        ),
+      )
+      .orderBy(
+        desc(deliveryAssignments.assignedAt),
+        desc(deliveryAssignments.createdAt),
+        desc(deliveryAssignments.id),
+      );
 
     const itemTotalsMap = new Map(itemTotals.map((t) => [t.deliveryId, t]));
     const currentAssignmentMap = new Map<
@@ -355,121 +354,122 @@ export class DeliveriesService implements OnModuleInit {
 
     const [summary] = await this.hydrateDeliverySummaries(tx, companyId, [baseRow]);
 
-    const [itemRows, assignmentRows, podRows, attachmentRows] = await Promise.all([
-      tx
-        .select({
-          id: deliveryItems.id,
-          deliveryId: deliveryItems.deliveryId,
-          salesOrderItemId: deliveryItems.salesOrderItemId,
-          productVariantId: deliveryItems.productVariantId,
-          productNameSnapshot: deliveryItems.productNameSnapshot,
-          skuSnapshot: deliveryItems.skuSnapshot,
-          quantity: deliveryItems.quantity,
-          variantName: productVariants.name,
-        })
-        .from(deliveryItems)
-        .leftJoin(
-          productVariants,
-          and(
-            eq(productVariants.companyId, deliveryItems.companyId),
-            eq(productVariants.id, deliveryItems.productVariantId),
-          ),
-        )
-        .where(
-          and(eq(deliveryItems.companyId, companyId), eq(deliveryItems.deliveryId, deliveryId)),
-        )
-        .orderBy(asc(deliveryItems.createdAt), asc(deliveryItems.id)),
-      tx
-        .select({
-          id: deliveryAssignments.id,
-          deliveryId: deliveryAssignments.deliveryId,
-          driverId: deliveryAssignments.driverId,
-          driverName: drivers.name,
-          vehicleId: deliveryAssignments.vehicleId,
-          vehicleRegistrationNumber: vehicles.registrationNumber,
-          createdBy: deliveryAssignments.createdBy,
-          assignedAt: deliveryAssignments.assignedAt,
-          startedAt: deliveryAssignments.startedAt,
-          completedAt: deliveryAssignments.completedAt,
-          status: deliveryAssignments.status,
-        })
-        .from(deliveryAssignments)
-        .innerJoin(
-          drivers,
-          and(
-            eq(drivers.companyId, deliveryAssignments.companyId),
-            eq(drivers.id, deliveryAssignments.driverId),
-          ),
-        )
-        .innerJoin(
-          vehicles,
-          and(
-            eq(vehicles.companyId, deliveryAssignments.companyId),
-            eq(vehicles.id, deliveryAssignments.vehicleId),
-          ),
-        )
-        .where(
-          and(
-            eq(deliveryAssignments.companyId, companyId),
-            eq(deliveryAssignments.deliveryId, deliveryId),
-          ),
-        )
-        .orderBy(
-          desc(deliveryAssignments.assignedAt),
-          desc(deliveryAssignments.createdAt),
-          desc(deliveryAssignments.id),
+    const itemRows = await tx
+      .select({
+        id: deliveryItems.id,
+        deliveryId: deliveryItems.deliveryId,
+        salesOrderItemId: deliveryItems.salesOrderItemId,
+        productVariantId: deliveryItems.productVariantId,
+        productNameSnapshot: deliveryItems.productNameSnapshot,
+        skuSnapshot: deliveryItems.skuSnapshot,
+        quantity: deliveryItems.quantity,
+        variantName: productVariants.name,
+      })
+      .from(deliveryItems)
+      .leftJoin(
+        productVariants,
+        and(
+          eq(productVariants.companyId, deliveryItems.companyId),
+          eq(productVariants.id, deliveryItems.productVariantId),
         ),
-      tx
-        .select({
-          pod: proofOfDelivery,
-          signatureFileId: files.id,
-          signatureStorageKey: files.storageKey,
-        })
-        .from(proofOfDelivery)
-        .leftJoin(
-          files,
-          and(
-            eq(files.companyId, proofOfDelivery.companyId),
-            eq(files.id, proofOfDelivery.recipientSignatureFileId),
-            isNull(files.deletedAt),
-          ),
-        )
-        .where(
-          and(
-            eq(proofOfDelivery.companyId, companyId),
-            eq(proofOfDelivery.deliveryId, deliveryId),
-          ),
-        )
-        .limit(1),
-      tx
-        .select({
-          id: deliveryAttachments.id,
-          deliveryId: deliveryAttachments.deliveryId,
-          fileId: deliveryAttachments.fileId,
-          attachmentType: deliveryAttachments.attachmentType,
-          createdAt: deliveryAttachments.createdAt,
-          fileName: files.originalName,
-          mimeType: files.mimeType,
-          fileSize: files.fileSize,
-          storageKey: files.storageKey,
-          uploadedBy: files.uploadedBy,
-        })
-        .from(deliveryAttachments)
-        .innerJoin(
-          files,
-          and(
-            eq(files.companyId, deliveryAttachments.companyId),
-            eq(files.id, deliveryAttachments.fileId),
-          ),
-        )
-        .where(
-          and(
-            eq(deliveryAttachments.companyId, companyId),
-            eq(deliveryAttachments.deliveryId, deliveryId),
-          ),
-        )
-        .orderBy(asc(deliveryAttachments.createdAt), asc(deliveryAttachments.id)),
-    ]);
+      )
+      .where(
+        and(eq(deliveryItems.companyId, companyId), eq(deliveryItems.deliveryId, deliveryId)),
+      )
+      .orderBy(asc(deliveryItems.createdAt), asc(deliveryItems.id));
+
+    const assignmentRows = await tx
+      .select({
+        id: deliveryAssignments.id,
+        deliveryId: deliveryAssignments.deliveryId,
+        driverId: deliveryAssignments.driverId,
+        driverName: drivers.name,
+        vehicleId: deliveryAssignments.vehicleId,
+        vehicleRegistrationNumber: vehicles.registrationNumber,
+        createdBy: deliveryAssignments.createdBy,
+        assignedAt: deliveryAssignments.assignedAt,
+        startedAt: deliveryAssignments.startedAt,
+        completedAt: deliveryAssignments.completedAt,
+        status: deliveryAssignments.status,
+      })
+      .from(deliveryAssignments)
+      .innerJoin(
+        drivers,
+        and(
+          eq(drivers.companyId, deliveryAssignments.companyId),
+          eq(drivers.id, deliveryAssignments.driverId),
+        ),
+      )
+      .innerJoin(
+        vehicles,
+        and(
+          eq(vehicles.companyId, deliveryAssignments.companyId),
+          eq(vehicles.id, deliveryAssignments.vehicleId),
+        ),
+      )
+      .where(
+        and(
+          eq(deliveryAssignments.companyId, companyId),
+          eq(deliveryAssignments.deliveryId, deliveryId),
+        ),
+      )
+      .orderBy(
+        desc(deliveryAssignments.assignedAt),
+        desc(deliveryAssignments.createdAt),
+        desc(deliveryAssignments.id),
+      );
+
+    const podRows = await tx
+      .select({
+        pod: proofOfDelivery,
+        signatureFileId: files.id,
+        signatureStorageKey: files.storageKey,
+      })
+      .from(proofOfDelivery)
+      .leftJoin(
+        files,
+        and(
+          eq(files.companyId, proofOfDelivery.companyId),
+          eq(files.id, proofOfDelivery.recipientSignatureFileId),
+          isNull(files.deletedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(proofOfDelivery.companyId, companyId),
+          eq(proofOfDelivery.deliveryId, deliveryId),
+        ),
+      )
+      .limit(1);
+
+    const attachmentRows = await tx
+      .select({
+        id: deliveryAttachments.id,
+        deliveryId: deliveryAttachments.deliveryId,
+        fileId: deliveryAttachments.fileId,
+        attachmentType: deliveryAttachments.attachmentType,
+        createdAt: deliveryAttachments.createdAt,
+        fileName: files.originalName,
+        mimeType: files.mimeType,
+        fileSize: files.fileSize,
+        storageKey: files.storageKey,
+        uploadedBy: files.uploadedBy,
+      })
+      .from(deliveryAttachments)
+      .innerJoin(
+        files,
+        and(
+          eq(files.companyId, deliveryAttachments.companyId),
+          eq(files.id, deliveryAttachments.fileId),
+        ),
+      )
+      .where(
+        and(
+          eq(deliveryAttachments.companyId, companyId),
+          eq(deliveryAttachments.deliveryId, deliveryId),
+        ),
+      )
+      .orderBy(asc(deliveryAttachments.createdAt), asc(deliveryAttachments.id));
 
     const items: DeliveryItemSummary[] = itemRows.map((item) => ({
       id: item.id,
@@ -1513,41 +1513,40 @@ export class DeliveriesService implements OnModuleInit {
           })
           .where(and(eq(deliveries.companyId, companyId), eq(deliveries.id, id)));
 
-        const [soItems, deliveredTotals] = await Promise.all([
-          tx
-            .select({
-              id: salesOrderItems.id,
-              quantity: salesOrderItems.quantity,
-            })
-            .from(salesOrderItems)
-            .where(
-              and(
-                eq(salesOrderItems.companyId, companyId),
-                eq(salesOrderItems.salesOrderId, delivery.salesOrderId),
-              ),
+        const soItems = await tx
+          .select({
+            id: salesOrderItems.id,
+            quantity: salesOrderItems.quantity,
+          })
+          .from(salesOrderItems)
+          .where(
+            and(
+              eq(salesOrderItems.companyId, companyId),
+              eq(salesOrderItems.salesOrderId, delivery.salesOrderId),
             ),
-          tx
-            .select({
-              salesOrderItemId: deliveryItems.salesOrderItemId,
-              deliveredQuantity: sql<number>`coalesce(sum(${deliveryItems.quantity}), 0)::int`,
-            })
-            .from(deliveryItems)
-            .innerJoin(
-              deliveries,
-              and(
-                eq(deliveries.companyId, deliveryItems.companyId),
-                eq(deliveries.id, deliveryItems.deliveryId),
-              ),
-            )
-            .where(
-              and(
-                eq(deliveryItems.companyId, companyId),
-                eq(deliveries.salesOrderId, delivery.salesOrderId),
-                eq(deliveries.status, 'DELIVERED'),
-              ),
-            )
-            .groupBy(deliveryItems.salesOrderItemId),
-        ]);
+          );
+
+        const deliveredTotals = await tx
+          .select({
+            salesOrderItemId: deliveryItems.salesOrderItemId,
+            deliveredQuantity: sql<number>`coalesce(sum(${deliveryItems.quantity}), 0)::int`,
+          })
+          .from(deliveryItems)
+          .innerJoin(
+            deliveries,
+            and(
+              eq(deliveries.companyId, deliveryItems.companyId),
+              eq(deliveries.id, deliveryItems.deliveryId),
+            ),
+          )
+          .where(
+            and(
+              eq(deliveryItems.companyId, companyId),
+              eq(deliveries.salesOrderId, delivery.salesOrderId),
+              eq(deliveries.status, 'DELIVERED'),
+            ),
+          )
+          .groupBy(deliveryItems.salesOrderItemId);
 
         const deliveredMap = new Map(
           deliveredTotals.map((row) => [row.salesOrderItemId, Number(row.deliveredQuantity)]),
@@ -2021,58 +2020,57 @@ export class DeliveriesService implements OnModuleInit {
     salesOrderId: string,
   ): Promise<SalesOrderDeliveriesResult> {
     return this.databaseService.runInTenantTransaction(companyId, async (tx) => {
-      const [soItems, rows] = await Promise.all([
-        tx
-          .select({
-            id: salesOrderItems.id,
-            quantity: salesOrderItems.quantity,
-          })
-          .from(salesOrderItems)
-          .where(
-            and(
-              eq(salesOrderItems.companyId, companyId),
-              eq(salesOrderItems.salesOrderId, salesOrderId),
-            ),
+      const soItems = await tx
+        .select({
+          id: salesOrderItems.id,
+          quantity: salesOrderItems.quantity,
+        })
+        .from(salesOrderItems)
+        .where(
+          and(
+            eq(salesOrderItems.companyId, companyId),
+            eq(salesOrderItems.salesOrderId, salesOrderId),
           ),
-        tx
-          .select({
-            delivery: deliveries,
-            salesOrderNumber: salesOrders.orderNumber,
-            customerId: customers.id,
-            customerName: customers.name,
-            warehouseId: warehouses.id,
-            warehouseName: warehouses.name,
-          })
-          .from(deliveries)
-          .innerJoin(
-            salesOrders,
-            and(
-              eq(salesOrders.companyId, deliveries.companyId),
-              eq(salesOrders.id, deliveries.salesOrderId),
-            ),
-          )
-          .innerJoin(
-            customers,
-            and(
-              eq(customers.companyId, salesOrders.companyId),
-              eq(customers.id, salesOrders.customerId),
-            ),
-          )
-          .innerJoin(
-            warehouses,
-            and(
-              eq(warehouses.companyId, salesOrders.companyId),
-              eq(warehouses.id, salesOrders.warehouseId),
-            ),
-          )
-          .where(
-            and(
-              eq(deliveries.companyId, companyId),
-              eq(deliveries.salesOrderId, salesOrderId),
-            ),
-          )
-          .orderBy(desc(deliveries.createdAt), asc(deliveries.id)),
-      ]);
+        );
+
+      const rows = await tx
+        .select({
+          delivery: deliveries,
+          salesOrderNumber: salesOrders.orderNumber,
+          customerId: customers.id,
+          customerName: customers.name,
+          warehouseId: warehouses.id,
+          warehouseName: warehouses.name,
+        })
+        .from(deliveries)
+        .innerJoin(
+          salesOrders,
+          and(
+            eq(salesOrders.companyId, deliveries.companyId),
+            eq(salesOrders.id, deliveries.salesOrderId),
+          ),
+        )
+        .innerJoin(
+          customers,
+          and(
+            eq(customers.companyId, salesOrders.companyId),
+            eq(customers.id, salesOrders.customerId),
+          ),
+        )
+        .innerJoin(
+          warehouses,
+          and(
+            eq(warehouses.companyId, salesOrders.companyId),
+            eq(warehouses.id, salesOrders.warehouseId),
+          ),
+        )
+        .where(
+          and(
+            eq(deliveries.companyId, companyId),
+            eq(deliveries.salesOrderId, salesOrderId),
+          ),
+        )
+        .orderBy(desc(deliveries.createdAt), asc(deliveries.id));
 
       const summaries = await this.hydrateDeliverySummaries(tx, companyId, rows);
 
