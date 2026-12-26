@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-25T23:42:00+05:30
+updated: 2026-12-26T20:35:00+05:30
 ---
 
 # Project State
@@ -7,24 +7,23 @@ updated: 2026-12-25T23:42:00+05:30
 ## Current Position
 
 **Milestone:** MVP v1.0
-**Phase:** 4 - Dashboards, Hardening & E2E Verification (Verified `6/7` — API 83/83 PASS)
-**Status:** phase_4_verified_6_of_7 (committed at `6cc50c8`; only a single clean 4/4 E2E run remains)
-**Plan:** Optional `/register` hydration stabilization + single clean `pnpm test:e2e` run
+**Phase:** 4 - Dashboards, Hardening & E2E Verification (Complete & Verified `7/7`)
+**Status:** mvp_v1_0_released (API `20/20` / `83/83` PASS, Playwright E2E `4/4` PASS, tagged `v1.0.0`)
+**Plan:** Complete (`8-PLAN.md` closed)
 
 ## Last Action
 
-Live host API suite passed **20/20 test files (83/83 tests)** in `142.99s` (including `api-hardening.spec.ts` 8/8, `dashboard-isolation.spec.ts` 6/6, `mvp-security-audit.spec.ts`, and all Phase 1–3 RLS/concurrency/outbox/security suites). Phase 4 is committed at `6cc50c8`.
+Stabilized cold `/register` hydration in `tests/e2e/phase1/core-platform.spec.ts` (`waitUntil: 'networkidle'` + `toHaveValue(...)` guards for both User A & User B) and captured a single clean **4/4 green `pnpm test:e2e` run (5.4m)** on host. All MVP v1.0 gates are now passing:
 - `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4)
 - `@workspace/shared` (build OK, 31/31), `@workspace/ui` (10/10), `@workspace/web` (29/29, `next build` 25/25 routes)
-- `@workspace/api` (`nest build` OK, **20/20 files, 83/83 tests passed** on host)
-- `pnpm test:e2e`: all 4 specs passed across Run 1 (Phases 1–3) & Run 2 (Phases 2–4, `mvp-smoke.spec.ts` 47.9s)
+- `@workspace/api` (`nest build` OK, **20/20 files, 83/83 tests passed** on host, `142.99s`)
+- `pnpm test:e2e`: **4/4 passed in 5.4m** in a single clean run (`phase1` 57.8s, `phase2` 1.5m, `phase3` 1.0m, `phase4/mvp-smoke.spec.ts` 1.0m)
 - Docs synced: `docs/02-architecture/API.md`, `docs/04-development/SETUP.md`, `README.md`
 
 ## Next Steps
 
-1. (Optional) Capture a single consecutive 4/4 green `pnpm test:e2e` run (and stabilize cold `/register` hydration in `tests/e2e/phase1/core-platform.spec.ts` if it flakes again).
-2. Commit updated `.gsd/` verification state files (`VERIFICATION.md`, `STATE.md`, `ROADMAP.md`).
-3. MVP v1.0 is ready to ship!
+1. MVP v1.0 is verified, committed, and tagged `v1.0.0`.
+2. Next options: production CI/CD & deployment setup, or start MVP v2.0 planning (`.gsd/SPEC.md` update for Finance, Route Optimization, GPS Tracking, or RMA Returns).
 
 ## Active Decisions
 

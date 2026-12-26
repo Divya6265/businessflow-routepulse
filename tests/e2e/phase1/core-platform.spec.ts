@@ -21,10 +21,16 @@ test.describe('Phase 1 Core Platform End-to-End Flow', () => {
 
     // 1. User A registers on /register -> login before verification is rejected
     const userARegisteredAt = Date.now() - 2_000;
-    await page.goto('/register');
-    await page.getByLabel(/Full name/i).fill('Alice Owner');
-    await page.getByLabel(/Work email/i).fill(userAEmail);
-    await page.getByLabel(/Password/i).fill(password);
+    await page.goto('/register', { waitUntil: 'networkidle' });
+    const regNameInput = page.getByLabel(/Full name/i);
+    const regEmailInput = page.getByLabel(/Work email/i);
+    const regPasswordInput = page.getByLabel(/Password/i);
+    await regNameInput.fill('Alice Owner');
+    await regEmailInput.fill(userAEmail);
+    await regPasswordInput.fill(password);
+    await expect(regNameInput).toHaveValue('Alice Owner');
+    await expect(regEmailInput).toHaveValue(userAEmail);
+    await expect(regPasswordInput).toHaveValue(password);
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
@@ -89,10 +95,16 @@ test.describe('Phase 1 Core Platform End-to-End Flow', () => {
     const pageB = await userBContext.newPage();
     try {
       const userBRegisteredAt = Date.now() - 2_000;
-      await pageB.goto('/register');
-      await pageB.getByLabel(/Full name/i).fill('Bob Driver');
-      await pageB.getByLabel(/Work email/i).fill(userBEmail);
-      await pageB.getByLabel(/Password/i).fill(password);
+      await pageB.goto('/register', { waitUntil: 'networkidle' });
+      const regBNameInput = pageB.getByLabel(/Full name/i);
+      const regBEmailInput = pageB.getByLabel(/Work email/i);
+      const regBPasswordInput = pageB.getByLabel(/Password/i);
+      await regBNameInput.fill('Bob Driver');
+      await regBEmailInput.fill(userBEmail);
+      await regBPasswordInput.fill(password);
+      await expect(regBNameInput).toHaveValue('Bob Driver');
+      await expect(regBEmailInput).toHaveValue(userBEmail);
+      await expect(regBPasswordInput).toHaveValue(password);
       await pageB.getByRole('button', { name: 'Create account' }).click();
       await expect(pageB.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
 

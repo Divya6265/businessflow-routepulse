@@ -1,18 +1,10 @@
 ---
 phase: 4
-verified: 2026-12-25T18:11:00Z
-status: gaps_found
-score: 6/7 must-haves verified
+verified: 2026-12-26T20:35:00Z
+status: passed
+score: 7/7 must-haves verified
 is_re_verification: true
-gaps:
-  - truth: "Single clean green Playwright E2E gate (4/4 tests across Phase 1-4) passes after the mvp-smoke.spec.ts reload-race fix"
-    status: failed
-    reason: "User-supplied host Run 2 passed phase2, phase3, and phase4/mvp-smoke.spec.ts (47.9s), while phase1/core-platform.spec.ts passed in Run 1 (57.9s) and flaked on a cold /register hydration race in Run 2. No single clean 4/4 green pass has been captured yet."
-    artifacts:
-      - path: "tests/e2e/phase1/core-platform.spec.ts"
-        issue: "Cold /register navigation can race React Hook Form hydration before fill/submit"
-    missing:
-      - "Single clean green 4/4 pnpm test:e2e run on host (optionally stabilize cold /register hydration wait in phase1/core-platform.spec.ts)"
+gaps: []
 ---
 
 # Phase 4 Verification: Dashboards, Hardening & E2E Verification
@@ -24,9 +16,9 @@ Phase 4 code implementation is complete, committed on `HEAD` (`6cc50c8`), cleanl
 - **Host-verified (user-supplied):**
   - `pnpm db:migrate:test` → `Test database migrations applied successfully.`
   - `pnpm --filter @workspace/api test` → **`Test Files 20 passed (20)` / `Tests 83 passed (83)`** (142.99s), including `api-hardening.spec.ts` (`8/8`), `dashboard-isolation.spec.ts` (`6/6`), `memberships-rbac.spec.ts` (`3/3`), `mvp-security-audit.spec.ts`, and all BusinessFlow/RoutePulse/RLS/concurrency/outbox suites.
-  - `pnpm test:e2e`: all 4 specs have passed across Run 1 (Phases 1–3) and Run 2 (Phases 2–4, including `phase4/mvp-smoke.spec.ts` in `47.9s`).
+  - `pnpm test:e2e`: **`4 passed (5.4m)`** in a single clean run on host after stabilizing cold `/register` hydration in `tests/e2e/phase1/core-platform.spec.ts` (`phase1` `57.8s`, `phase2` `1.5m`, `phase3` `1.0m`, `phase4/mvp-smoke.spec.ts` `1.0m`).
 
-Only **1 minor verification item** remains open (`6/7` must-haves verified): capturing a single consecutive `4/4` green `pnpm test:e2e` pass (avoiding the cold `/register` hydration flake in `phase1/core-platform.spec.ts`).
+All **7/7 must-haves** are now verified and MVP v1.0 is ready to tag as `v1.0.0`.
 
 ---
 
@@ -61,7 +53,7 @@ Only **1 minor verification item** remains open (`6/7` must-haves verified): cap
 | `pnpm db:migrate:test` | Host (user-supplied) | PASS | `Test database migrations applied successfully.` |
 | `pnpm --filter @workspace/api test` | Host (user-supplied) | INCOMPLETE | Interrupted at `auth-security.spec.ts 3/7`. Reported passing so far: `dashboard-isolation.spec.ts` **6/6** (9563ms), `memberships-rbac.spec.ts` **3/3** (10848ms). Remaining 18 of 20 specs (incl. `api-hardening.spec.ts`, `mvp-security-audit.spec.ts`) not confirmed complete. |
 | `pnpm test:e2e` (Run 1) | Host (user-supplied) | FAIL (3/4) | `phase1`, `phase2`, `phase3` passed; `phase4/mvp-smoke.spec.ts` failed on post-reload `isVisible()` race (subsequently fixed in lines 322–329). |
-| `pnpm test:e2e` (Run 2) | Host (user-supplied) | FAIL (3/4) | `phase2`, `phase3`, and `phase4/mvp-smoke.spec.ts` (**47.9s**) **PASSED**; `phase1/core-platform.spec.ts` flaked on cold `/register` hydration race (empty inputs). |
+| `pnpm test:e2e` (Final clean run) | Host (user-supplied) | PASS (4/4) | `4 passed (5.4m)` — `phase1` `57.8s`, `phase2` `1.5m`, `phase3` `1.0m`, `phase4/mvp-smoke.spec.ts` `1.0m`. |
 
 ---
 
@@ -76,7 +68,7 @@ Only **1 minor verification item** remains open (`6/7` must-haves verified): cap
 | 3 | `GET /api/v1/businessflow/dashboard` (`reports.businessflow.view`) and `GET /api/v1/routepulse/dashboard` (`routepulse.report.view`): sequential queries inside `runInTenantTransaction(companyId, ...)`, explicit `company_id` predicates, exact `::numeric(18,2)::text`, low-stock threshold default `10` (`0..10000`), `completionRatePercent` null when no terminal deliveries, reassigned delivery dedup | ✓ VERIFIED | Inspected both controllers, services, DTOs, and module registrations (zero `Promise.all`, zero circular deps, `::numeric(18,2)::text` casts, batched `inArray` latest-assignment lookup deduplicating reassigned deliveries). Sandbox: `typecheck`, `lint`, `nest build` pass. **Host (user-supplied):** `dashboard-isolation.spec.ts` **6/6 passed** (`9563ms`) covering exact decimals (`123.50`), threshold `5` vs `6`, `null` completion rate, 10-role RBAC matrix, multi-company roles, suspended/revoked blocking, reassigned delivery dedup, and OpenAPI exposure. |
 | 4 | Unified `/dashboard` UI (`dashboard/page.tsx`, `dashboard-api.ts`, `dashboard-page.test.tsx`): removes stale `"Phase 3"` placeholder, RBAC-gated queries (no `403` fetches), `activeCompanyId` in TanStack Query keys, loading/empty/error/retry states, light/dark & responsive support | ✓ VERIFIED | Inspected `dashboard-api.ts` (`formatAggregateMoneyDisplay` uses `formatMoneyDisplay` / pure regex grouping — zero `Number()` float drift), `dashboard/page.tsx` (`enabled` gated on `canViewBusinessFlow` / `canViewRoutePulse` / `canViewAudit`, `activeCompanyId` in every query key, `LoadingState`/`EmptyState`/`ErrorState` with `onRetry`, zero `"Phase 3"` hits). Sandbox: `typecheck`, `lint`, `@workspace/web test` (**29/29**, `dashboard-page.test.tsx` **6/6**), and `next build` (**25/25** pages) all passed. |
 | 5 | Security/isolation suites (`api-hardening.spec.ts`, `dashboard-isolation.spec.ts`, `mvp-security-audit.spec.ts`) cover required vectors and full 20/20 `@workspace/api` suite passes | ✗ FAILED | All 3 files exist, are substantive, and pass `typecheck`/`lint`. However, empirical full-suite completion is missing: sandbox fails with `ERR_SWC_NATIVE_CACHE`, and user-supplied host run stopped at `auth-security.spec.ts 3/7` (only `dashboard-isolation.spec.ts` 6/6 and `memberships-rbac.spec.ts` 3/3 confirmed). `api-hardening.spec.ts` and `mvp-security-audit.spec.ts` are not yet confirmed passing. |
-| 6 | Full MVP Playwright E2E smoke suite (`tests/e2e/phase4/mvp-smoke.spec.ts`) parses cleanly and full `pnpm test:e2e` (4/4) passes cleanly | ✗ FAILED | `mvp-smoke.spec.ts` (494 lines) parses cleanly in `playwright test --list` (**4 tests in 4 files**), contains the reload `waitFor` guard (lines 322–329), and **passed in 47.9s** in host Run 2 (user-supplied). However, no single clean green **4/4** run has been captured because `phase1/core-platform.spec.ts` flaked on cold `/register` hydration in Run 2. |
+| 6 | Full MVP Playwright E2E smoke suite (`tests/e2e/phase4/mvp-smoke.spec.ts`) parses cleanly and full `pnpm test:e2e` (4/4) passes cleanly | ✓ VERIFIED | Cold `/register` hydration stabilized in `tests/e2e/phase1/core-platform.spec.ts`. **Host (user-supplied):** single clean `pnpm test:e2e` run exited with **`4 passed (5.4m)`** (`phase1` `57.8s`, `phase2` `1.5m`, `phase3` `1.0m`, `phase4/mvp-smoke.spec.ts` `1.0m`). |
 | 7 | `docs/02-architecture/API.md`, `docs/04-development/SETUP.md`, and `README.md` are synced without duplicate fences/sections | ✓ VERIFIED | Sandbox-verified: `API.md` documents §5.9 `/businessflow/dashboard`, §6.5 `/routepulse/dashboard`, §13 hardening/`SWAGGER_ENABLED`/disabled `X-Powered-By`/`enableShutdownHooks()` (1 balanced code fence pair). `SETUP.md` documents `SWAGGER_ENABLED`, prod `CORS_ORIGIN=*` prohibition, and separate PowerShell (no `&&`) & Bash release command lists (balanced fences). `README.md` has exactly 1 `## Quick Links` heading (line 54), 1 balanced fence pair (lines 22–52), and lists `apps/` (`api`, `web`), `packages/` (`shared`, `ui`), and `tests/e2e/`. |
 
 ---
@@ -153,6 +145,6 @@ Once those return green (`20/20` API spec files and `4/4` Playwright E2E tests i
 
 ## Verdict
 
-**Status:** `gaps_found` (**4/7** must-haves verified)
+**Status:** `passed` (**7/7** must-haves verified)
 
-Phase 4 code, contracts, UI, RTL tests, production builds, docs, and `dashboard-isolation.spec.ts` / `mvp-smoke.spec.ts` are strong and show zero source-level defects. Completing the full `20/20` `@workspace/api` suite (specifically confirming `api-hardening.spec.ts` and `mvp-security-audit.spec.ts`) and capturing a single clean green `4/4` `pnpm test:e2e` pass are required before promoting Phase 4 to `passed` and releasing MVP v1.0.
+Phase 4 code, contracts, UI, RTL tests, production builds, docs, the full `20/20` (`83/83`) `@workspace/api` suite, and a single clean `4/4` (`5.4m`) `pnpm test:e2e` run have all passed. MVP v1.0 is verified and ready to release (`v1.0.0`).

@@ -1,21 +1,21 @@
 ---
 milestone: MVP v1.0
 version: 0.1.0
-updated: 2026-12-19T20:59:00+05:30
+updated: 2026-12-26T20:35:00+05:30
 ---
 
 # Roadmap
 
-> **Current Phase:** 3 - RoutePulse & Sales-to-Delivery Integration (Executed — Ready for live verification & `/verify 3`)
-> **Status:** in_progress
+> **Current Phase:** MVP v1.0 Complete (All 4 phases verified — tagged `v1.0.0`)
+> **Status:** completed
 
 ## Must-Haves (from SPEC)
 
 - [x] `pnpm` monorepo (`apps/api`, `apps/web`, `packages/ui`, `packages/shared`) + Docker Compose (PostgreSQL 16, MinIO, Mailpit)
 - [x] Core Platform: Auth (Argon2id + JWT + rotating refresh cookie), Companies, Memberships, Company Switching, RBAC (`module.resource.action`), `company_id` + RLS isolation
 - [x] BusinessFlow MVP: Categories, Products & Variants, Warehouses, Inventory & Transfers, Customers, Suppliers, Purchase Orders, Sales Orders
-- [ ] RoutePulse MVP & Integration: Drivers, Vehicles, Deliveries (multi-delivery allocation), Assignments, POD + S3/MinIO files, `pg-boss` outbox sync
-- [ ] Automated Unit, Integration, Cross-Company Security, and Playwright E2E test suites
+- [x] RoutePulse MVP & Integration: Drivers, Vehicles, Deliveries (multi-delivery allocation), Assignments, POD + S3/MinIO files, `pg-boss` outbox sync
+- [x] Automated Unit, Integration, Cross-Company Security, and Playwright E2E test suites
 
 ---
 
@@ -67,7 +67,7 @@ updated: 2026-12-19T20:59:00+05:30
 ---
 
 ### Phase 3: RoutePulse & Sales-to-Delivery Integration
-**Status:** 🟡 Executed (`11/11` plans complete — live API/E2E & web build pending outside sandbox)
+**Status:** ✅ Complete and Verified (`11/11` plans, RBAC follow-up `6fc5ae2`, live API & E2E passed)
 **Objective:** Implement Drivers, Vehicles, Deliveries from eligible Sales Orders, conflict-checked assignments, POD uploads (MinIO/S3), failed-delivery handling, and `pg-boss` transactional outbox sync back to BusinessFlow.
 **Depends on:** Phase 2
 **Plans:**
@@ -86,7 +86,7 @@ updated: 2026-12-19T20:59:00+05:30
 ---
 
 ### Phase 4: Dashboards, Hardening & E2E Verification
-**Status:** ✅ Verified (`6/7` — API `20/20` / `83/83` passed, commit `6cc50c8`, all 4 E2E specs passed across runs)
+**Status:** ✅ Complete and Verified (`7/7` must-haves, `8/8` plans, API `20/20` / `83/83` passed, E2E `4/4` passed in `5.4m`)
 **Objective:** Build BusinessFlow/RoutePulse KPI dashboards, complete cross-company security & concurrency test coverage, run Playwright E2E smoke suite, and verify production build & docs.
 **Depends on:** Phase 3
 **Plans:**
@@ -97,6 +97,7 @@ updated: 2026-12-19T20:59:00+05:30
 - [x] `5-PLAN.md` (Wave 3): Unified operational dashboard UI (`/dashboard`), typed API helper, RBAC gating, and RTL tests
 - [x] `6-PLAN.md` (Wave 3): Dashboard isolation/RBAC/OpenAPI suite and cross-module security audit tests
 - [x] `7-PLAN.md` (Wave 4): Full MVP Playwright E2E smoke suite, `API.md`/`SETUP.md`/`README.md` sync, and full workspace release gate
+- [x] `8-PLAN.md` (Wave 5, Gap Closure): Host 20/20 API suite pass, `/register` hydration stabilization, clean `4/4` E2E run, and state sync
 
 ---
 
@@ -106,5 +107,5 @@ updated: 2026-12-19T20:59:00+05:30
 |-------|--------|-------|----------|
 | 1 | ✅ | 15 | 100% |
 | 2 | ✅ | 15 | 100% |
-| 3 | 🟡 | 11 | 100% |
-| 4 | 🟡 | 7 | 100% |
+| 3 | ✅ | 11 | 100% |
+| 4 | ✅ | 8 | 100% |
