@@ -199,6 +199,8 @@ Examples:
 - routepulse.route.create
 - routepulse.route.update
 - routepulse.route.delete
+- routepulse.tracking.view
+- routepulse.tracking.submit
 - routepulse.driver.manage
 - routepulse.vehicle.manage
 - reports.businessflow.view

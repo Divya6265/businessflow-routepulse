@@ -6,11 +6,19 @@ import { RoutePulseDashboardService } from './dashboard/routepulse-dashboard.ser
 import { DeliveriesModule } from './deliveries/deliveries.module';
 import { FleetModule } from './fleet/fleet.module';
 import { RoutesModule } from './routes/routes.module';
+import { TrackingModule } from './tracking/tracking.module';
 
 @Module({
-  imports: [FleetModule, DeliveriesModule, RoutesModule, FilesModule, BusinessFlowModule],
+  imports: [
+    FleetModule,
+    DeliveriesModule,
+    RoutesModule,
+    TrackingModule,
+    FilesModule,
+    BusinessFlowModule,
+  ],
   controllers: [RoutePulseDashboardController],
   providers: [RoutePulseDashboardService],
-  exports: [FleetModule, DeliveriesModule, RoutesModule],
+  exports: [FleetModule, DeliveriesModule, RoutesModule, TrackingModule],
 })
 export class RoutePulseModule {}

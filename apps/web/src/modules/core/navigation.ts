@@ -10,6 +10,7 @@ import {
   FolderTree,
   LayoutDashboard,
   MapPin,
+  Navigation,
   Package,
   Receipt,
   RotateCcw,
@@ -161,6 +162,13 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
         icon: React.createElement(Activity, { className: 'h-4 w-4', 'aria-hidden': true }),
         requiredPermissions: 'routepulse.delivery.view',
       },
+      {
+        id: 'rp-tracking',
+        label: 'Live Tracking',
+        href: '/routepulse/tracking',
+        icon: React.createElement(Navigation, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'routepulse.tracking.view',
+      },
     ],
   },
   {
@@ -218,6 +226,7 @@ const ROUTEPULSE_ROUTE_TITLES: Record<string, string> = {
   '/routepulse/fleet': 'Drivers & Vehicles',
   '/routepulse/routes': 'Routes',
   '/routepulse/deliveries': 'Deliveries',
+  '/routepulse/tracking': 'Live Tracking',
 };
 
 const FINANCE_ROUTE_TITLES: Record<string, string> = {

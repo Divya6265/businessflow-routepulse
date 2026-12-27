@@ -136,6 +136,13 @@ updated: 2026-12-26T23:25:00+05:30
 
 ---
 
+### Phase 8: Live GPS Tracking & Driver Updates (MVP v2.0)
+**Status:** ✅ Implemented (`typecheck` 4/4, `lint` 4/4 — run migrations `0012`/`0013` & `db:seed` on host)
+**Objective:** Add append-only `location_pings` tracking, live active driver locations, paginated ping history, `Driver` own-profile scoping, RBAC (`routepulse.tracking.*`), and `/routepulse/tracking` live polling dashboard.
+**Depends on:** Phase 6 (RoutePulse Route Planning)
+
+---
+
 ## Progress Summary
 
 | Phase | Status | Plans | Complete |
@@ -145,5 +152,6 @@ updated: 2026-12-26T23:25:00+05:30
 | 3 | ✅ | 11 | 100% |
 | 4 | ✅ | 8 | 100% |
 | 5 | ✅ | 13 | 100% |
-| 6 | ✅ | 1 | 100% (RLS/E2E re-run ready) |
-| 7 | 🔄 | 1 | Implemented (DB migrate/tests pending) |
+| 6 | ✅ | 1 | 100% |
+| 7 | ✅ | 1 | 100% (E2E passed) |
+| 8 | 🔄 | 1 | Implemented (DB migrate/tests pending) |

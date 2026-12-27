@@ -460,6 +460,20 @@ export const PERMISSION_CATALOG = [
     description: 'Delete draft delivery routes',
   },
   {
+    key: 'routepulse.tracking.view',
+    module: 'routepulse',
+    resource: 'tracking',
+    action: 'view',
+    description: 'View live driver locations and GPS tracking history',
+  },
+  {
+    key: 'routepulse.tracking.submit',
+    module: 'routepulse',
+    resource: 'tracking',
+    action: 'submit',
+    description: 'Submit GPS location updates for drivers and deliveries',
+  },
+  {
     key: 'routepulse.report.view',
     module: 'routepulse',
     resource: 'report',

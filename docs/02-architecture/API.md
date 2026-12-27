@@ -408,6 +408,16 @@ Base endpoint: `/api/v1/businessflow/returns`
 | POST | /:id/receive | `sales.return.receive` | Receive an `APPROVED` return and post `SALE_RETURN` movements for items with `restock: true` |
 | POST | /:id/refund | `sales.return.refund` | Issue a full or partial refund for a `RECEIVED` return (`Idempotency-Key` supported) |
 
+## 6.8 RoutePulse Live GPS Tracking API
+
+Base endpoint: `/api/v1/routepulse/tracking`
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| POST | /pings | `routepulse.tracking.submit` | Submit an append-only GPS location ping (`Driver` scoped to own driver profile) |
+| GET | /live | `routepulse.tracking.view` | Get latest GPS location for active drivers (`Driver` scoped to own location) |
+| GET | /history | `routepulse.tracking.view` | List paginated GPS ping history filtered by `driverId`, `deliveryId`, or `routeId` |
+
 # 7. Finance APIs
 
 All Finance endpoints are mounted under `/api/v1/finance` (plus the cross-module Sales Order lookup at `GET /api/v1/businessflow/sales-orders/:id/invoices`). Every request resolves tenant context via `X-Company-Id` with authenticated session fallback, enforces active company membership and `finance.*` RBAC permissions, and performs all monetary math using exact `NUMERIC(12,2)` / `NUMERIC(18,2)` decimal strings with `bigint` minor units (never floats).

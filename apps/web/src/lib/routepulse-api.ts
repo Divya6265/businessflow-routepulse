@@ -1,4 +1,5 @@
 import type {
+  ActiveDriverLocation,
   AddRouteStopInput,
   AssignDeliveryInput,
   AssignRouteInput,
@@ -18,11 +19,14 @@ import type {
   PaginationMeta,
   PresignDeliveryAttachmentInput,
   PresignedUploadResponse,
+  RecordLocationPingInput,
   ReorderRouteStopsInput,
   ReturnDeliveryInput,
   RouteDetail,
   RouteQuery,
   RouteSummary,
+  TrackingHistoryQuery,
+  TrackingPingSummary,
   UpdateDeliveryInput,
   UpdateDriverInput,
   UpdateRouteInput,
@@ -293,4 +297,24 @@ export function completeRoute(id: string): Promise<RouteDetail> {
 
 export function cancelRoute(id: string): Promise<RouteDetail> {
   return apiRequest<RouteDetail>(`/routepulse/routes/${id}/cancel`, { method: 'POST' });
+}
+
+// Live GPS Tracking
+export function listLiveLocations(): Promise<ActiveDriverLocation[]> {
+  return apiRequest<ActiveDriverLocation[]>('/routepulse/tracking/live');
+}
+
+export function listTrackingHistory(
+  query?: Partial<TrackingHistoryQuery>,
+): Promise<PaginatedResult<TrackingPingSummary>> {
+  return apiRequestPaginated<TrackingPingSummary>(
+    `/routepulse/tracking/history${toQueryString(query)}`,
+  );
+}
+
+export function recordLocationPing(input: RecordLocationPingInput): Promise<TrackingPingSummary> {
+  return apiRequest<TrackingPingSummary>('/routepulse/tracking/pings', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }

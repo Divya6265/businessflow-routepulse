@@ -85,6 +85,20 @@
       "when": 1798900010000,
       "tag": "0011_returns_rls_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1799200000000,
+      "tag": "0012_tracking_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1799200010000,
+      "tag": "0013_tracking_rls_grants",
+      "breakpoints": true
     }
   ]
 }

@@ -7,23 +7,23 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 7 - Customer RMA Returns & Refunds (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
-**Status:** ✅ Build, typecheck, lint, unit/RTL tests green (`shared` 54/54, `ui` 20/20, `web` 38/38, `typecheck` 4/4, `lint` 4/4)
-**Plan:** Customer RMA Returns & Refunds (`sales_returns`, `sales_return_items`, migrations `0010`/`0011`, `ReturnsModule`, `/businessflow/returns` & `/businessflow/returns/[id]`)
+**Phase:** 8 - Live GPS Tracking & Driver Updates (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
+**Status:** ✅ Build, typecheck, lint green (`typecheck` 4/4, `lint` 4/4, `shared` 57/57, `ui` 20/20, `web` 38/38)
+**Plan:** Live GPS Tracking (`location_pings`, migrations `0012`/`0013`, `TrackingModule`, `/routepulse/tracking`)
 
 ## Last Action
 
-Implemented Phase 7 (**Customer RMA Returns & Refunds**):
-- Shared contracts & RBAC: `ReturnStatusSchema`, `ReturnReasonSchema`, `RefundMethodSchema`, `sales.return.{view,create,approve,receive,refund}` permissions & role grants, `returns.schema.ts`, and `returns-contracts.test.ts` (4/4)
-- Database & RLS: `sales_returns` and `sales_return_items` schema, migrations `0010_returns_schema.sql` & `0011_returns_rls_grants.sql` with composite FKs, CHECK constraints, `ENABLE`/`FORCE ROW LEVEL SECURITY`, `app_runtime` grants, and `resetTestDb()` sync
-- Backend: `ReturnsModule` (`/api/v1/businessflow/returns`) with exact `bigint` totals, `Idempotency-Key` on create & refund, `InventoryService.returnStockInTx` restocking on receive, lifecycle guards (`REQUESTED → APPROVED → RECEIVED → REFUNDED`, `REJECTED`, `CANCELLED`), and audit logs
-- Web UI: `businessflow-api.ts` RMA helpers, `Returns (RMA)` nav link & breadcrumbs, `StatusBadge` tones, `/businessflow/returns` list/create page, and `/businessflow/returns/[id]` detail page
-- Docs synced: `docs/02-architecture/API.md` (§6.7) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
+Implemented Phase 8 (**Live GPS Tracking & Driver Updates**):
+- Shared contracts & RBAC: `routepulse.tracking.{view,submit}` permissions & role grants, `tracking.schema.ts`, and `tracking-contracts.test.ts` (3/3)
+- Database & RLS: append-only `location_pings` table in `routepulse.schema.ts`, migrations `0012_tracking_schema.sql` & `0013_tracking_rls_grants.sql` with composite FKs, coordinate/metric CHECK constraints, `ENABLE`/`FORCE ROW LEVEL SECURITY`, append-only `app_runtime` grants (`SELECT, INSERT`), and `resetTestDb()` sync
+- Backend: `TrackingModule` (`/api/v1/routepulse/tracking`) with `POST /pings`, `GET /live`, `GET /history` (`{ data, meta }` envelope) and strict `Driver` own-profile scoping
+- Web UI: `routepulse-api.ts` tracking helpers, `Live Tracking` nav link & breadcrumbs, `/routepulse/tracking` live polling dashboard with OpenStreetMap links and `Record GPS Ping` dialog
+- Docs synced: `docs/02-architecture/API.md` (§6.8) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
 
 ## Next Steps
 
 1. Run `pnpm --filter @workspace/api db:migrate`, `pnpm --filter @workspace/api db:migrate:test`, and `pnpm --filter @workspace/api db:seed` on the host.
-2. Add live RMA RLS/API/E2E tests or move to the next MVP v2.0 module (Live GPS Tracking or SaaS Billing).
+2. Add live GPS tracking RLS/API/E2E tests or move to the next MVP v2.0 module (SaaS Billing & Subscriptions).
 
 ## Active Decisions
 

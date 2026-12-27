@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   check,
   date,
+  doublePrecision,
   foreignKey,
   index,
   integer,
@@ -346,5 +347,70 @@ export const routeStops = pgTable(
       table.stopSequence,
     ),
     index('route_stops_company_delivery_idx').on(table.companyId, table.deliveryId),
+  ],
+);
+
+export const locationPings = pgTable(
+  'location_pings',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    companyId: uuid('company_id')
+      .notNull()
+      .references(() => companies.id, { onDelete: 'cascade' }),
+    driverId: uuid('driver_id').notNull(),
+    deliveryId: uuid('delivery_id'),
+    routeId: uuid('route_id'),
+    latitude: doublePrecision('latitude').notNull(),
+    longitude: doublePrecision('longitude').notNull(),
+    accuracyMeters: doublePrecision('accuracy_meters'),
+    speedKph: doublePrecision('speed_kph'),
+    headingDegrees: doublePrecision('heading_degrees'),
+    notes: text('notes'),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.companyId, table.driverId],
+      foreignColumns: [drivers.companyId, drivers.id],
+      name: 'location_pings_company_driver_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.companyId, table.deliveryId],
+      foreignColumns: [deliveries.companyId, deliveries.id],
+      name: 'location_pings_company_delivery_fk',
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.companyId, table.routeId],
+      foreignColumns: [routes.companyId, routes.id],
+      name: 'location_pings_company_route_fk',
+    }).onDelete('set null'),
+    check('location_pings_lat_chk', sql`${table.latitude} >= -90 AND ${table.latitude} <= 90`),
+    check('location_pings_lng_chk', sql`${table.longitude} >= -180 AND ${table.longitude} <= 180`),
+    check(
+      'location_pings_acc_chk',
+      sql`${table.accuracyMeters} IS NULL OR ${table.accuracyMeters} >= 0`,
+    ),
+    check('location_pings_speed_chk', sql`${table.speedKph} IS NULL OR ${table.speedKph} >= 0`),
+    check(
+      'location_pings_heading_chk',
+      sql`${table.headingDegrees} IS NULL OR (${table.headingDegrees} >= 0 AND ${table.headingDegrees} <= 360)`,
+    ),
+    index('location_pings_company_driver_time_idx').on(
+      table.companyId,
+      table.driverId,
+      table.recordedAt,
+    ),
+    index('location_pings_company_delivery_time_idx').on(
+      table.companyId,
+      table.deliveryId,
+      table.recordedAt,
+    ),
+    index('location_pings_company_route_time_idx').on(
+      table.companyId,
+      table.routeId,
+      table.recordedAt,
+    ),
   ],
 );
