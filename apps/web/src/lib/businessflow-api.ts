@@ -8,6 +8,7 @@ import type {
   CreateProductVariantInput,
   CreatePurchaseOrderInput,
   CreateSalesOrderInput,
+  CreateSalesReturnInput,
   CreateStockAdjustmentInput,
   CreateSupplierInput,
   CreateWarehouseInput,
@@ -27,9 +28,15 @@ import type {
   PurchaseOrderQuery,
   PurchaseOrderSummary,
   ReceivePurchaseOrderInput,
+  ReceiveSalesReturnInput,
+  RefundSalesReturnInput,
+  RejectSalesReturnInput,
   SalesOrderDetail,
   SalesOrderQuery,
   SalesOrderSummary,
+  SalesReturnDetail,
+  SalesReturnQuery,
+  SalesReturnSummary,
   SetDefaultVariantInput,
   StockMovementQuery,
   StockMovementSummary,
@@ -428,4 +435,72 @@ export function cancelSalesOrder(
 
 export function listSalesOrderDeliveries(id: string): Promise<SalesOrderDeliveryLink[]> {
   return apiRequest<SalesOrderDeliveryLink[]>(`/businessflow/sales-orders/${id}/deliveries`);
+}
+
+// Customer Returns (RMA)
+export function listSalesReturns(
+  query?: Partial<SalesReturnQuery>,
+): Promise<PaginatedResult<SalesReturnSummary>> {
+  return apiRequestPaginated<SalesReturnSummary>(
+    `/businessflow/returns${toQueryString(query)}`,
+  );
+}
+
+export function getSalesReturn(id: string): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}`);
+}
+
+export function createSalesReturn(
+  input: CreateSalesReturnInput,
+  idempotencyKey?: string,
+): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>('/businessflow/returns', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    idempotencyKey,
+  });
+}
+
+export function approveSalesReturn(id: string): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}/approve`, {
+    method: 'POST',
+  });
+}
+
+export function rejectSalesReturn(
+  id: string,
+  input?: RejectSalesReturnInput,
+): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}/reject`, {
+    method: 'POST',
+    body: JSON.stringify(input ?? {}),
+  });
+}
+
+export function cancelSalesReturn(id: string): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}/cancel`, {
+    method: 'POST',
+  });
+}
+
+export function receiveSalesReturn(
+  id: string,
+  input?: ReceiveSalesReturnInput,
+): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}/receive`, {
+    method: 'POST',
+    body: JSON.stringify(input ?? {}),
+  });
+}
+
+export function refundSalesReturn(
+  id: string,
+  input: RefundSalesReturnInput,
+  idempotencyKey?: string,
+): Promise<SalesReturnDetail> {
+  return apiRequest<SalesReturnDetail>(`/businessflow/returns/${id}/refund`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+    idempotencyKey,
+  });
 }

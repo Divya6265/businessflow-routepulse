@@ -136,3 +136,31 @@ export type ExpenseStatus = z.infer<typeof ExpenseStatusSchema>;
 
 export const ExpenseCategoryStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
 export type ExpenseCategoryStatus = z.infer<typeof ExpenseCategoryStatusSchema>;
+
+export const ReturnStatusSchema = z.enum([
+  'REQUESTED',
+  'APPROVED',
+  'RECEIVED',
+  'REFUNDED',
+  'REJECTED',
+  'CANCELLED',
+]);
+export type ReturnStatus = z.infer<typeof ReturnStatusSchema>;
+
+export const ReturnReasonSchema = z.enum([
+  'DAMAGED',
+  'DEFECTIVE',
+  'WRONG_ITEM',
+  'CHANGED_MIND',
+  'OTHER',
+]);
+export type ReturnReason = z.infer<typeof ReturnReasonSchema>;
+
+export const RefundMethodSchema = z.enum([
+  'CASH',
+  'BANK_TRANSFER',
+  'CARD',
+  'STORE_CREDIT',
+  'OTHER',
+]);
+export type RefundMethod = z.infer<typeof RefundMethodSchema>;

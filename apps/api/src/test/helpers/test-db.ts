@@ -73,6 +73,8 @@ export async function resetTestDb(): Promise<void> {
           public.invoices,
           public.expenses,
           public.expense_categories,
+          public.sales_return_items,
+          public.sales_returns,
           public.sales_order_items,
           public.sales_orders,
           public.purchase_order_items,

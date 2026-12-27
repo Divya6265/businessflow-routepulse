@@ -12,6 +12,7 @@ import {
   MapPin,
   Package,
   Receipt,
+  RotateCcw,
   Settings,
   ShoppingBag,
   ShoppingCart,
@@ -124,6 +125,13 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
         icon: React.createElement(ShoppingCart, { className: 'h-4 w-4', 'aria-hidden': true }),
         requiredPermissions: 'sales.order.view',
       },
+      {
+        id: 'bf-returns',
+        label: 'Returns (RMA)',
+        href: '/businessflow/returns',
+        icon: React.createElement(RotateCcw, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'sales.return.view',
+      },
     ],
   },
   {
@@ -203,6 +211,7 @@ const BUSINESSFLOW_ROUTE_TITLES: Record<string, string> = {
   '/businessflow/suppliers': 'Suppliers',
   '/businessflow/purchase-orders': 'Purchase Orders',
   '/businessflow/sales-orders': 'Sales Orders',
+  '/businessflow/returns': 'Returns (RMA)',
 };
 
 const ROUTEPULSE_ROUTE_TITLES: Record<string, string> = {
@@ -270,6 +279,14 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbItem[] {
       { label: 'BusinessFlow', href: '/businessflow/products' },
       { label: 'Purchase Orders', href: '/businessflow/purchase-orders' },
       { label: 'Purchase Order Details' },
+    ];
+  }
+
+  if (pathname.startsWith('/businessflow/returns/')) {
+    return [
+      { label: 'BusinessFlow', href: '/businessflow/returns' },
+      { label: 'Returns (RMA)', href: '/businessflow/returns' },
+      { label: 'Return Details' },
     ];
   }
 

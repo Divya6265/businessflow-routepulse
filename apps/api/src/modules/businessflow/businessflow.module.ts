@@ -6,6 +6,7 @@ import { InventoryModule } from './inventory/inventory.module';
 import { PurchaseOrdersModule } from './orders/purchase-orders.module';
 import { SalesOrdersModule } from './orders/sales-orders.module';
 import { PartnersModule } from './partners/partners.module';
+import { ReturnsModule } from './returns/returns.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { PartnersModule } from './partners/partners.module';
     PartnersModule,
     PurchaseOrdersModule,
     SalesOrdersModule,
+    ReturnsModule,
   ],
   controllers: [BusinessFlowDashboardController],
   providers: [BusinessFlowDashboardService],
@@ -23,6 +25,7 @@ import { PartnersModule } from './partners/partners.module';
     PartnersModule,
     PurchaseOrdersModule,
     SalesOrdersModule,
+    ReturnsModule,
   ],
 })
 export class BusinessFlowModule {}

@@ -7,25 +7,23 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 6 - RoutePulse Route Planning & Stops (Implemented; `db:migrate`, `db:seed`, `db:migrate:test` applied; `routepulse-routes` API 2/2 passed)
-**Status:** ✅ Build, typecheck, lint, unit/RTL tests green (`shared` 50/50, `ui` 20/20, `web` 38/38); Phase 5 minor warnings resolved
-**Plan:** Complete for Phase 5 & Phase 6 (`routes`, `route_stops`, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`, Phase 6 RLS/API/E2E suites)
+**Phase:** 7 - Customer RMA Returns & Refunds (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
+**Status:** ✅ Build, typecheck, lint, unit/RTL tests green (`shared` 54/54, `ui` 20/20, `web` 38/38, `typecheck` 4/4, `lint` 4/4)
+**Plan:** Customer RMA Returns & Refunds (`sales_returns`, `sales_return_items`, migrations `0010`/`0011`, `ReturnsModule`, `/businessflow/returns` & `/businessflow/returns/[id]`)
 
 ## Last Action
 
-- Fixed all 3 minor warnings from `.gsd/phases/5/VERIFICATION.md`:
-  - Aligned `/finance/invoices` search placeholder to `"Search invoice # or customer..."`
-  - Fixed controlled/uncontrolled `SelectInput` warning in `CreateInvoiceFromSoDialog` (`value={selectedSalesOrderId}`)
-  - Decoupled `FilesService.createPresignedExpenseReceiptUpload` to use `ALLOWED_RECEIPT_MIME_TYPES` & `MAX_RECEIPT_FILE_BYTES`
-- Completed Phase 6 (**RoutePulse Route Planning & Stops**):
-  - Shared contracts/RBAC, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`
-  - Fixed `RoutesService.list()` response envelope (`{ data, meta }`)
-  - Added Phase 6 RLS, API integration/security (`2/2` passed on host), and Playwright E2E suites
+Implemented Phase 7 (**Customer RMA Returns & Refunds**):
+- Shared contracts & RBAC: `ReturnStatusSchema`, `ReturnReasonSchema`, `RefundMethodSchema`, `sales.return.{view,create,approve,receive,refund}` permissions & role grants, `returns.schema.ts`, and `returns-contracts.test.ts` (4/4)
+- Database & RLS: `sales_returns` and `sales_return_items` schema, migrations `0010_returns_schema.sql` & `0011_returns_rls_grants.sql` with composite FKs, CHECK constraints, `ENABLE`/`FORCE ROW LEVEL SECURITY`, `app_runtime` grants, and `resetTestDb()` sync
+- Backend: `ReturnsModule` (`/api/v1/businessflow/returns`) with exact `bigint` totals, `Idempotency-Key` on create & refund, `InventoryService.returnStockInTx` restocking on receive, lifecycle guards (`REQUESTED → APPROVED → RECEIVED → REFUNDED`, `REJECTED`, `CANCELLED`), and audit logs
+- Web UI: `businessflow-api.ts` RMA helpers, `Returns (RMA)` nav link & breadcrumbs, `StatusBadge` tones, `/businessflow/returns` list/create page, and `/businessflow/returns/[id]` detail page
+- Docs synced: `docs/02-architecture/API.md` (§6.7) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
 
 ## Next Steps
 
-1. Re-run `routepulse-routes-rls.spec.ts` (fixture seeding fixed) and `tests/e2e/phase6/routes.spec.ts` on the host.
-2. Pick the next MVP v2.0 module: Phase 7 (Customer RMA Returns & Refunds, Live GPS Tracking, or SaaS Billing).
+1. Run `pnpm --filter @workspace/api db:migrate`, `pnpm --filter @workspace/api db:migrate:test`, and `pnpm --filter @workspace/api db:seed` on the host.
+2. Add live RMA RLS/API/E2E tests or move to the next MVP v2.0 module (Live GPS Tracking or SaaS Billing).
 
 ## Active Decisions
 

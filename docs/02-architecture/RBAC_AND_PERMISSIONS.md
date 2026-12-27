@@ -183,6 +183,11 @@ Examples:
 - sales.order.create
 - sales.order.approve
 - sales.order.cancel
+- sales.return.view
+- sales.return.create
+- sales.return.approve
+- sales.return.receive
+- sales.return.refund
 - purchases.order.create
 - purchases.order.approve
 - purchases.order.receive

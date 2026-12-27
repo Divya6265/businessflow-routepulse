@@ -129,6 +129,13 @@ updated: 2026-12-26T23:25:00+05:30
 
 ---
 
+### Phase 7: Customer RMA Returns & Refunds (MVP v2.0)
+**Status:** ✅ Implemented (`typecheck` 4/4, `lint` 4/4, `shared` 54/54, `ui` 20/20, `web` 38/38 — run migrations `0010`/`0011` & `db:seed` on host)
+**Objective:** Add customer return authorizations (`sales_returns`, `sales_return_items`), approval/rejection/cancel/receive/refund lifecycle, `SALE_RETURN` inventory restocking via `InventoryService.returnStockInTx`, RBAC (`sales.return.*`), and `/businessflow/returns` web UI.
+**Depends on:** Phase 2 (BusinessFlow MVP) & Phase 5 (Finance)
+
+---
+
 ## Progress Summary
 
 | Phase | Status | Plans | Complete |
@@ -139,3 +146,4 @@ updated: 2026-12-26T23:25:00+05:30
 | 4 | ✅ | 8 | 100% |
 | 5 | ✅ | 13 | 100% |
 | 6 | ✅ | 1 | 100% (RLS/E2E re-run ready) |
+| 7 | 🔄 | 1 | Implemented (DB migrate/tests pending) |

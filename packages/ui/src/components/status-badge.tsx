@@ -32,6 +32,10 @@ const STATUS_TONE_MAP: Record<string, StatusTone> = {
   RECORDED: 'success',
   PLANNED: 'info',
   IN_PROGRESS: 'primary',
+  REQUESTED: 'warning',
+  APPROVED: 'info',
+  REFUNDED: 'success',
+  REJECTED: 'danger',
 };
 
 function formatStatusLabel(status: string): string {

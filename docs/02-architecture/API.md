@@ -393,6 +393,21 @@ Base endpoint: `/api/v1/routepulse/routes`
 | POST | /:id/complete | `routepulse.route.update` | Transition `IN_PROGRESS` → `COMPLETED` (requires all stops to be in terminal delivery status) |
 | POST | /:id/cancel | `routepulse.route.update` | Transition `DRAFT` or `PLANNED` → `CANCELLED` (releases stops for re-planning while preserving history) |
 
+## 6.7 BusinessFlow Returns (RMA) API
+
+Base endpoint: `/api/v1/businessflow/returns`
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | / | `sales.return.view` | List customer returns (supports `status`, `salesOrderId`, `customerId`, `search`, `sortBy`, pagination) |
+| POST | / | `sales.return.create` | Create a `REQUESTED` RMA from a `PARTIALLY_DELIVERED` or `DELIVERED` sales order (`Idempotency-Key` supported, exact `bigint` totals) |
+| GET | /:id | `sales.return.view` | Get return details and line item snapshots |
+| POST | /:id/approve | `sales.return.approve` | Approve a `REQUESTED` return (`REQUESTED` → `APPROVED`) |
+| POST | /:id/reject | `sales.return.approve` | Reject a `REQUESTED` return (`REQUESTED` → `REJECTED`) |
+| POST | /:id/cancel | `sales.return.create` | Cancel a `REQUESTED` or `APPROVED` return |
+| POST | /:id/receive | `sales.return.receive` | Receive an `APPROVED` return and post `SALE_RETURN` movements for items with `restock: true` |
+| POST | /:id/refund | `sales.return.refund` | Issue a full or partial refund for a `RECEIVED` return (`Idempotency-Key` supported) |
+
 # 7. Finance APIs
 
 All Finance endpoints are mounted under `/api/v1/finance` (plus the cross-module Sales Order lookup at `GET /api/v1/businessflow/sales-orders/:id/invoices`). Every request resolves tenant context via `X-Company-Id` with authenticated session fallback, enforces active company membership and `finance.*` RBAC permissions, and performs all monetary math using exact `NUMERIC(12,2)` / `NUMERIC(18,2)` decimal strings with `bigint` minor units (never floats).

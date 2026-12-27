@@ -14,6 +14,7 @@ export * from './businessflow/catalog.schema';
 export * from './businessflow/inventory.schema';
 export * from './businessflow/partners.schema';
 export * from './businessflow/orders.schema';
+export * from './businessflow/returns.schema';
 export * from './businessflow/dashboard.schema';
 
 export * from './routepulse/fleet.schema';
