@@ -118,10 +118,10 @@ test('Phase 6: RoutePulse Route Planning & Ordered Stops E2E', async ({ page }) 
   await page.getByRole('button', { name: /create account|sign up|register/i }).click();
 
   const verifyMail = await waitForMailpitMessage({
-    recipient: email,
-    subjectIncludes: 'verify',
+    to: email,
+    subjectIncludes: 'Verify',
   });
-  const verifyToken = extractTokenFromEmail(verifyMail);
+  const verifyToken = extractTokenFromEmail(verifyMail, '/verify-email');
   await page.goto(`/verify-email?token=${encodeURIComponent(verifyToken)}`);
   await expect(page.getByText(/verified|sign in/i).first()).toBeVisible();
 
@@ -160,7 +160,7 @@ test('Phase 6: RoutePulse Route Planning & Ordered Stops E2E', async ({ page }) 
   );
 
   // Create a route from UI dialog
-  await page.getByRole('button', { name: 'New Route' }).click();
+  await page.getByRole('button', { name: 'New Route' }).first().click();
   await page.getByLabel('Route Name').fill('Morning Zone A');
   await page.getByRole('button', { name: 'Create Route' }).click();
 
@@ -168,10 +168,12 @@ test('Phase 6: RoutePulse Route Planning & Ordered Stops E2E', async ({ page }) 
   await expect(page.getByText(/Morning Zone A/)).toBeVisible();
   await expect(page.getByText('DRAFT')).toBeVisible();
 
-  // Assign driver & vehicle via UI
+  // Assign driver & vehicle via UI (Radix Select combobox)
   await page.getByRole('button', { name: 'Assign' }).click();
-  await page.getByLabel('Driver').selectOption(driver.id);
-  await page.getByLabel('Vehicle').selectOption(vehicle.id);
+  await page.getByRole('combobox', { name: 'Driver' }).click();
+  await page.getByRole('option', { name: driver.name }).click();
+  await page.getByRole('combobox', { name: 'Vehicle' }).click();
+  await page.getByRole('option', { name: new RegExp(vehicle.registrationNumber) }).click();
   await page.getByRole('button', { name: 'Save Assignment' }).click();
 
   await expect(page.getByText(driver.name)).toBeVisible();
