@@ -7,7 +7,7 @@ updated: 2026-12-26T23:25:00+05:30
 # Roadmap
 
 > **Current Phase:** Phase 5 — Finance & Accounting (MVP v2.0)
-> **Status:** ready_for_execution (13 plans, 7 waves)
+> **Status:** complete (13/13 plans executed — ready for `/verify 5` / E2E)
 
 ## Must-Haves (from SPEC)
 
@@ -102,23 +102,23 @@ updated: 2026-12-26T23:25:00+05:30
 ---
 
 ### Phase 5: Finance & Accounting (MVP v2.0)
-**Status:** ⏳ Planned (`13` plans across `7` waves — ready for `/execute 5`)
+**Status:** ✅ Executed (`13/13` plans across `7` waves — ready for final E2E & `/verify 5`)
 **Objective:** Implement the dedicated `FinanceModule` with `Accountant` system role & `finance.*` RBAC permissions, Customer Invoices (AR, standalone and Sales Order-linked with partial invoicing), Invoice Payments (`Idempotency-Key`), Expenses with tenant-scoped categories and optional S3/MinIO receipts, and Finance KPI / P&L summary dashboard.
 **Depends on:** Phase 4 (MVP v1.0)
 **Plans:**
-- [ ] `1-PLAN.md` (Wave 1): Shared Finance enums, positive/signed `bigint` money helpers, 15 `finance.*` permissions, `Accountant`/`Manager` grants, Zod schemas & unit tests
-- [ ] `2-PLAN.md` (Wave 1): Finance Drizzle schemas (5 tables), migrations `0006` & `0007` + `_journal.json`, `resetTestDb()` sync & `app_runtime` RLS/FK/CHECK tests
-- [ ] `3-PLAN.md` (Wave 1): Generalize `FilesService` scoped uploads (preserving delivery proof API) & add Finance `StatusBadge` tones with tests
-- [ ] `4-PLAN.md` (Wave 2): Backend `InvoicesModule` (standalone + SO partial allocation, `bigint` math, `Idempotency-Key`, computed `OVERDUE`, void guard, `SalesOrdersService` reader hook) & tests
-- [ ] `5-PLAN.md` (Wave 2): Backend `ExpensesModule` (tenant-scoped categories CRUD, `DRAFT→RECORDED→VOIDED` lifecycle, scoped receipt presign/attach) & tests
-- [ ] `6-PLAN.md` (Wave 3): Backend `PaymentsModule` (`Idempotency-Key`, `FOR UPDATE` overpayment protection, `PARTIALLY_PAID`/`PAID` transitions, active-sum void reversal) & concurrency tests
-- [ ] `7-PLAN.md` (Wave 3): Backend `FinanceDashboard` (accrual/cash P&L, AR outstanding, overdue, 5 aging buckets, recent payments/expenses) & aggregation tests
-- [ ] `8-PLAN.md` (Wave 4): Wire `FinanceModule` into `AppModule`, run dev `db:seed`, Supertest isolation/RBAC/concurrency/idempotency/OpenAPI suite & full API test gate
-- [ ] `9-PLAN.md` (Wave 5): Web `finance-api.ts`, collapsible `Finance` nav group + breadcrumbs, `core-shell.test.tsx` & Sales Order detail linked invoices card
-- [ ] `10-PLAN.md` (Wave 6): Web `/finance` Overview & P&L dashboard view with accrual/cash labels, AR aging, overdue invoices, date filter & RBAC gating
-- [ ] `11-PLAN.md` (Wave 6): Web `/finance/invoices` list, standalone & from-SO dialogs (stable `Idempotency-Key`), `RecordPaymentDialog` & `/finance/invoices/[id]` detail page
-- [ ] `12-PLAN.md` (Wave 6): Web `/finance/expenses` page (`Expenses` & `Categories` tabs, receipt presign/PUT/attach/download, record/void, RBAC gating)
-- [ ] `13-PLAN.md` (Wave 7): Finance RTL page tests, Playwright Phase 5 E2E suite, `API.md`/`RBAC_AND_PERMISSIONS.md` sync & full workspace CI verification gate
+- [x] `1-PLAN.md` (Wave 1): Shared Finance enums, positive/signed `bigint` money helpers, 15 `finance.*` permissions, `Accountant`/`Manager` grants, Zod schemas & unit tests (`0528ce2`)
+- [x] `2-PLAN.md` (Wave 1): Finance Drizzle schemas (5 tables), migrations `0006` & `0007` + `_journal.json`, `resetTestDb()` sync & `app_runtime` RLS/FK/CHECK tests (`4a4a50d`)
+- [x] `3-PLAN.md` (Wave 1): Generalize `FilesService` scoped uploads (preserving delivery proof API) & add Finance `StatusBadge` tones with tests (`99cc5da`)
+- [x] `4-PLAN.md` (Wave 2): Backend `InvoicesModule` (standalone + SO partial allocation, `bigint` math, `Idempotency-Key`, computed `OVERDUE`, void guard, `SalesOrdersService` reader hook) & tests (`9383079`)
+- [x] `5-PLAN.md` (Wave 2): Backend `ExpensesModule` (tenant-scoped categories CRUD, `DRAFT→RECORDED→VOIDED` lifecycle, scoped receipt presign/attach) & tests (`505ad41`)
+- [x] `6-PLAN.md` (Wave 3): Backend `PaymentsModule` (`Idempotency-Key`, `FOR UPDATE` overpayment protection, `PARTIALLY_PAID`/`PAID` transitions, active-sum void reversal) & concurrency tests (`9e8998a`)
+- [x] `7-PLAN.md` (Wave 3): Backend `FinanceDashboard` (accrual/cash P&L, AR outstanding, overdue, 5 aging buckets, recent payments/expenses) & aggregation tests (`ce4d444`)
+- [x] `8-PLAN.md` (Wave 4): Wire `FinanceModule` into `AppModule`, run dev `db:seed`, Supertest isolation/RBAC/concurrency/idempotency/OpenAPI suite & full API test gate (`e261384`)
+- [x] `9-PLAN.md` (Wave 5): Web `finance-api.ts`, collapsible `Finance` nav group + breadcrumbs, `core-shell.test.tsx` & Sales Order detail linked invoices card (`d16b915`)
+- [x] `10-PLAN.md` (Wave 6): Web `/finance` Overview & P&L dashboard view with accrual/cash labels, AR aging, overdue invoices, date filter & RBAC gating (`6dbd5f2`)
+- [x] `11-PLAN.md` (Wave 6): Web `/finance/invoices` list, standalone & from-SO dialogs (stable `Idempotency-Key`), `RecordPaymentDialog` & `/finance/invoices/[id]` detail page (`c412c4a`)
+- [x] `12-PLAN.md` (Wave 6): Web `/finance/expenses` page (`Expenses` & `Categories` tabs, receipt presign/PUT/attach/download, record/void, RBAC gating) (`d33edde`)
+- [x] `13-PLAN.md` (Wave 7): Finance RTL page tests, Playwright Phase 5 E2E suite, `API.md`/`RBAC_AND_PERMISSIONS.md` sync & full workspace CI verification gate
 
 ---
 
@@ -130,4 +130,4 @@ updated: 2026-12-26T23:25:00+05:30
 | 2 | ✅ | 15 | 100% |
 | 3 | ✅ | 11 | 100% |
 | 4 | ✅ | 8 | 100% |
-| 5 | ⏳ | 13 | 0% |
+| 5 | ✅ | 13 | 100% |

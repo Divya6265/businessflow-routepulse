@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-26T23:25:00+05:30
+updated: 2026-12-27T19:06:00+05:30
 ---
 
 # Project State
@@ -7,18 +7,23 @@ updated: 2026-12-26T23:25:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 5 - Finance & Accounting (Planning complete, ready for execution)
-**Status:** ready_for_execution (`.gsd/SPEC.md` `FINALIZED`, `13/13` plans across 7 waves, checker `PASS`)
-**Plan:** Ready (`1-PLAN.md` through `13-PLAN.md`)
+**Phase:** 5 - Finance & Accounting (Executed `13/13` plans across 7 waves)
+**Status:** executed (all unit, integration, RLS, security, RTL, typecheck, lint, `nest build`, and `next build` gates PASS; Playwright Phase 5 E2E authored and ready to run)
+**Plan:** Complete (`1-PLAN.md` through `13-PLAN.md` closed)
 
 ## Last Action
 
-Completed Phase 5 codebase research (`.gsd/phases/5/RESEARCH.md`) and generated 13 atomic execution plans across 7 waves in `.gsd/phases/5/` (passed plan-checker after 2 iterations).
+Executed all 13 Phase 5 plans across 7 waves with verified commits:
+- `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4)
+- `@workspace/shared` (build OK, 44/44), `@workspace/ui` (20/20), `@workspace/web` (38/38, `next build` 28/28 routes)
+- `@workspace/api` (`nest build` OK, migrations `0006`/`0007` + `db:seed` applied on dev & test DBs, `files.service` 13/13, `finance-rls` 4/4, `finance-invoices` 7/7, `finance-expenses` 3/3, `finance-payments` 7/7, `finance-dashboard` 3/3, `finance-security` 5/5)
+- Docs synced: `docs/02-architecture/API.md`, `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
+- Playwright E2E spec authored: `tests/e2e/phase5/` (ready to run)
 
 ## Next Steps
 
-1. Run `/execute 5` to execute Phase 5 (Finance & Accounting) wave by wave.
-2. Verify all unit, integration, RLS isolation, RBAC, concurrency, RTL, and Playwright E2E gates pass.
+1. Run `pnpm test:e2e` (specifically `tests/e2e/phase5/`) to execute the live Playwright Phase 5 E2E suite.
+2. Run `/verify 5` for independent verification, or pick the next MVP v2.0 module (RoutePulse Route Planning, Live GPS, RMA Returns, or SaaS Billing).
 
 ## Active Decisions
 
