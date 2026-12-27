@@ -18,6 +18,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BusinessFlowModule } from './modules/businessflow/businessflow.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { FilesModule } from './modules/files/files.module';
+import { FinanceModule } from './modules/finance/finance.module';
 import { HealthController } from './modules/health/health.controller';
 import { MembershipsModule } from './modules/memberships/memberships.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module';
     RolesModule,
     BusinessFlowModule,
     RoutePulseModule,
+    FinanceModule,
   ],
   controllers: [HealthController],
   providers: [
