@@ -121,7 +121,7 @@ test.describe('Phase 3 RoutePulse End-to-End & Sales-to-Delivery Sync', () => {
     await page.locator('#so-qty-0').fill('4');
     await page.getByRole('button', { name: 'Create sales order' }).click();
 
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/businessflow\/sales-orders\/([0-9a-f-]+)/i);
     const salesOrderUrl = page.url();
 
@@ -157,9 +157,9 @@ test.describe('Phase 3 RoutePulse End-to-End & Sales-to-Delivery Sync', () => {
     await expect(qtyInput).toBeVisible();
     await qtyInput.fill('4');
     await page.getByRole('button', { name: 'Create Delivery' }).click();
-    await expect(page.getByText(/Delivery .* created/)).toBeVisible();
+    await expect(page.getByText(/Delivery .* created/).first()).toBeVisible();
 
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/routepulse\/deliveries\/([0-9a-f-]+)/i);
     const deliveryIdMatch = page.url().match(/\/routepulse\/deliveries\/([0-9a-f-]+)/i);
     expect(deliveryIdMatch).toBeTruthy();
@@ -196,16 +196,22 @@ test.describe('Phase 3 RoutePulse End-to-End & Sales-to-Delivery Sync', () => {
     await expect(page.getByText('Jamie Lee', { exact: true }).first()).toBeVisible();
 
     // 11. Navigate back to Sales Order detail and poll briefly for pg-boss outbox sync -> DELIVERED
-    await page.goto(salesOrderUrl);
+    await page.goto(salesOrderUrl, { waitUntil: 'networkidle' });
     await expect(async () => {
-      await page.reload();
       const statusCard = page.getByText('Status', { exact: true }).locator('..');
+      const isDelivered = await statusCard
+        .getByText('DELIVERED', { exact: true })
+        .isVisible()
+        .catch(() => false);
+      if (!isDelivered) {
+        await page.reload({ waitUntil: 'networkidle' });
+      }
       await expect(statusCard.getByText('DELIVERED', { exact: true })).toBeVisible({
-        timeout: 2_000,
+        timeout: 5_000,
       });
     }).toPass({
-      timeout: 25_000,
-      intervals: [500, 1_000, 1_500],
+      timeout: 30_000,
+      intervals: [1_000, 1_500, 2_000],
     });
 
     // 12. Verify Company B cannot access Company A's delivery ID via API (404)

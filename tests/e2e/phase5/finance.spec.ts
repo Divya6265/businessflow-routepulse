@@ -224,7 +224,7 @@ test.describe('Phase 5 Finance & Accounting Multi-Tenant E2E Suite', () => {
     await page.locator('#so-qty-0').fill('4');
     await page.getByRole('button', { name: 'Create sales order' }).click();
 
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/businessflow\/sales-orders\/([0-9a-f-]+)/i);
 
     await page.getByRole('button', { name: 'Confirm Order' }).click();
@@ -289,7 +289,7 @@ test.describe('Phase 5 Finance & Accounting Multi-Tenant E2E Suite', () => {
     await expect(page.getByText('Logistics Fuel', { exact: true }).first()).toBeVisible();
 
     await page.getByRole('tab', { name: 'Expenses' }).click();
-    await page.getByRole('button', { name: 'New Expense' }).click();
+    await page.getByRole('button', { name: 'New Expense' }).first().click();
     await page.locator('#expense-category').click();
     await page.getByRole('option', { name: 'Logistics Fuel' }).click();
     await page.locator('#expense-vendor').fill('Metro Fuel');

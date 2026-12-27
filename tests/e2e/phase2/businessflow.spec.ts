@@ -160,7 +160,7 @@ test.describe('Phase 2 BusinessFlow End-to-End & Multi-Tenant Isolation', () => 
     await page.getByRole('option', { name: new RegExp(`TEE-L-${runId}`) }).click();
     await page.locator('#po-qty-0').fill('10');
     await page.getByRole('button', { name: 'Create purchase order' }).click();
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/businessflow\/purchase-orders\//);
 
     await page.getByRole('button', { name: 'Confirm Order' }).click();
@@ -194,7 +194,7 @@ test.describe('Phase 2 BusinessFlow End-to-End & Multi-Tenant Isolation', () => 
     await page.getByRole('option', { name: new RegExp(`TEE-L-${runId}`) }).click();
     await page.locator('#so-qty-0').fill('8');
     await page.getByRole('button', { name: 'Create sales order' }).click();
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/businessflow\/sales-orders\//);
 
     await page.getByRole('button', { name: 'Confirm Order' }).click();

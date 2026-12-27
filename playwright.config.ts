@@ -45,10 +45,10 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm --filter @workspace/web exec next dev --port ${E2E_WEB_PORT}`,
+      command: `pnpm --filter @workspace/web exec next build && pnpm --filter @workspace/web exec next start --port ${E2E_WEB_PORT}`,
       url: `${E2E_APP_URL}/login`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 240_000,
       env: {
         NEXT_DIST_DIR: '.next-e2e',
         NEXT_PUBLIC_API_URL: E2E_API_URL,

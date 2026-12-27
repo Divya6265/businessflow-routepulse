@@ -252,7 +252,7 @@ test.describe('Phase 4 Full MVP Smoke Suite', () => {
     await page.locator('#so-qty-0').fill('4');
     await page.getByRole('button', { name: 'Create sales order' }).click();
 
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/businessflow\/sales-orders\/([0-9a-f-]+)/i);
     const salesOrderUrl = page.url();
 
@@ -288,9 +288,9 @@ test.describe('Phase 4 Full MVP Smoke Suite', () => {
     await expect(qtyInput).toBeVisible();
     await qtyInput.fill('4');
     await page.getByRole('button', { name: 'Create Delivery' }).click();
-    await expect(page.getByText(/Delivery .* created/)).toBeVisible();
+    await expect(page.getByText(/Delivery .* created/).first()).toBeVisible();
 
-    await page.getByRole('link', { name: 'View' }).first().click();
+    await page.getByRole('link', { name: 'View', exact: true }).first().click();
     await expect(page).toHaveURL(/\/routepulse\/deliveries\/([0-9a-f-]+)/i);
     const deliveryIdMatch = page.url().match(/\/routepulse\/deliveries\/([0-9a-f-]+)/i);
     expect(deliveryIdMatch).toBeTruthy();
@@ -321,17 +321,21 @@ test.describe('Phase 4 Full MVP Smoke Suite', () => {
     await expect(page.getByText('Jamie Lee', { exact: true }).first()).toBeVisible();
 
     // 8. Poll Sales Order detail until pg-boss outbox sync updates badge to DELIVERED
-    await page.goto(salesOrderUrl);
+    await page.goto(salesOrderUrl, { waitUntil: 'networkidle' });
     await expect
       .poll(
         async () => {
-          await page.reload();
           const statusCard = page.getByText('Status', { exact: true }).locator('..');
+          await statusCard.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined);
+          if (await statusCard.getByText('DELIVERED', { exact: true }).isVisible()) {
+            return true;
+          }
+          await page.reload({ waitUntil: 'networkidle' });
           await statusCard.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined);
           return statusCard.getByText('DELIVERED', { exact: true }).isVisible();
         },
         {
-          timeout: 25_000,
+          timeout: 30_000,
           intervals: [1_000, 1_500, 2_000],
         },
       )
