@@ -31,6 +31,7 @@ import {
   confirmSalesOrder,
   getSalesOrder,
 } from '../../../../../lib/businessflow-api';
+import { listInvoices } from '../../../../../lib/finance-api';
 import { listDeliveries } from '../../../../../lib/routepulse-api';
 import { SalesOrderFormDialog } from '../../../../../modules/businessflow/orders/sales-order-form-dialog';
 import { useAuth } from '../../../../../providers/auth-provider';
@@ -39,6 +40,13 @@ const DELIVERY_ELIGIBLE_STATUSES = new Set([
   'CONFIRMED',
   'PROCESSING',
   'PARTIALLY_DELIVERED',
+]);
+
+const INVOICE_ELIGIBLE_STATUSES = new Set([
+  'CONFIRMED',
+  'PROCESSING',
+  'PARTIALLY_DELIVERED',
+  'DELIVERED',
 ]);
 
 export default function SalesOrderDetailPage() {
@@ -69,6 +77,14 @@ export default function SalesOrderDetailPage() {
     queryKey: ['rp-deliveries', { salesOrderId: soId }],
     enabled: Boolean(activeCompanyId && soId && canViewDeliveries),
     queryFn: () => listDeliveries({ salesOrderId: soId, limit: 50 }),
+  });
+
+  const canViewInvoices = permissions.includes('finance.invoice.view');
+
+  const invoicesQuery = useQuery({
+    queryKey: ['fin-invoices', { salesOrderId: soId }],
+    enabled: Boolean(activeCompanyId && soId && canViewInvoices),
+    queryFn: () => listInvoices({ salesOrderId: soId, limit: 50 }),
   });
 
   const openConfirmDialog = () => {
@@ -347,6 +363,92 @@ export default function SalesOrderDetailPage() {
                 {DELIVERY_ELIGIBLE_STATUSES.has(order.status)
                   ? 'No deliveries scheduled yet. Create a delivery to begin fulfillment for this order.'
                   : 'No deliveries linked to this sales order.'}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Invoices &amp; Billing</CardTitle>
+                <CardDescription>
+                  Finance invoices linked to this sales order.
+                </CardDescription>
+              </div>
+              {INVOICE_ELIGIBLE_STATUSES.has(order.status) ? (
+                <PermissionGuard userPermissions={permissions} required="finance.invoice.create">
+                  <Button asChild size="sm">
+                    <Link href={`/finance/invoices?salesOrderId=${order.id}`}>
+                      Create Invoice
+                    </Link>
+                  </Button>
+                </PermissionGuard>
+              ) : null}
+            </div>
+          </CardHeader>
+          <CardContent>
+            {!canViewInvoices ? (
+              <p className="text-sm text-text-secondary">
+                You do not have permission to view Finance invoices.
+              </p>
+            ) : invoicesQuery.isLoading ? (
+              <LoadingState rows={2} label="Loading linked invoices..." />
+            ) : invoicesQuery.isError ? (
+              <ErrorState
+                message={
+                  invoicesQuery.error instanceof Error
+                    ? invoicesQuery.error.message
+                    : 'Failed to load linked invoices.'
+                }
+                onRetry={() => void invoicesQuery.refetch()}
+              />
+            ) : invoicesQuery.data && invoicesQuery.data.data.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Invoice #</TableHead>
+                    <TableHead>Issue Date</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Balance Due</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoicesQuery.data.data.map((inv) => (
+                    <TableRow key={inv.id}>
+                      <TableCell>
+                        <Link
+                          href={`/finance/invoices/${inv.id}`}
+                          className="font-mono text-xs font-medium text-primary hover:underline"
+                        >
+                          {inv.invoiceNumber}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{inv.issueDate}</TableCell>
+                      <TableCell>{inv.dueDate}</TableCell>
+                      <TableCell>
+                        <StatusBadge status={inv.effectiveStatus} />
+                      </TableCell>
+                      <TableCell>{formatMoneyDisplay(inv.totalAmount)}</TableCell>
+                      <TableCell>{formatMoneyDisplay(inv.amountDue)}</TableCell>
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/finance/invoices/${inv.id}`}>View</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <p className="text-sm text-text-secondary">
+                {INVOICE_ELIGIBLE_STATUSES.has(order.status)
+                  ? 'No invoices created yet. Create an invoice to bill this sales order.'
+                  : 'No invoices linked to this sales order.'}
               </p>
             )}
           </CardContent>

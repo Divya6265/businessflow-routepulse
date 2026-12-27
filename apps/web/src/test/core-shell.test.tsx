@@ -86,8 +86,11 @@ describe('Core App Shell & Platform Management Pages', () => {
     expect(screen.queryByText('Phase 3')).not.toBeInTheDocument();
     expect(screen.getAllByText('Deliveries').length).toBeGreaterThan(0);
     expect(screen.queryByText('Drivers & Vehicles')).not.toBeInTheDocument();
+    expect(screen.queryByText('Overview & P&L')).not.toBeInTheDocument();
+    expect(screen.queryByText('Invoices')).not.toBeInTheDocument();
+    expect(screen.queryByText('Expenses')).not.toBeInTheDocument();
 
-    // Sales Staff sees permitted BusinessFlow links, not Suppliers, Purchase Orders, or RoutePulse
+    // Sales Staff sees permitted BusinessFlow links, not Suppliers, Purchase Orders, RoutePulse, or Finance
     rerender(
       <Sidebar
         groups={CORE_NAV_GROUPS}
@@ -109,6 +112,9 @@ describe('Core App Shell & Platform Management Pages', () => {
     expect(screen.queryByText('Purchase Orders')).not.toBeInTheDocument();
     expect(screen.queryByText('Deliveries')).not.toBeInTheDocument();
     expect(screen.queryByText('Drivers & Vehicles')).not.toBeInTheDocument();
+    expect(screen.queryByText('Overview & P&L')).not.toBeInTheDocument();
+    expect(screen.queryByText('Invoices')).not.toBeInTheDocument();
+    expect(screen.queryByText('Expenses')).not.toBeInTheDocument();
 
     // Collapsible BusinessFlow section toggles aria-expanded
     const bfToggle = screen.getAllByRole('button', { name: /BusinessFlow/i })[0]!;
@@ -135,6 +141,40 @@ describe('Core App Shell & Platform Management Pages', () => {
       { label: 'Deliveries', href: '/routepulse/deliveries' },
       { label: 'Delivery Details' },
     ]);
+    expect(getBreadcrumbsForPath('/finance')).toEqual([
+      { label: 'Finance', href: '/finance' },
+      { label: 'Overview & P&L' },
+    ]);
+    expect(getBreadcrumbsForPath('/finance/invoices')).toEqual([
+      { label: 'Finance', href: '/finance' },
+      { label: 'Invoices' },
+    ]);
+    expect(getBreadcrumbsForPath('/finance/invoices/inv-123')).toEqual([
+      { label: 'Finance', href: '/finance' },
+      { label: 'Invoices', href: '/finance/invoices' },
+      { label: 'Invoice Details' },
+    ]);
+    expect(getBreadcrumbsForPath('/finance/expenses')).toEqual([
+      { label: 'Finance', href: '/finance' },
+      { label: 'Expenses' },
+    ]);
+
+    // Accountant / Manager sees all three Finance links and collapsible Finance toggle
+    rerender(
+      <Sidebar
+        groups={CORE_NAV_GROUPS}
+        currentPath="/finance"
+        userPermissions={['finance.report.view', 'finance.invoice.view', 'finance.expense.view']}
+      />,
+    );
+
+    expect(screen.getAllByText('Overview & P&L').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Invoices').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Expenses').length).toBeGreaterThan(0);
+    const finToggle = screen.getAllByRole('button', { name: /Finance/i })[0]!;
+    expect(finToggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(finToggle);
+    expect(finToggle).toHaveAttribute('aria-expanded', 'false');
 
     // RoutePulse manager sees both enabled RoutePulse links and collapsible RoutePulse toggle
     rerender(

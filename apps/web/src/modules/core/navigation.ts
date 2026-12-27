@@ -4,10 +4,13 @@ import {
   ArrowLeftRight,
   Building2,
   ClipboardList,
+  DollarSign,
   Factory,
+  FileText,
   FolderTree,
   LayoutDashboard,
   Package,
+  Receipt,
   Settings,
   ShoppingBag,
   ShoppingCart,
@@ -144,6 +147,35 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
       },
     ],
   },
+  {
+    id: 'finance',
+    label: 'Finance',
+    collapsible: true,
+    defaultOpen: true,
+    items: [
+      {
+        id: 'fin-overview',
+        label: 'Overview & P&L',
+        href: '/finance',
+        icon: React.createElement(DollarSign, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'finance.report.view',
+      },
+      {
+        id: 'fin-invoices',
+        label: 'Invoices',
+        href: '/finance/invoices',
+        icon: React.createElement(FileText, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'finance.invoice.view',
+      },
+      {
+        id: 'fin-expenses',
+        label: 'Expenses',
+        href: '/finance/expenses',
+        icon: React.createElement(Receipt, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'finance.expense.view',
+      },
+    ],
+  },
 ];
 
 const CORE_ROUTE_TITLES: Record<string, string> = {
@@ -170,7 +202,26 @@ const ROUTEPULSE_ROUTE_TITLES: Record<string, string> = {
   '/routepulse/deliveries': 'Deliveries',
 };
 
+const FINANCE_ROUTE_TITLES: Record<string, string> = {
+  '/finance': 'Overview & P&L',
+  '/finance/invoices': 'Invoices',
+  '/finance/expenses': 'Expenses',
+};
+
 export function getBreadcrumbsForPath(pathname: string): BreadcrumbItem[] {
+  const finTitle = FINANCE_ROUTE_TITLES[pathname];
+  if (finTitle) {
+    return [{ label: 'Finance', href: '/finance' }, { label: finTitle }];
+  }
+
+  if (pathname.startsWith('/finance/invoices/')) {
+    return [
+      { label: 'Finance', href: '/finance' },
+      { label: 'Invoices', href: '/finance/invoices' },
+      { label: 'Invoice Details' },
+    ];
+  }
+
   const rpTitle = ROUTEPULSE_ROUTE_TITLES[pathname];
   if (rpTitle) {
     return [{ label: 'RoutePulse', href: '/routepulse/deliveries' }, { label: rpTitle }];
