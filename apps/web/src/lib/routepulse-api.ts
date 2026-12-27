@@ -1,9 +1,12 @@
 import type {
+  AddRouteStopInput,
   AssignDeliveryInput,
+  AssignRouteInput,
   AttachDeliveryEvidenceInput,
   CompleteDeliveryInput,
   CreateDeliveryInput,
   CreateDriverInput,
+  CreateRouteInput,
   CreateVehicleInput,
   DeliveryAttachmentSummary,
   DeliveryDetail,
@@ -15,9 +18,14 @@ import type {
   PaginationMeta,
   PresignDeliveryAttachmentInput,
   PresignedUploadResponse,
+  ReorderRouteStopsInput,
   ReturnDeliveryInput,
+  RouteDetail,
+  RouteQuery,
+  RouteSummary,
   UpdateDeliveryInput,
   UpdateDriverInput,
+  UpdateRouteInput,
   UpdateVehicleInput,
   VehicleQuery,
   VehicleSummary,
@@ -206,4 +214,83 @@ export async function uploadFileToPresignedUrl(uploadUrl: string, file: File): P
   if (!response.ok) {
     throw new Error(`File upload failed (${response.status} ${response.statusText || 'Error'})`);
   }
+}
+
+// Routes & Ordered Stops
+export function listRoutes(query?: Partial<RouteQuery>): Promise<PaginatedResult<RouteSummary>> {
+  return apiRequestPaginated<RouteSummary>(`/routepulse/routes${toQueryString(query)}`);
+}
+
+export function getRoute(id: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}`);
+}
+
+export function createRoute(
+  input: CreateRouteInput,
+  idempotencyKey?: string,
+): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>('/routepulse/routes', {
+    method: 'POST',
+    body: JSON.stringify(input),
+    idempotencyKey,
+  });
+}
+
+export function updateRoute(id: string, input: UpdateRouteInput): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteRoute(id: string): Promise<{ deleted: true; id: string }> {
+  return apiRequest<{ deleted: true; id: string }>(`/routepulse/routes/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export function assignRoute(id: string, input: AssignRouteInput): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/assign`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function addRouteStop(id: string, input: AddRouteStopInput): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/stops`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function removeRouteStop(id: string, stopId: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/stops/${stopId}`, {
+    method: 'DELETE',
+  });
+}
+
+export function reorderRouteStops(
+  id: string,
+  input: ReorderRouteStopsInput,
+): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/stops/reorder`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
+export function planRoute(id: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/plan`, { method: 'POST' });
+}
+
+export function startRoute(id: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/start`, { method: 'POST' });
+}
+
+export function completeRoute(id: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/complete`, { method: 'POST' });
+}
+
+export function cancelRoute(id: string): Promise<RouteDetail> {
+  return apiRequest<RouteDetail>(`/routepulse/routes/${id}/cancel`, { method: 'POST' });
 }

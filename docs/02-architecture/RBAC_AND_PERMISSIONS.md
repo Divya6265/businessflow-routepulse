@@ -190,6 +190,10 @@ Examples:
 - routepulse.delivery.view
 - routepulse.delivery.assign
 - routepulse.delivery.update_status
+- routepulse.route.view
+- routepulse.route.create
+- routepulse.route.update
+- routepulse.route.delete
 - routepulse.driver.manage
 - routepulse.vehicle.manage
 - reports.businessflow.view
@@ -294,11 +298,11 @@ Vehicles:
 - Update vehicles
 - Deactivate vehicles
 
-Routes *(Phase 2)*:
-- View routes
-- Create routes
-- Update routes
-- Optimize routes
+Routes:
+- View routes (`routepulse.route.view`; `Driver` scoped to own assigned routes)
+- Create draft routes (`routepulse.route.create`)
+- Update route metadata, assign driver/vehicle, manage/reorder stops, and transition lifecycle (`routepulse.route.update`)
+- Delete draft routes (`routepulse.route.delete`)
 
 Deliveries:
 - View deliveries

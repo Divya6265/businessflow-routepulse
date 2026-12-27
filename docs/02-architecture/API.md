@@ -373,6 +373,26 @@ Base endpoint: `GET /api/v1/routepulse/dashboard`
   - `actionNeededDeliveries` returns `FAILED`, `PENDING`, and `ASSIGNED` deliveries ordered by priority (`FAILED`, then `PENDING`, then `ASSIGNED`), earliest `deliveryDate`, and creation order.
   - Returns fleet counts (`activeDrivers`, `availableDrivers`, `onDeliveryDrivers`, `activeVehicles`, `vehiclesInTransit`) strictly scoped to the active tenant.
 
+## 6.6 RoutePulse Routes & Stops API
+
+Base endpoint: `/api/v1/routepulse/routes`
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | / | `routepulse.route.view` | List delivery routes (supports `status`, `routeDate`, `driverId`, `vehicleId`, `search`, `sortBy`, pagination; `Driver` sees only own assigned routes) |
+| POST | / | `routepulse.route.create` | Create a `DRAFT` route with optional driver, vehicle, and initial `deliveryIds` (supports optional `Idempotency-Key` header) |
+| GET | /:id | `routepulse.route.view` | Get route details and ordered stops with joined delivery/customer metadata |
+| PATCH | /:id | `routepulse.route.update` | Update `name`, `routeDate`, or `notes` while `DRAFT` or `PLANNED` |
+| DELETE | /:id | `routepulse.route.delete` | Delete a `DRAFT` route |
+| POST | /:id/assign | `routepulse.route.update` | Assign an active driver and vehicle while `DRAFT` or `PLANNED` |
+| POST | /:id/stops | `routepulse.route.update` | Add an eligible delivery stop (blocks terminal deliveries and deliveries already on another active route) |
+| DELETE | /:id/stops/:stopId | `routepulse.route.update` | Remove a stop while `DRAFT` or `PLANNED` and re-sequence remaining stops `1..N` |
+| PUT | /:id/stops/reorder | `routepulse.route.update` | Atomically reorder all stops on a `DRAFT` or `PLANNED` route |
+| POST | /:id/plan | `routepulse.route.update` | Transition `DRAFT` → `PLANNED` (requires assigned driver, vehicle, and ≥ 1 stop) |
+| POST | /:id/start | `routepulse.route.update` | Transition `PLANNED` → `IN_PROGRESS` (blocks overlapping active `IN_PROGRESS` driver/vehicle routes via partial unique indexes) |
+| POST | /:id/complete | `routepulse.route.update` | Transition `IN_PROGRESS` → `COMPLETED` (requires all stops to be in terminal delivery status) |
+| POST | /:id/cancel | `routepulse.route.update` | Transition `DRAFT` or `PLANNED` → `CANCELLED` (releases stops for re-planning while preserving history) |
+
 # 7. Finance APIs
 
 All Finance endpoints are mounted under `/api/v1/finance` (plus the cross-module Sales Order lookup at `GET /api/v1/businessflow/sales-orders/:id/invoices`). Every request resolves tenant context via `X-Company-Id` with authenticated session fallback, enforces active company membership and `finance.*` RBAC permissions, and performs all monetary math using exact `NUMERIC(12,2)` / `NUMERIC(18,2)` decimal strings with `bigint` minor units (never floats).

@@ -9,6 +9,7 @@ import {
   FileText,
   FolderTree,
   LayoutDashboard,
+  MapPin,
   Package,
   Receipt,
   Settings,
@@ -139,6 +140,13 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
         requiredPermissions: ['routepulse.driver.view', 'routepulse.vehicle.view'],
       },
       {
+        id: 'rp-routes',
+        label: 'Routes',
+        href: '/routepulse/routes',
+        icon: React.createElement(MapPin, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'routepulse.route.view',
+      },
+      {
         id: 'rp-deliveries',
         label: 'Deliveries',
         href: '/routepulse/deliveries',
@@ -199,6 +207,7 @@ const BUSINESSFLOW_ROUTE_TITLES: Record<string, string> = {
 
 const ROUTEPULSE_ROUTE_TITLES: Record<string, string> = {
   '/routepulse/fleet': 'Drivers & Vehicles',
+  '/routepulse/routes': 'Routes',
   '/routepulse/deliveries': 'Deliveries',
 };
 
@@ -225,6 +234,14 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbItem[] {
   const rpTitle = ROUTEPULSE_ROUTE_TITLES[pathname];
   if (rpTitle) {
     return [{ label: 'RoutePulse', href: '/routepulse/deliveries' }, { label: rpTitle }];
+  }
+
+  if (pathname.startsWith('/routepulse/routes/')) {
+    return [
+      { label: 'RoutePulse', href: '/routepulse/routes' },
+      { label: 'Routes', href: '/routepulse/routes' },
+      { label: 'Route Details' },
+    ];
   }
 
   if (pathname.startsWith('/routepulse/deliveries/')) {

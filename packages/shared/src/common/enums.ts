@@ -91,6 +91,15 @@ export type DeliveryAssignmentStatus = z.infer<typeof DeliveryAssignmentStatusSc
 export const DeliveryAttachmentTypeSchema = z.enum(['SIGNATURE', 'PHOTO', 'DOCUMENT']);
 export type DeliveryAttachmentType = z.infer<typeof DeliveryAttachmentTypeSchema>;
 
+export const RouteStatusSchema = z.enum([
+  'DRAFT',
+  'PLANNED',
+  'IN_PROGRESS',
+  'COMPLETED',
+  'CANCELLED',
+]);
+export type RouteStatus = z.infer<typeof RouteStatusSchema>;
+
 export const InvoiceStatusSchema = z.enum([
   'DRAFT',
   'ISSUED',

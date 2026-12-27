@@ -7,23 +7,24 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 5 - Finance & Accounting (Verified `13/13` plans across 7 waves)
-**Status:** ✅ Complete and verified (`typecheck` 4/4, `lint` 4/4, `shared` 44/44, `ui` 20/20, `web` 38/38, `gsd-verifier` static 48/48, Playwright E2E `5/5` passed in `3.5m`)
-**Plan:** Complete (`1-PLAN.md` through `13-PLAN.md` verified; report in `.gsd/phases/5/VERIFICATION.md`)
+**Phase:** 6 - RoutePulse Route Planning & Stops (Implemented — awaiting DB migrate/seed & live API/E2E verification)
+**Status:** ✅ Build, typecheck, lint, and unit/RTL tests green (`shared` 50/50, `ui` 20/20, `web` 38/38, `typecheck` 4/4, `lint` 4/4)
+**Plan:** Route Planning & Stops (`routes`, `route_stops`, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`)
 
 ## Last Action
 
-Executed all 13 Phase 5 plans across 7 waves with verified commits:
-- `pnpm -r typecheck` (4/4), `pnpm -r lint` (4/4)
-- `@workspace/shared` (build OK, 44/44), `@workspace/ui` (20/20), `@workspace/web` (38/38, `next build` 28/28 routes)
-- `@workspace/api` (`nest build` OK, migrations `0006`/`0007` + `db:seed` applied on dev & test DBs, `files.service` 13/13, `finance-rls` 4/4, `finance-invoices` 7/7, `finance-expenses` 3/3, `finance-payments` 7/7, `finance-dashboard` 3/3, `finance-security` 5/5)
-- Docs synced: `docs/02-architecture/API.md`, `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
-- Playwright E2E spec authored: `tests/e2e/phase5/` (ready to run)
+Implemented Phase 6 (**RoutePulse Route Planning & Stops**):
+- Shared contracts & RBAC: `RouteStatusSchema`, `routepulse.route.{view,create,update,delete}` permissions, system role grants, `packages/shared/src/routepulse/routes.schema.ts`, and `routes-contracts.test.ts` (6/6)
+- Database & RLS: `routes` and `route_stops` in `routepulse.schema.ts`, migrations `0008_routes_schema.sql` & `0009_routes_rls_grants.sql` with composite FKs, CHECK constraints, partial unique `IN_PROGRESS` driver/vehicle indexes, `ENABLE`/`FORCE ROW LEVEL SECURITY`, and `app_runtime` grants
+- Backend: `RoutesModule` (`/api/v1/routepulse/routes`) with tenant isolation, Driver own-route scoping, `FOR UPDATE` locking, stop eligibility checks, atomic reorder/re-sequence, lifecycle transitions (`DRAFT → PLANNED → IN_PROGRESS → COMPLETED` / `CANCELLED`), idempotency, and audit logging
+- Web UI: `routepulse-api.ts` route helpers, `Routes` nav link & breadcrumbs, `StatusBadge` tones (`PLANNED`, `IN_PROGRESS`), `/routepulse/routes` list/create page, and `/routepulse/routes/[id]` detail page with assignment & stop reordering
+- Docs synced: `docs/02-architecture/API.md` (§6.6) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
 
 ## Next Steps
 
-1. Run `pnpm test:e2e` (specifically `tests/e2e/phase5/`) to execute the live Playwright Phase 5 E2E suite.
-2. Run `/verify 5` for independent verification, or pick the next MVP v2.0 module (RoutePulse Route Planning, Live GPS, RMA Returns, or SaaS Billing).
+1. Run `pnpm --filter @workspace/api db:migrate` and `pnpm --filter @workspace/api db:seed` against PostgreSQL on the host to apply migrations `0008`/`0009` and the new `routepulse.route.*` permissions/grants.
+2. Add/run live API integration & cross-tenant security tests for `RoutesModule` and a Playwright E2E spec for `/routepulse/routes`.
+3. Pick the next MVP v2.0 module (Customer RMA Returns, Live GPS Tracking, or SaaS Billing).
 
 ## Active Decisions
 

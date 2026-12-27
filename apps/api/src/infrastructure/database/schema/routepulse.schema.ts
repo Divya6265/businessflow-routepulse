@@ -257,3 +257,94 @@ export const deliveryAttachments = pgTable(
     index('delivery_attachments_company_delivery_idx').on(table.companyId, table.deliveryId),
   ],
 );
+
+export const routes = pgTable(
+  'routes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    companyId: uuid('company_id')
+      .notNull()
+      .references(() => companies.id, { onDelete: 'cascade' }),
+    routeNumber: varchar('route_number', { length: 60 }).notNull(),
+    name: varchar('name', { length: 160 }).notNull(),
+    routeDate: date('route_date', { mode: 'string' }).notNull(),
+    status: varchar('status', { length: 32 }).notNull().default('DRAFT'),
+    driverId: uuid('driver_id'),
+    vehicleId: uuid('vehicle_id'),
+    notes: text('notes'),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('routes_company_id_id_uq').on(table.companyId, table.id),
+    unique('routes_company_route_number_uq').on(table.companyId, table.routeNumber),
+    foreignKey({
+      columns: [table.companyId, table.driverId],
+      foreignColumns: [drivers.companyId, drivers.id],
+      name: 'routes_company_driver_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.companyId, table.vehicleId],
+      foreignColumns: [vehicles.companyId, vehicles.id],
+      name: 'routes_company_vehicle_fk',
+    }).onDelete('restrict'),
+    check(
+      'routes_status_chk',
+      sql`${table.status} IN ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')`,
+    ),
+    uniqueIndex('routes_active_driver_uq')
+      .on(table.companyId, table.driverId)
+      .where(sql`${table.status} = 'IN_PROGRESS' AND ${table.driverId} IS NOT NULL`),
+    uniqueIndex('routes_active_vehicle_uq')
+      .on(table.companyId, table.vehicleId)
+      .where(sql`${table.status} = 'IN_PROGRESS' AND ${table.vehicleId} IS NOT NULL`),
+    index('routes_company_status_idx').on(table.companyId, table.status),
+    index('routes_company_date_idx').on(table.companyId, table.routeDate),
+    index('routes_company_driver_idx').on(table.companyId, table.driverId),
+    index('routes_company_vehicle_idx').on(table.companyId, table.vehicleId),
+  ],
+);
+
+export const routeStops = pgTable(
+  'route_stops',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    companyId: uuid('company_id')
+      .notNull()
+      .references(() => companies.id, { onDelete: 'cascade' }),
+    routeId: uuid('route_id').notNull(),
+    deliveryId: uuid('delivery_id').notNull(),
+    stopSequence: integer('stop_sequence').notNull(),
+    estimatedArrivalAt: timestamp('estimated_arrival_at', { withTimezone: true }),
+    notes: text('notes'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('route_stops_company_route_delivery_uq').on(
+      table.companyId,
+      table.routeId,
+      table.deliveryId,
+    ),
+    foreignKey({
+      columns: [table.companyId, table.routeId],
+      foreignColumns: [routes.companyId, routes.id],
+      name: 'route_stops_company_route_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.companyId, table.deliveryId],
+      foreignColumns: [deliveries.companyId, deliveries.id],
+      name: 'route_stops_company_delivery_fk',
+    }).onDelete('restrict'),
+    check('route_stops_sequence_pos_chk', sql`${table.stopSequence} > 0`),
+    index('route_stops_company_route_seq_idx').on(
+      table.companyId,
+      table.routeId,
+      table.stopSequence,
+    ),
+    index('route_stops_company_delivery_idx').on(table.companyId, table.deliveryId),
+  ],
+);

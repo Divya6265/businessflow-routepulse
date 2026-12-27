@@ -18,6 +18,7 @@ export * from './businessflow/dashboard.schema';
 
 export * from './routepulse/fleet.schema';
 export * from './routepulse/deliveries.schema';
+export * from './routepulse/routes.schema';
 export * from './routepulse/dashboard.schema';
 
 export * from './finance/invoices.schema';

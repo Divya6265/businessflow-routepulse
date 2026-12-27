@@ -30,6 +30,8 @@ const STATUS_TONE_MAP: Record<string, StatusTone> = {
   VOID: 'neutral',
   VOIDED: 'neutral',
   RECORDED: 'success',
+  PLANNED: 'info',
+  IN_PROGRESS: 'primary',
 };
 
 function formatStatusLabel(status: string): string {
