@@ -11,14 +11,14 @@
 | Data Format | JSON |
 | Authentication | JWT Access Token (`Bearer`) + Rotating Refresh Cookie (`HttpOnly`) |
 | Authorization | RBAC (`module.resource.action`) |
-| Document Version | 1.1 |
-| Status | Approved (MVP API Specification) |
+| Document Version | 1.2 |
+| Status | Approved (MVP + Phase 5 Finance API Specification) |
 
 ---
 
 # 1. API Overview
 
-The application exposes REST APIs for the Core Platform, BusinessFlow and RoutePulse.
+The application exposes REST APIs for the Core Platform, BusinessFlow, RoutePulse, and Finance.
 
 The APIs provide communication between the frontend and backend.
 
@@ -273,6 +273,7 @@ Receiving goods accepts a `warehouseId` (falling back to the PO's `defaultWareho
 | POST | /sales-orders/:id/confirm | Confirm sales order |
 | POST | /sales-orders/:id/cancel | Cancel sales order |
 | GET | /sales-orders/:id/deliveries | List associated deliveries |
+| GET | /sales-orders/:id/invoices | List associated Finance invoices (requires `sales.order.view` and `finance.invoice.view`) |
 
 Order creation requires a company-owned `warehouseId`. Order confirmation validates availability and reserves stock against that warehouse transactionally (`DECISION-008`).
 
@@ -372,7 +373,73 @@ Base endpoint: `GET /api/v1/routepulse/dashboard`
   - `actionNeededDeliveries` returns `FAILED`, `PENDING`, and `ASSIGNED` deliveries ordered by priority (`FAILED`, then `PENDING`, then `ASSIGNED`), earliest `deliveryDate`, and creation order.
   - Returns fleet counts (`activeDrivers`, `availableDrivers`, `onDeliveryDrivers`, `activeVehicles`, `vehiclesInTransit`) strictly scoped to the active tenant.
 
-# 7. Cross-Module Integration APIs
+# 7. Finance APIs
+
+All Finance endpoints are mounted under `/api/v1/finance` (plus the cross-module Sales Order lookup at `GET /api/v1/businessflow/sales-orders/:id/invoices`). Every request resolves tenant context via `X-Company-Id` with authenticated session fallback, enforces active company membership and `finance.*` RBAC permissions, and performs all monetary math using exact `NUMERIC(12,2)` / `NUMERIC(18,2)` decimal strings with `bigint` minor units (never floats).
+
+## 7.1 Invoice APIs
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /finance/invoices | `finance.invoice.view` | List customer invoices (supports `status` including computed `OVERDUE`, `customerId`, `salesOrderId`, `from`, `to`, `search`, `sortBy`, pagination) |
+| POST | /finance/invoices | `finance.invoice.create` | Create a standalone `DRAFT` invoice |
+| POST | /finance/invoices/from-sales-order | `finance.invoice.create` | Create a `DRAFT` invoice from full or partial remaining quantities on an eligible sales order (supports optional `Idempotency-Key` header) |
+| GET | /finance/invoices/:id | `finance.invoice.view` | Get invoice details, line item snapshots, and payment history |
+| PATCH | /finance/invoices/:id | `finance.invoice.update` | Update a `DRAFT` invoice |
+| POST | /finance/invoices/:id/issue | `finance.invoice.issue` | Issue a `DRAFT` invoice into `ISSUED` (supports optional `Idempotency-Key` header) |
+| POST | /finance/invoices/:id/void | `finance.invoice.void` | Void a `DRAFT` or unpaid `ISSUED` invoice (rejected when active payments exist) |
+| GET | /finance/sales-orders/:salesOrderId/invoiceable-items | `finance.invoice.view` | Get ordered, already-invoiced, and remaining invoiceable line item quantities for a sales order |
+| GET | /businessflow/sales-orders/:id/invoices | `sales.order.view` + `finance.invoice.view` | List Finance invoices linked to a sales order (`Sales Staff` lacks `finance.*` and receives `403`) |
+
+> **Effective Status Note:** Persisted invoice statuses are `DRAFT`, `ISSUED`, `PARTIALLY_PAID`, `PAID`, and `VOID`. API responses also expose `effectiveStatus` and `isOverdue`, computing `OVERDUE` dynamically for `ISSUED` or `PARTIALLY_PAID` invoices whose `dueDate` is strictly earlier than the current UTC date.
+
+## 7.2 Payment APIs
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /finance/payments | `finance.payment.view` | List invoice payments (supports `invoiceId`, `status`, `paymentMethod`, `from`, `to`, `search`, `sortBy`, pagination) |
+| POST | /finance/payments | `finance.payment.create` | Record a full or partial payment against an `ISSUED` or `PARTIALLY_PAID` invoice (supports optional `Idempotency-Key` header; rejects overpayments) |
+| GET | /finance/payments/:id | `finance.payment.view` | Get payment details |
+| POST | /finance/payments/:id/void | `finance.payment.void` | Void a recorded payment (with optional `reason`) and recompute invoice paid/due balance and status |
+
+## 7.3 Expense Category APIs
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /finance/expense-categories | `finance.expense.view` | List expense categories (supports `status`, `search`, `sortBy`, pagination) |
+| POST | /finance/expense-categories | `finance.category.manage` | Create an expense category |
+| PATCH | /finance/expense-categories/:id | `finance.category.manage` | Update or deactivate an expense category |
+| DELETE | /finance/expense-categories/:id | `finance.category.manage` | Soft-delete an expense category while preserving historical expense labels |
+
+## 7.4 Expense APIs
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /finance/expenses | `finance.expense.view` | List expenses (supports `status`, `categoryId`, `from`, `to`, `search`, `sortBy`, pagination) |
+| POST | /finance/expenses | `finance.expense.create` | Create a `DRAFT` expense |
+| GET | /finance/expenses/:id | `finance.expense.view` | Get expense details and receipt metadata (including short-lived presigned `downloadUrl` when a receipt is attached) |
+| PATCH | /finance/expenses/:id | `finance.expense.update` | Update a `DRAFT` expense |
+| POST | /finance/expenses/:id/record | `finance.expense.record` | Transition a `DRAFT` expense to `RECORDED` so it counts toward P&L totals |
+| POST | /finance/expenses/:id/void | `finance.expense.void` | Void a `DRAFT` or `RECORDED` expense (with optional `reason`), excluding it from P&L totals |
+| POST | /finance/expenses/:id/receipt/presign | `finance.expense.update` | Generate a tenant-scoped S3/MinIO presigned `PUT` upload URL for an expense receipt (`image/png`, `image/jpeg`, `image/webp`, `application/pdf`, max 10 MB) |
+| POST | /finance/expenses/:id/receipt | `finance.expense.update` | Attach an uploaded receipt `fileId` to an expense after completing the presigned `PUT` upload |
+
+## 7.5 Finance Dashboard API
+
+Base endpoint: `GET /api/v1/finance/dashboard`
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /finance/dashboard | `finance.report.view` | Get P&L summary (accrual and cash basis), AR outstanding totals, aging buckets, overdue invoices, recent payments, and recent expenses |
+
+- **Query parameters:**
+  - `from` / `to` (optional ISO `YYYY-MM-DD` dates; `to >= from`) — scopes period metrics (`totalInvoiced`, `totalCollected`, `totalRecordedExpenses`, `netProfitAccrual`, `netProfitCash`).
+  - `recentLimit` (optional integer, `1..10`, default `5`) — caps `topOverdueInvoices`, `recentPayments`, and `recentExpenses`.
+- **Precision & metric notes:**
+  - `netProfitAccrual` (`Total Invoiced − Recorded Expenses`) and `netProfitCash` (`Total Collected − Recorded Expenses`) are returned as signed `NUMERIC(18,2)` decimal strings (e.g., `"35.00"`, `"-450.00"`; never `"-0.00"`).
+  - `arAging` groups point-in-time open receivables (`ISSUED` and `PARTIALLY_PAID`) into `current`, `days1To30`, `days31To60`, `days61To90`, and `days90Plus`.
+
+# 8. Cross-Module Integration APIs
 
 Cross-module operations should be coordinated through internal application services.
 
@@ -395,9 +462,9 @@ The integration must support:
 - Reliable status synchronization.
 - Failure recovery.
 
-# 8. Request and Response Standards
+# 9. Request and Response Standards
 
-## 8.1 Successful Response
+## 9.1 Successful Response
 
 Example:
 
@@ -409,7 +476,7 @@ Example:
   }
 }
 
-## 8.2 Error Response
+## 9.2 Error Response
 
 Example:
 
@@ -441,9 +508,9 @@ Error responses must not expose sensitive implementation details.
 
 ### Idempotency (`Idempotency-Key`)
 
-Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/confirm`, `POST /api/v1/businessflow/purchase-orders/:id/receive`, `POST /api/v1/routepulse/deliveries`) accept an optional `Idempotency-Key` header (1–128 ASCII chars matching `[A-Za-z0-9._-]+`; UUID recommended) persisted in the RLS-protected `idempotency_keys` table scoped by `(company_id, endpoint, idempotency_key)` inside the same database transaction. Replaying the same key with an identical request payload returns the original response safely; reusing the same key with a different payload returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely without duplicating stock movements or deliveries.
+Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/confirm`, `POST /api/v1/businessflow/purchase-orders/:id/receive`, `POST /api/v1/routepulse/deliveries`, `POST /api/v1/finance/invoices/from-sales-order`, `POST /api/v1/finance/invoices/:id/issue`, `POST /api/v1/finance/payments`) accept an optional `Idempotency-Key` header (1–128 ASCII chars matching `[A-Za-z0-9._-]+`; UUID recommended) persisted in the RLS-protected `idempotency_keys` table scoped by `(company_id, endpoint, idempotency_key)` inside the same database transaction. Replaying the same key with an identical request payload returns the original response safely; reusing the same key with a different payload returns `409 DUPLICATE_IDEMPOTENCY_KEY`; concurrent duplicate requests synchronize safely without duplicating stock movements, deliveries, invoices, or payments.
 
-## 8.3 HTTP Status Codes
+## 9.3 HTTP Status Codes
 
 | Code | Meaning |
 |---|---|
@@ -461,7 +528,7 @@ Critical retry-prone endpoints (`POST /api/v1/businessflow/sales-orders/:id/conf
 
 Use a consistent distinction between malformed requests, validation errors and business conflicts.
 
-# 9. Pagination, Filtering and Sorting
+# 10. Pagination, Filtering and Sorting
 
 List endpoints should support server-side pagination.
 
@@ -496,7 +563,7 @@ Requirements:
 }
 ```
 
-# 10. Authentication and Authorization
+# 11. Authentication and Authorization
 
 All protected endpoints require authenticated access.
 
@@ -511,7 +578,7 @@ Frontend permission checks must never replace backend authorization.
 
 Use secure session handling, CSRF protection where applicable, and appropriate rate limits.
 
-# 11. Tenant Context
+# 12. Tenant Context
 
 Company-owned API requests must execute within an authorized tenant context.
 
@@ -523,7 +590,7 @@ Rules:
 - Validate all related resources against the same company.
 - Prevent cross-tenant information leakage.
 
-# 12. Validation and Error Handling
+# 13. Validation and Error Handling
 
 Every API endpoint must validate external input.
 
@@ -538,7 +605,7 @@ Validation should include:
 
 Use consistent error codes and response structures.
 
-# 13. API Documentation & Runtime Hardening
+# 14. API Documentation & Runtime Hardening
 
 Use OpenAPI/Swagger to document APIs (mounted at `/api/docs`).
 
@@ -560,7 +627,7 @@ Runtime hardening applied in `apps/api`:
 - **Graceful shutdown hooks:** `app.enableShutdownHooks()` is enabled so database pools and background workers drain cleanly on termination signals.
 - **Production CORS check:** Wildcard `CORS_ORIGIN=*` is rejected at startup when `NODE_ENV=production` because credentialed cookies are enabled.
 
-# 14. API Testing
+# 15. API Testing
 
 Automated tests should cover:
 
@@ -575,7 +642,7 @@ Automated tests should cover:
 - Cross-module integration.
 - Error handling.
 
-# 15. API Design Rules
+# 16. API Design Rules
 
 1. Use consistent REST conventions.
 2. Keep controllers thin.

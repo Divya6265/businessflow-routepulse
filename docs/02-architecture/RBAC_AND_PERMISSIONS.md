@@ -82,18 +82,15 @@ Permissions:
 - View sales and inventory.
 - Manage operational activities.
 - Access authorized reports.
+- Read-only Finance access (`finance.invoice.view`, `finance.payment.view`, `finance.expense.view`, `finance.report.view`). Managers cannot create, update, issue, record, or void Finance records or manage expense categories.
 
 ### Accountant
 
 Manages financial operations.
 
 Permissions:
-- View financial dashboards.
-- Manage invoices.
-- Manage payments.
-- Manage expenses.
-- View sales and purchase transactions.
-- Access financial reports.
+- Full Finance & Accounting permissions (all 15 `finance.*` permissions: invoices, payments, expenses, expense categories, and finance reports).
+- Read-only operational access (`settings.company.view`, `notifications.notification.view`, `customers.customer.view`, `suppliers.supplier.view`, `sales.order.view`, `purchases.order.view`, `reports.businessflow.view`, `routepulse.delivery.view`, `routepulse.report.view`, `audit.log.view`).
 
 ### Inventory Manager
 
@@ -115,9 +112,10 @@ Permissions:
 - View authorized products.
 - Manage customers.
 - Create sales orders.
-- Create invoices where permitted.
 - View assigned sales records.
 - View authorized warehouses (required when selecting `warehouse_id` on Sales Orders).
+
+`Sales Staff` does **not** hold any `finance.*` permissions and cannot access Finance endpoints or `GET /api/v1/businessflow/sales-orders/:id/invoices` (which requires both `sales.order.view` and `finance.invoice.view`).
 
 ### Purchase Staff
 
@@ -196,11 +194,24 @@ Examples:
 - routepulse.vehicle.manage
 - reports.businessflow.view
 - routepulse.report.view
+- finance.invoice.view
+- finance.invoice.create
+- finance.invoice.update
+- finance.invoice.issue
+- finance.invoice.void
+- finance.payment.view
+- finance.payment.create
+- finance.payment.void
+- finance.expense.view
+- finance.expense.create
+- finance.expense.update
+- finance.expense.record
+- finance.expense.void
+- finance.category.manage
+- finance.report.view
 - settings.company.update
 - users.membership.manage
 - roles.permission.manage
-
-*(Financial invoicing/payments/expenses permissions are deferred post-MVP and excluded from the Phase 2 seeded catalog.)*
 
 ## 5. Module Structure
 
@@ -231,7 +242,43 @@ Customers & Suppliers:
 - View, create, update, and soft-delete suppliers (`suppliers.supplier.*`)
 
 Reporting:
-- View BusinessFlow operational reports (`reports.businessflow.view`; financial invoicing/payments/expenses are deferred post-MVP)
+- View BusinessFlow operational reports (`reports.businessflow.view`)
+
+### Finance & Accounting
+
+Invoices:
+- View invoices and invoiceable sales order items (`finance.invoice.view`)
+- Create standalone or sales-order-linked draft invoices (`finance.invoice.create`)
+- Update draft invoices (`finance.invoice.update`)
+- Issue draft invoices (`finance.invoice.issue`)
+- Void draft or unpaid issued invoices (`finance.invoice.void`)
+
+Payments:
+- View invoice payments (`finance.payment.view`)
+- Record full or partial invoice payments (`finance.payment.create`)
+- Void recorded payments (`finance.payment.void`)
+
+Expenses & Categories:
+- View expenses and expense categories (`finance.expense.view`)
+- Create draft expenses (`finance.expense.create`)
+- Update draft expenses and upload/attach receipts (`finance.expense.update`)
+- Record draft expenses into P&L totals (`finance.expense.record`)
+- Void draft or recorded expenses (`finance.expense.void`)
+- Create, update, and soft-delete expense categories (`finance.category.manage`)
+
+Reporting:
+- View Finance P&L overview and AR aging reports (`finance.report.view`)
+
+#### Phase 5 Finance Role Grant Matrix
+
+| Role | Finance Permissions Granted |
+|---|---|
+| `Owner` | All 15 `finance.*` permissions |
+| `Admin` | All 15 `finance.*` permissions (`Admin` only excludes `roles.permission.manage`) |
+| `Accountant` | All 15 `finance.*` permissions + read-only operational permissions |
+| `Manager` | Read-only: `finance.invoice.view`, `finance.payment.view`, `finance.expense.view`, `finance.report.view` |
+| `Sales Staff` | None (cannot hit `/api/v1/finance/*` or `/api/v1/businessflow/sales-orders/:id/invoices`) |
+| `Inventory Manager`, `Purchase Staff`, `Warehouse Staff`, `Delivery Manager`, `Driver` | None |
 
 ### RoutePulse
 
