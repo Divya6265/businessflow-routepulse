@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
 const MAX_MINOR_UNITS = 999_999_999_999n; // NUMERIC(12, 2) max = 9999999999.99
+const MAX_SIGNED_AGGREGATE_MINOR_UNITS = 999_999_999_999_999_999n; // NUMERIC(18, 2) max = 9999999999999999.99
 
 export const MONEY_REGEX = /^(0|[1-9]\d{0,9})(\.\d{1,2})?$/;
+export const SIGNED_AGGREGATE_MONEY_REGEX = /^-?(0|[1-9]\d{0,15})(\.\d{2})$/;
 
 export const MoneyStringSchema = z
   .string()
@@ -12,6 +14,21 @@ export const MoneyStringSchema = z
     'Must be a valid non-negative decimal amount with up to 2 decimal places',
   );
 export type MoneyString = z.infer<typeof MoneyStringSchema>;
+
+export const PositiveMoneyStringSchema = MoneyStringSchema.refine(
+  (v) => MONEY_REGEX.test(v) && parseMoneyToMinorUnits(v) > 0n,
+  'Amount must be greater than 0.00',
+);
+export type PositiveMoneyString = z.infer<typeof PositiveMoneyStringSchema>;
+
+export const SignedAggregateMoneyStringSchema = z
+  .string()
+  .regex(
+    SIGNED_AGGREGATE_MONEY_REGEX,
+    'Must be a valid decimal amount with exactly 2 decimal places',
+  )
+  .refine((v) => v !== '-0.00', 'Negative zero is not allowed');
+export type SignedAggregateMoneyString = z.infer<typeof SignedAggregateMoneyStringSchema>;
 
 /** Parses a non-negative NUMERIC(12, 2) string into exact integer minor units (cents). */
 export function parseMoneyToMinorUnits(value: string): bigint {
@@ -53,6 +70,59 @@ export function formatMoneyDisplay(value: string): string {
   const [wholePart, fracPart] = normalized.split('.');
   const groupedWhole = wholePart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `${groupedWhole}.${fracPart}`;
+}
+
+/** Parses a signed NUMERIC(18, 2) string into exact integer minor units (cents). */
+export function parseSignedMoneyToMinorUnits(value: string): bigint {
+  const trimmed = value.trim();
+  if (!SIGNED_AGGREGATE_MONEY_REGEX.test(trimmed)) {
+    throw new Error(`Invalid signed decimal money string: "${value}"`);
+  }
+
+  const isNegative = trimmed.startsWith('-');
+  const unsigned = isNegative ? trimmed.slice(1) : trimmed;
+  const [wholePart, fracPart] = unsigned.split('.');
+  const magnitude = BigInt(wholePart) * 100n + BigInt(fracPart);
+
+  if (magnitude > MAX_SIGNED_AGGREGATE_MINOR_UNITS) {
+    throw new Error(`Signed money value out of NUMERIC(18, 2) range: "${value}"`);
+  }
+
+  if (magnitude === 0n) {
+    return 0n;
+  }
+
+  return isNegative ? -magnitude : magnitude;
+}
+
+/** Formats signed bigint minor units into a canonical "X.YY" or "-X.YY" string. */
+export function formatSignedMinorUnitsToMoney(minorUnits: bigint): string {
+  if (
+    minorUnits < -MAX_SIGNED_AGGREGATE_MINOR_UNITS ||
+    minorUnits > MAX_SIGNED_AGGREGATE_MINOR_UNITS
+  ) {
+    throw new Error(`Signed minor units out of NUMERIC(18, 2) range: ${minorUnits.toString()}`);
+  }
+
+  if (minorUnits === 0n) {
+    return '0.00';
+  }
+
+  const isNegative = minorUnits < 0n;
+  const abs = isNegative ? -minorUnits : minorUnits;
+  const wholePart = abs / 100n;
+  const fracPart = abs % 100n;
+  return `${isNegative ? '-' : ''}${wholePart.toString()}.${fracPart.toString().padStart(2, '0')}`;
+}
+
+/** Formats a signed decimal string with grouping separators using string/bigint manipulation only. */
+export function formatSignedMoneyDisplay(value: string): string {
+  const normalized = formatSignedMinorUnitsToMoney(parseSignedMoneyToMinorUnits(value));
+  const isNegative = normalized.startsWith('-');
+  const unsigned = isNegative ? normalized.slice(1) : normalized;
+  const [wholePart, fracPart] = unsigned.split('.');
+  const groupedWhole = wholePart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${isNegative ? '-' : ''}${groupedWhole}.${fracPart}`;
 }
 
 export interface OrderLineInput {

@@ -90,3 +90,40 @@ export type DeliveryAssignmentStatus = z.infer<typeof DeliveryAssignmentStatusSc
 
 export const DeliveryAttachmentTypeSchema = z.enum(['SIGNATURE', 'PHOTO', 'DOCUMENT']);
 export type DeliveryAttachmentType = z.infer<typeof DeliveryAttachmentTypeSchema>;
+
+export const InvoiceStatusSchema = z.enum([
+  'DRAFT',
+  'ISSUED',
+  'PARTIALLY_PAID',
+  'PAID',
+  'VOID',
+]);
+export type InvoiceStatus = z.infer<typeof InvoiceStatusSchema>;
+
+export const InvoiceEffectiveStatusSchema = z.enum([
+  'DRAFT',
+  'ISSUED',
+  'PARTIALLY_PAID',
+  'PAID',
+  'VOID',
+  'OVERDUE',
+]);
+export type InvoiceEffectiveStatus = z.infer<typeof InvoiceEffectiveStatusSchema>;
+
+export const PaymentMethodSchema = z.enum([
+  'CASH',
+  'BANK_TRANSFER',
+  'CARD',
+  'CHECK',
+  'OTHER',
+]);
+export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
+
+export const PaymentStatusSchema = z.enum(['ACTIVE', 'VOIDED']);
+export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
+
+export const ExpenseStatusSchema = z.enum(['DRAFT', 'RECORDED', 'VOIDED']);
+export type ExpenseStatus = z.infer<typeof ExpenseStatusSchema>;
+
+export const ExpenseCategoryStatusSchema = z.enum(['ACTIVE', 'INACTIVE']);
+export type ExpenseCategoryStatus = z.infer<typeof ExpenseCategoryStatusSchema>;

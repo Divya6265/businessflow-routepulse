@@ -20,5 +20,10 @@ export * from './routepulse/fleet.schema';
 export * from './routepulse/deliveries.schema';
 export * from './routepulse/dashboard.schema';
 
+export * from './finance/invoices.schema';
+export * from './finance/payments.schema';
+export * from './finance/expenses.schema';
+export * from './finance/dashboard.schema';
+
 export * from './rbac/permissions';
 export * from './rbac/system-roles';
