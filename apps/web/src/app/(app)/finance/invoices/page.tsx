@@ -236,7 +236,7 @@ function InvoicesListContent() {
             setSearch(val);
             setPage(1);
           }}
-          placeholder="Search invoice #, SO #, or customer..."
+          placeholder="Search invoice # or customer..."
           className="w-full sm:w-80"
         />
         <SelectInput

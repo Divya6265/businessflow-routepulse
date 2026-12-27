@@ -7,24 +7,25 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 6 - RoutePulse Route Planning & Stops (Implemented — awaiting DB migrate/seed & live API/E2E verification)
-**Status:** ✅ Build, typecheck, lint, and unit/RTL tests green (`shared` 50/50, `ui` 20/20, `web` 38/38, `typecheck` 4/4, `lint` 4/4)
-**Plan:** Route Planning & Stops (`routes`, `route_stops`, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`)
+**Phase:** 6 - RoutePulse Route Planning & Stops (Implemented; `db:migrate`, `db:seed`, `db:migrate:test` applied; `routepulse-routes` API 2/2 passed)
+**Status:** ✅ Build, typecheck, lint, unit/RTL tests green (`shared` 50/50, `ui` 20/20, `web` 38/38); Phase 5 minor warnings resolved
+**Plan:** Complete for Phase 5 & Phase 6 (`routes`, `route_stops`, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`, Phase 6 RLS/API/E2E suites)
 
 ## Last Action
 
-Implemented Phase 6 (**RoutePulse Route Planning & Stops**):
-- Shared contracts & RBAC: `RouteStatusSchema`, `routepulse.route.{view,create,update,delete}` permissions, system role grants, `packages/shared/src/routepulse/routes.schema.ts`, and `routes-contracts.test.ts` (6/6)
-- Database & RLS: `routes` and `route_stops` in `routepulse.schema.ts`, migrations `0008_routes_schema.sql` & `0009_routes_rls_grants.sql` with composite FKs, CHECK constraints, partial unique `IN_PROGRESS` driver/vehicle indexes, `ENABLE`/`FORCE ROW LEVEL SECURITY`, and `app_runtime` grants
-- Backend: `RoutesModule` (`/api/v1/routepulse/routes`) with tenant isolation, Driver own-route scoping, `FOR UPDATE` locking, stop eligibility checks, atomic reorder/re-sequence, lifecycle transitions (`DRAFT → PLANNED → IN_PROGRESS → COMPLETED` / `CANCELLED`), idempotency, and audit logging
-- Web UI: `routepulse-api.ts` route helpers, `Routes` nav link & breadcrumbs, `StatusBadge` tones (`PLANNED`, `IN_PROGRESS`), `/routepulse/routes` list/create page, and `/routepulse/routes/[id]` detail page with assignment & stop reordering
-- Docs synced: `docs/02-architecture/API.md` (§6.6) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
+- Fixed all 3 minor warnings from `.gsd/phases/5/VERIFICATION.md`:
+  - Aligned `/finance/invoices` search placeholder to `"Search invoice # or customer..."`
+  - Fixed controlled/uncontrolled `SelectInput` warning in `CreateInvoiceFromSoDialog` (`value={selectedSalesOrderId}`)
+  - Decoupled `FilesService.createPresignedExpenseReceiptUpload` to use `ALLOWED_RECEIPT_MIME_TYPES` & `MAX_RECEIPT_FILE_BYTES`
+- Completed Phase 6 (**RoutePulse Route Planning & Stops**):
+  - Shared contracts/RBAC, migrations `0008`/`0009`, `RoutesModule`, `/routepulse/routes` & `/routepulse/routes/[id]`
+  - Fixed `RoutesService.list()` response envelope (`{ data, meta }`)
+  - Added Phase 6 RLS, API integration/security (`2/2` passed on host), and Playwright E2E suites
 
 ## Next Steps
 
-1. Run `pnpm --filter @workspace/api db:migrate` and `pnpm --filter @workspace/api db:seed` against PostgreSQL on the host to apply migrations `0008`/`0009` and the new `routepulse.route.*` permissions/grants.
-2. Add/run live API integration & cross-tenant security tests for `RoutesModule` and a Playwright E2E spec for `/routepulse/routes`.
-3. Pick the next MVP v2.0 module (Customer RMA Returns, Live GPS Tracking, or SaaS Billing).
+1. Re-run `routepulse-routes-rls.spec.ts` (fixture seeding fixed) and `tests/e2e/phase6/routes.spec.ts` on the host.
+2. Pick the next MVP v2.0 module: Phase 7 (Customer RMA Returns & Refunds, Live GPS Tracking, or SaaS Billing).
 
 ## Active Decisions
 

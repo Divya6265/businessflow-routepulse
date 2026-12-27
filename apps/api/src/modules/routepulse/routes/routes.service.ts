@@ -351,7 +351,7 @@ export class RoutesService {
     actorUserId: string,
     actorPermissions: readonly string[],
     query: RouteQuery,
-  ): Promise<{ items: RouteSummary[]; meta: PaginationMeta }> {
+  ): Promise<{ data: RouteSummary[]; meta: PaginationMeta }> {
     return this.databaseService.runInTenantTransaction(companyId, async (tx) => {
       const conditions = [eq(routes.companyId, companyId)];
 
@@ -369,7 +369,7 @@ export class RoutesService {
         const ownDriverIds = ownDrivers.map((d) => d.id);
         if (ownDriverIds.length === 0) {
           return {
-            items: [],
+            data: [],
             meta: {
               page: query.page,
               limit: query.limit,
@@ -424,11 +424,11 @@ export class RoutesService {
         .limit(query.limit)
         .offset((query.page - 1) * query.limit);
 
-      const items = await this.hydrateSummaries(tx, companyId, rows);
+      const data = await this.hydrateSummaries(tx, companyId, rows);
       const total = countRow?.total ?? 0;
 
       return {
-        items,
+        data,
         meta: {
           page: query.page,
           limit: query.limit,

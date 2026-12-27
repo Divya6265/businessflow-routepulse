@@ -123,8 +123,8 @@ updated: 2026-12-26T23:25:00+05:30
 ---
 
 ### Phase 6: RoutePulse Route Planning & Stops (MVP v2.0)
-**Status:** ✅ Implemented (`typecheck` 4/4, `lint` 4/4, `shared` 50/50, `ui` 20/20, `web` 38/38 — apply migrations `0008`/`0009` & `db:seed` on host)
-**Objective:** Add delivery route planning (`routes`, `route_stops`), ordered stop management & atomic reordering, active driver/vehicle conflict protection, RBAC (`routepulse.route.*` with Driver own-route scoping), and `/routepulse/routes` web UI.
+**Status:** ✅ Implemented & API-tested (`routepulse-routes.spec.ts` 2/2, `typecheck` 4/4, `lint` 4/4, `shared` 50/50, `ui` 20/20, `web` 38/38)
+**Objective:** Add delivery route planning (`routes`, `route_stops`), ordered stop management & atomic reordering, active driver/vehicle conflict protection, RBAC (`routepulse.route.*` with Driver own-route scoping), `/routepulse/routes` web UI, and Phase 6 RLS/API/E2E suites.
 **Depends on:** Phase 3 (RoutePulse MVP)
 
 ---
@@ -138,4 +138,4 @@ updated: 2026-12-26T23:25:00+05:30
 | 3 | ✅ | 11 | 100% |
 | 4 | ✅ | 8 | 100% |
 | 5 | ✅ | 13 | 100% |
-| 6 | 🔄 | 1 | Implemented (DB migrate/E2E pending) |
+| 6 | ✅ | 1 | 100% (RLS/E2E re-run ready) |

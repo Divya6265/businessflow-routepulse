@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ALLOWED_POD_MIME_TYPES, MAX_POD_FILE_BYTES } from '@workspace/shared';
+import {
+  ALLOWED_POD_MIME_TYPES,
+  ALLOWED_RECEIPT_MIME_TYPES,
+  MAX_POD_FILE_BYTES,
+  MAX_RECEIPT_FILE_BYTES,
+} from '@workspace/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import { AppError } from '../../common/filters/all-exceptions.filter';
 import type { DrizzleTx } from '../../infrastructure/database/database.service';
@@ -220,8 +225,8 @@ export class FilesService {
       fileName: input.fileName,
       mimeType: input.mimeType,
       fileSize: input.fileSize,
-      allowedMimeTypes: ALLOWED_POD_MIME_TYPES,
-      maxFileBytes: MAX_POD_FILE_BYTES,
+      allowedMimeTypes: ALLOWED_RECEIPT_MIME_TYPES,
+      maxFileBytes: MAX_RECEIPT_FILE_BYTES,
       label: 'expense receipt',
     });
   }

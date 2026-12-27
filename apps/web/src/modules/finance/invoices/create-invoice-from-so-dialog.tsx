@@ -271,7 +271,7 @@ export function CreateInvoiceFromSoDialog({
             <FormField id="inv-from-so-select" label="Sales order" required>
               <SelectInput
                 id="inv-from-so-select"
-                value={selectedSalesOrderId || undefined}
+                value={selectedSalesOrderId}
                 onValueChange={(value) => {
                   setSelectedSalesOrderId(value);
                   setLineQuantities({});
