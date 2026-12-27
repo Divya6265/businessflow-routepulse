@@ -123,4 +123,14 @@ export class SalesOrdersController {
   ) {
     return this.salesOrdersService.listDeliveries(tenant.companyId, id);
   }
+
+  @Get(':id/invoices')
+  @RequirePermissions('sales.order.view', 'finance.invoice.view')
+  @ApiOperation({ summary: 'List Finance invoices linked to this sales order' })
+  async listInvoices(
+    @CurrentTenant() tenant: TenantContext,
+    @Param('id', ParseUuidPipe) id: string,
+  ) {
+    return this.salesOrdersService.listInvoices(tenant.companyId, id);
+  }
 }

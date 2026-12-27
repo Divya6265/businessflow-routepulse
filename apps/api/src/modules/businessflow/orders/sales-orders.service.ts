@@ -42,9 +42,15 @@ export type SalesOrderDeliveryReader = (
   remainingByOrderItemId: Record<string, number>;
 }>;
 
+export type SalesOrderInvoiceReader = (
+  companyId: string,
+  salesOrderId: string,
+) => Promise<unknown[]>;
+
 @Injectable()
 export class SalesOrdersService {
   private deliveryReader?: SalesOrderDeliveryReader;
+  private invoiceReader?: SalesOrderInvoiceReader;
 
   constructor(
     private readonly databaseService: DatabaseService,
@@ -55,6 +61,10 @@ export class SalesOrdersService {
 
   registerDeliveryReader(reader: SalesOrderDeliveryReader): void {
     this.deliveryReader = reader;
+  }
+
+  registerInvoiceReader(reader: SalesOrderInvoiceReader): void {
+    this.invoiceReader = reader;
   }
 
   private computeTotalsOrThrow(items: readonly SalesOrderLineInput[]) {
@@ -714,5 +724,25 @@ export class SalesOrdersService {
 
     const result = await this.deliveryReader(companyId, orderId);
     return result.deliveries;
+  }
+
+  async listInvoices(companyId: string, orderId: string): Promise<unknown[]> {
+    await this.databaseService.runInTenantTransaction(companyId, async (tx) => {
+      const [order] = await tx
+        .select({ id: salesOrders.id })
+        .from(salesOrders)
+        .where(and(eq(salesOrders.companyId, companyId), eq(salesOrders.id, orderId)))
+        .limit(1);
+
+      if (!order) {
+        throw new AppError('RESOURCE_NOT_FOUND', 404, 'Sales order not found.');
+      }
+    });
+
+    if (!this.invoiceReader) {
+      return [];
+    }
+
+    return this.invoiceReader(companyId, orderId);
   }
 }
