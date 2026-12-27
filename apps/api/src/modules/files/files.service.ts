@@ -11,14 +11,52 @@ import {
 } from '../../infrastructure/storage/storage.service';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ALLOWED_MIME_TYPE_SET: ReadonlySet<string> = new Set(ALLOWED_POD_MIME_TYPES);
+
+export type FileUploadScope = 'deliveries' | 'expenses';
+export type FileUploadSubPath = 'proof' | 'receipt';
+
+const ALLOWED_UPLOAD_SCOPES: ReadonlySet<string> = new Set<FileUploadScope>([
+  'deliveries',
+  'expenses',
+]);
+const ALLOWED_UPLOAD_SUB_PATHS: ReadonlySet<string> = new Set<FileUploadSubPath>([
+  'proof',
+  'receipt',
+]);
+const ALLOWED_SUB_PATHS_BY_SCOPE: Readonly<Record<FileUploadScope, ReadonlySet<string>>> = {
+  deliveries: new Set<FileUploadSubPath>(['proof']),
+  expenses: new Set<FileUploadSubPath>(['receipt']),
+};
 
 export type FileRecord = typeof files.$inferSelect;
+
+export interface CreatePresignedScopedUploadInput {
+  companyId: string;
+  userId: string;
+  scope: FileUploadScope;
+  entityId: string;
+  subPath: FileUploadSubPath;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  allowedMimeTypes?: readonly string[];
+  maxFileBytes?: number;
+  label?: string;
+}
 
 export interface CreatePresignedDeliveryProofUploadInput {
   companyId: string;
   userId: string;
   deliveryId: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+}
+
+export interface CreatePresignedExpenseReceiptUploadInput {
+  companyId: string;
+  userId: string;
+  expenseId: string;
   fileName: string;
   mimeType: string;
   fileSize: number;
@@ -34,23 +72,59 @@ export interface PresignedDeliveryProofUploadResult {
 export class FilesService {
   constructor(private readonly storageService: StorageService) {}
 
-  async createPresignedDeliveryProofUpload(
+  async createPresignedScopedUpload(
     tx: DrizzleTx,
-    input: CreatePresignedDeliveryProofUploadInput,
+    input: CreatePresignedScopedUploadInput,
   ): Promise<PresignedDeliveryProofUploadResult> {
     this.assertUuid(input.companyId, 'companyId');
     this.assertUuid(input.userId, 'userId');
-    this.assertUuid(input.deliveryId, 'deliveryId');
+    this.assertUuid(input.entityId, 'entityId');
 
-    if (!ALLOWED_MIME_TYPE_SET.has(input.mimeType)) {
+    if (!ALLOWED_UPLOAD_SCOPES.has(input.scope)) {
       throw new AppError(
         'VALIDATION_ERROR',
         HttpStatus.UNPROCESSABLE_ENTITY,
-        'Unsupported file MIME type for proof of delivery.',
+        'Unsupported file upload scope.',
+        [
+          {
+            field: 'scope',
+            message: `Allowed scopes: ${Array.from(ALLOWED_UPLOAD_SCOPES).join(', ')}`,
+          },
+        ],
+      );
+    }
+
+    if (
+      !ALLOWED_UPLOAD_SUB_PATHS.has(input.subPath) ||
+      !ALLOWED_SUB_PATHS_BY_SCOPE[input.scope].has(input.subPath)
+    ) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'Unsupported file upload sub-path.',
+        [
+          {
+            field: 'subPath',
+            message: `Allowed sub-paths for ${input.scope}: ${Array.from(ALLOWED_SUB_PATHS_BY_SCOPE[input.scope]).join(', ')}`,
+          },
+        ],
+      );
+    }
+
+    const allowedMimeTypes = input.allowedMimeTypes ?? ALLOWED_POD_MIME_TYPES;
+    const maxFileBytes = input.maxFileBytes ?? MAX_POD_FILE_BYTES;
+    const label = input.label ?? 'file upload';
+    const allowedMimeTypeSet: ReadonlySet<string> = new Set(allowedMimeTypes);
+
+    if (!allowedMimeTypeSet.has(input.mimeType)) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        `Unsupported file MIME type for ${label}.`,
         [
           {
             field: 'mimeType',
-            message: `Allowed MIME types: ${ALLOWED_POD_MIME_TYPES.join(', ')}`,
+            message: `Allowed MIME types: ${allowedMimeTypes.join(', ')}`,
           },
         ],
       );
@@ -59,16 +133,16 @@ export class FilesService {
     if (
       !Number.isInteger(input.fileSize) ||
       input.fileSize < 1 ||
-      input.fileSize > MAX_POD_FILE_BYTES
+      input.fileSize > maxFileBytes
     ) {
       throw new AppError(
         'VALIDATION_ERROR',
         HttpStatus.UNPROCESSABLE_ENTITY,
-        `File size must be between 1 byte and ${MAX_POD_FILE_BYTES} bytes.`,
+        `File size must be between 1 byte and ${maxFileBytes} bytes.`,
         [
           {
             field: 'fileSize',
-            message: `Must be a whole integer between 1 and ${MAX_POD_FILE_BYTES}`,
+            message: `Must be a whole integer between 1 and ${maxFileBytes}`,
           },
         ],
       );
@@ -76,7 +150,7 @@ export class FilesService {
 
     const sanitizedOriginalName = this.sanitizeDisplayFileName(input.fileName);
     const fileId = randomUUID();
-    const storageKey = `companies/${input.companyId}/deliveries/${input.deliveryId}/proof/${fileId}`;
+    const storageKey = `companies/${input.companyId}/${input.scope}/${input.entityId}/${input.subPath}/${fileId}`;
 
     const uploadUrl = await this.storageService.createPresignedUploadUrl(
       storageKey,
@@ -104,6 +178,52 @@ export class FilesService {
       uploadUrl,
       expiresInSeconds: DEFAULT_PRESIGNED_URL_TTL_SECONDS,
     };
+  }
+
+  async createPresignedDeliveryProofUpload(
+    tx: DrizzleTx,
+    input: CreatePresignedDeliveryProofUploadInput,
+  ): Promise<PresignedDeliveryProofUploadResult> {
+    this.assertUuid(input.companyId, 'companyId');
+    this.assertUuid(input.userId, 'userId');
+    this.assertUuid(input.deliveryId, 'deliveryId');
+
+    return this.createPresignedScopedUpload(tx, {
+      companyId: input.companyId,
+      userId: input.userId,
+      scope: 'deliveries',
+      entityId: input.deliveryId,
+      subPath: 'proof',
+      fileName: input.fileName,
+      mimeType: input.mimeType,
+      fileSize: input.fileSize,
+      allowedMimeTypes: ALLOWED_POD_MIME_TYPES,
+      maxFileBytes: MAX_POD_FILE_BYTES,
+      label: 'proof of delivery',
+    });
+  }
+
+  async createPresignedExpenseReceiptUpload(
+    tx: DrizzleTx,
+    input: CreatePresignedExpenseReceiptUploadInput,
+  ): Promise<PresignedDeliveryProofUploadResult> {
+    this.assertUuid(input.companyId, 'companyId');
+    this.assertUuid(input.userId, 'userId');
+    this.assertUuid(input.expenseId, 'expenseId');
+
+    return this.createPresignedScopedUpload(tx, {
+      companyId: input.companyId,
+      userId: input.userId,
+      scope: 'expenses',
+      entityId: input.expenseId,
+      subPath: 'receipt',
+      fileName: input.fileName,
+      mimeType: input.mimeType,
+      fileSize: input.fileSize,
+      allowedMimeTypes: ALLOWED_POD_MIME_TYPES,
+      maxFileBytes: MAX_POD_FILE_BYTES,
+      label: 'expense receipt',
+    });
   }
 
   async getAuthorizedFile(

@@ -23,6 +23,13 @@ const STATUS_TONE_MAP: Record<string, StatusTone> = {
   SUSPENDED: 'danger',
   REVOKED: 'danger',
   EXPIRED: 'neutral',
+  ISSUED: 'info',
+  PARTIALLY_PAID: 'warning',
+  PAID: 'success',
+  OVERDUE: 'danger',
+  VOID: 'neutral',
+  VOIDED: 'neutral',
+  RECORDED: 'success',
 };
 
 function formatStatusLabel(status: string): string {
