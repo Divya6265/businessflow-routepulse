@@ -9,3 +9,4 @@ export * from './businessflow-partners.schema';
 export * from './businessflow-orders.schema';
 export * from './files.schema';
 export * from './routepulse.schema';
+export * from './finance.schema';
