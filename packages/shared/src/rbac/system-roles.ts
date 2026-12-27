@@ -30,7 +30,9 @@ export const SYSTEM_ROLES: readonly SystemRoleDefinition[] = [
     slug: 'admin',
     name: 'Admin',
     description: 'Day-to-day company administration across BusinessFlow and RoutePulse.',
-    permissions: ALL_KEYS.filter((key) => key !== 'roles.permission.manage'),
+    permissions: ALL_KEYS.filter(
+      (key) => key !== 'roles.permission.manage' && key !== 'billing.subscription.manage',
+    ),
   },
   {
     slug: 'manager',
@@ -127,6 +129,7 @@ export const SYSTEM_ROLES: readonly SystemRoleDefinition[] = [
       'finance.expense.void',
       'finance.category.manage',
       'finance.report.view',
+      'billing.subscription.view',
     ],
   },
   {

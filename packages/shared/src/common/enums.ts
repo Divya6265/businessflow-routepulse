@@ -164,3 +164,14 @@ export const RefundMethodSchema = z.enum([
   'OTHER',
 ]);
 export type RefundMethod = z.infer<typeof RefundMethodSchema>;
+
+export const SubscriptionStatusSchema = z.enum([
+  'TRIALING',
+  'ACTIVE',
+  'PAST_DUE',
+  'CANCELLED',
+]);
+export type SubscriptionStatus = z.infer<typeof SubscriptionStatusSchema>;
+
+export const BillingCycleSchema = z.enum(['MONTHLY', 'YEARLY']);
+export type BillingCycle = z.infer<typeof BillingCycleSchema>;

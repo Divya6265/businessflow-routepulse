@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   Building2,
   ClipboardList,
+  CreditCard,
   DollarSign,
   Factory,
   FileText,
@@ -55,6 +56,13 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
         href: '/audit-logs',
         icon: React.createElement(ClipboardList, { className: 'h-4 w-4', 'aria-hidden': true }),
         requiredPermissions: 'audit.log.view',
+      },
+      {
+        id: 'billing',
+        label: 'Billing & Plans',
+        href: '/billing',
+        icon: React.createElement(CreditCard, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'billing.subscription.view',
       },
       {
         id: 'settings',
@@ -207,6 +215,7 @@ const CORE_ROUTE_TITLES: Record<string, string> = {
   '/company/profile': 'Company Profile',
   '/team': 'Team & Roles',
   '/audit-logs': 'Audit Logs',
+  '/billing': 'Billing & Plans',
   '/settings/profile': 'Account Settings',
 };
 

@@ -7,23 +7,22 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 8 - Live GPS Tracking & Driver Updates (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
-**Status:** ✅ Build, typecheck, lint green (`typecheck` 4/4, `lint` 4/4, `shared` 57/57, `ui` 20/20, `web` 38/38)
-**Plan:** Live GPS Tracking (`location_pings`, migrations `0012`/`0013`, `TrackingModule`, `/routepulse/tracking`)
+**Phase:** 9 - SaaS Billing & Subscriptions (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
+**Status:** ✅ All planned MVP v2.0 modules implemented (Phases 1–9)
+**Plan:** SaaS Billing (`billing_plans`, `company_subscriptions`, migrations `0014`/`0015`, `BillingModule`, `/billing`)
 
 ## Last Action
 
-Implemented Phase 8 (**Live GPS Tracking & Driver Updates**):
-- Shared contracts & RBAC: `routepulse.tracking.{view,submit}` permissions & role grants, `tracking.schema.ts`, and `tracking-contracts.test.ts` (3/3)
-- Database & RLS: append-only `location_pings` table in `routepulse.schema.ts`, migrations `0012_tracking_schema.sql` & `0013_tracking_rls_grants.sql` with composite FKs, coordinate/metric CHECK constraints, `ENABLE`/`FORCE ROW LEVEL SECURITY`, append-only `app_runtime` grants (`SELECT, INSERT`), and `resetTestDb()` sync
-- Backend: `TrackingModule` (`/api/v1/routepulse/tracking`) with `POST /pings`, `GET /live`, `GET /history` (`{ data, meta }` envelope) and strict `Driver` own-profile scoping
-- Web UI: `routepulse-api.ts` tracking helpers, `Live Tracking` nav link & breadcrumbs, `/routepulse/tracking` live polling dashboard with OpenStreetMap links and `Record GPS Ping` dialog
-- Docs synced: `docs/02-architecture/API.md` (§6.8) and `docs/02-architecture/RBAC_AND_PERMISSIONS.md`
+Implemented Phase 9 (**SaaS Billing & Subscriptions**):
+- Shared contracts & RBAC: `SubscriptionStatusSchema`, `BillingCycleSchema`, `billing.subscription.{view,manage}` (`manage` Owner-only), `billing.schema.ts`, and `billing-contracts.test.ts`
+- Database & RLS: global `billing_plans` catalog (seeded with `starter`, `growth`, `enterprise`) + RLS-protected `company_subscriptions`, migrations `0014_billing_schema.sql` & `0015_billing_rls_grants.sql`, and `resetTestDb()` sync
+- Backend: `BillingModule` (`/api/v1/billing`) with `GET /plans`, `GET /subscription` (with live usage counts & lazy 14-day trial creation), `POST /subscription/change-plan`, `/cancel`, `/resume` + audit logs
+- Web UI: `billing-api.ts`, `Billing & Plans` nav link & breadcrumbs, `StatusBadge` tones (`TRIALING`, `PAST_DUE`), `/billing` page with quota bars & plan comparison cards
 
 ## Next Steps
 
-1. Run `pnpm --filter @workspace/api db:migrate`, `pnpm --filter @workspace/api db:migrate:test`, and `pnpm --filter @workspace/api db:seed` on the host.
-2. Add live GPS tracking RLS/API/E2E tests or move to the next MVP v2.0 module (SaaS Billing & Subscriptions).
+1. Run `pnpm --filter @workspace/api db:migrate`, `pnpm --filter @workspace/api db:migrate:test`, and `pnpm --filter @workspace/api db:seed` on the host to apply Phases 8 & 9 migrations (`0012`–`0015`).
+2. Run live integration/E2E suites and commit Phases 8 & 9.
 
 ## Active Decisions
 

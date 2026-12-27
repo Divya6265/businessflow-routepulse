@@ -99,6 +99,20 @@
       "when": 1799200010000,
       "tag": "0013_tracking_rls_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1799500000000,
+      "tag": "0014_billing_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1799500010000,
+      "tag": "0015_billing_rls_grants",
+      "breakpoints": true
     }
   ]
 }

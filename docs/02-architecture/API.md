@@ -484,6 +484,18 @@ Base endpoint: `GET /api/v1/finance/dashboard`
   - `netProfitAccrual` (`Total Invoiced − Recorded Expenses`) and `netProfitCash` (`Total Collected − Recorded Expenses`) are returned as signed `NUMERIC(18,2)` decimal strings (e.g., `"35.00"`, `"-450.00"`; never `"-0.00"`).
   - `arAging` groups point-in-time open receivables (`ISSUED` and `PARTIALLY_PAID`) into `current`, `days1To30`, `days31To60`, `days61To90`, and `days90Plus`.
 
+## 7.6 Billing & Subscriptions API
+
+Base endpoint: `/api/v1/billing`
+
+| Method | Endpoint | Permission | Purpose |
+|---|---|---|---|
+| GET | /billing/plans | `billing.subscription.view` | List active SaaS subscription plans (`starter`, `growth`, `enterprise`) |
+| GET | /billing/subscription | `billing.subscription.view` | Get active company subscription and live resource quota usage (`users`, `warehouses`, `drivers`); lazily creates a 14-day `TRIALING` subscription if missing |
+| POST | /billing/subscription/change-plan | `billing.subscription.manage` | Switch company plan & billing cycle (`MONTHLY` / `YEARLY`, Owner-only) |
+| POST | /billing/subscription/cancel | `billing.subscription.manage` | Schedule subscription cancellation at period end (Owner-only) |
+| POST | /billing/subscription/resume | `billing.subscription.manage` | Resume a subscription scheduled for cancellation (Owner-only) |
+
 # 8. Cross-Module Integration APIs
 
 Cross-module operations should be coordinated through internal application services.

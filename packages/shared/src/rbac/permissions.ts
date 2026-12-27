@@ -587,6 +587,22 @@ export const PERMISSION_CATALOG = [
     action: 'view',
     description: 'View finance P&L and AR summary reports',
   },
+
+  // SaaS Billing & Subscriptions
+  {
+    key: 'billing.subscription.view',
+    module: 'billing',
+    resource: 'subscription',
+    action: 'view',
+    description: 'View company subscription plan and quota usage',
+  },
+  {
+    key: 'billing.subscription.manage',
+    module: 'billing',
+    resource: 'subscription',
+    action: 'manage',
+    description: 'Change subscription plans, billing cycle, and cancellation status',
+  },
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_CATALOG)[number]['key'];

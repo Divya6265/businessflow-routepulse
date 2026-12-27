@@ -221,6 +221,8 @@ Examples:
 - finance.category.manage
 - finance.report.view
 - settings.company.update
+- billing.subscription.view
+- billing.subscription.manage
 - users.membership.manage
 - roles.permission.manage
 

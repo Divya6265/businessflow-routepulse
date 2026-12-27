@@ -15,6 +15,7 @@ import { OutboxModule } from './infrastructure/outbox/outbox.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BillingModule } from './modules/billing/billing.module';
 import { BusinessFlowModule } from './modules/businessflow/businessflow.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { FilesModule } from './modules/files/files.module';
@@ -49,6 +50,7 @@ import { UsersModule } from './modules/users/users.module';
     BusinessFlowModule,
     RoutePulseModule,
     FinanceModule,
+    BillingModule,
   ],
   controllers: [HealthController],
   providers: [
