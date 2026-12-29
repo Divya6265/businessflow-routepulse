@@ -1,6 +1,6 @@
 # BusinessFlow + RoutePulse
 
-Multi-tenant SaaS platform combining **BusinessFlow** (products, variants, inventory, warehouses, customers, suppliers, purchases, sales) and **RoutePulse** (drivers, vehicles, routes, deliveries, assignments, proof of delivery) inside a modular monolith architecture.
+Multi-tenant SaaS platform combining **Core Platform** (auth, companies, RBAC, audit logs, SaaS billing & quotas), **BusinessFlow** (products, variants, inventory, warehouses, customers, suppliers, purchases, sales, RMA returns), **RoutePulse** (drivers, vehicles, route planning, deliveries, live GPS tracking, proof of delivery), and **Finance & Accounting** (invoices, payments, expenses, P&L) inside a modular monolith architecture.
 
 ## Technology Stack
 
@@ -42,7 +42,7 @@ saas project/
 │   └── ui/                 # Shared design tokens, themes, and shadcn/ui components
 ├── scripts/                # Validation and search utilities
 ├── tests/
-│   └── e2e/                # Playwright end-to-end suites (Phases 1–4) and Mailpit helpers
+│   └── e2e/                # Playwright end-to-end suites (Phases 1–9) and Mailpit helpers
 ├── AGENTS.md               # Domain, multi-tenancy, and security rules
 ├── DECISIONS.md            # Architecture Decision Records (ADRs)
 ├── GSD-STYLE.md            # GSD authoring style guide
@@ -50,6 +50,20 @@ saas project/
 ├── model_capabilities.yaml # Model capability matrix
 └── VERSION
 ```
+
+## Implemented Modules (Phases 1–9)
+
+| Phase | Module | Highlights |
+|---|---|---|
+| 1 | Core Platform | Auth (Argon2id + JWT + rotating refresh), companies, memberships, RBAC, RLS, audit logs |
+| 2 | BusinessFlow MVP | Categories, products/variants, warehouses, inventory/transfers, customers, suppliers, PO/SO |
+| 3 | RoutePulse MVP | Drivers, vehicles, multi-delivery allocation, POD + MinIO/S3, `pg-boss` outbox sync |
+| 4 | Dashboards & Hardening | Operational KPI dashboards, security headers, full MVP smoke suite |
+| 5 | Finance & Accounting | AR invoices (standalone & SO-linked), payments, expenses/receipts, P&L & AR aging |
+| 6 | Route Planning & Stops | `routes` & `route_stops`, stop ordering/re-sequencing, active driver/vehicle conflict guards |
+| 7 | RMA Returns & Refunds | `sales_returns`, approve/reject/cancel/receive (`SALE_RETURN` restock), partial refunds |
+| 8 | Live GPS Tracking | Append-only `location_pings`, live driver polling dashboard, OpenStreetMap links |
+| 9 | SaaS Billing & Quotas | `billing_plans`, `company_subscriptions` (RLS), live usage bars, enforced plan limits |
 
 ## Quick Links
 

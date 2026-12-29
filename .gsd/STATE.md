@@ -7,22 +7,21 @@ updated: 2026-12-27T19:06:00+05:30
 ## Current Position
 
 **Milestone:** MVP v2.0
-**Phase:** 9 - SaaS Billing & Subscriptions (Implemented — run `db:migrate`, `db:migrate:test`, `db:seed` on host)
-**Status:** ✅ All planned MVP v2.0 modules implemented (Phases 1–9)
-**Plan:** SaaS Billing (`billing_plans`, `company_subscriptions`, migrations `0014`/`0015`, `BillingModule`, `/billing`)
+**Phase:** Complete (Phases 1–9 implemented, tested & migrated)
+**Status:** ✅ Ready for release wrap-up
+**Plan:** Complete (`README.md` synced; `nest build` & `next build` check executed)
 
 ## Last Action
 
-Implemented Phase 9 (**SaaS Billing & Subscriptions**):
-- Shared contracts & RBAC: `SubscriptionStatusSchema`, `BillingCycleSchema`, `billing.subscription.{view,manage}` (`manage` Owner-only), `billing.schema.ts`, and `billing-contracts.test.ts`
-- Database & RLS: global `billing_plans` catalog (seeded with `starter`, `growth`, `enterprise`) + RLS-protected `company_subscriptions`, migrations `0014_billing_schema.sql` & `0015_billing_rls_grants.sql`, and `resetTestDb()` sync
-- Backend: `BillingModule` (`/api/v1/billing`) with `GET /plans`, `GET /subscription` (with live usage counts & lazy 14-day trial creation), `POST /subscription/change-plan`, `/cancel`, `/resume` + audit logs
-- Web UI: `billing-api.ts`, `Billing & Plans` nav link & breadcrumbs, `StatusBadge` tones (`TRIALING`, `PAST_DUE`), `/billing` page with quota bars & plan comparison cards
+- Applied and verified Phase 9 Billing migrations (`0014`–`0016`) on dev & test databases (`billing-rls.spec.ts` 3/3, `billing.spec.ts` 3/3 including `maxWarehouses` quota enforcement)
+- Fixed `billing_plans` privilege hardening (`REVOKE INSERT, UPDATE, DELETE` for `app_runtime`)
+- Wired `BillingService.assertQuotaAvailable(...)` across `DriversService`, `WarehousesService`, and `MembershipsService`
+- Synced `README.md` with Phases 1–9 module overview
 
 ## Next Steps
 
-1. Run `pnpm --filter @workspace/api db:migrate`, `pnpm --filter @workspace/api db:migrate:test`, and `pnpm --filter @workspace/api db:seed` on the host to apply Phases 8 & 9 migrations (`0012`–`0015`).
-2. Run live integration/E2E suites and commit Phases 8 & 9.
+1. Commit final `README.md` and state updates.
+2. Optional: integrate a real payment gateway (Stripe/Razorpay checkout & webhooks) when deploying commercially.
 
 ## Active Decisions
 

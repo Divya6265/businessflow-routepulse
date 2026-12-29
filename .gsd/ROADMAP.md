@@ -144,8 +144,8 @@ updated: 2026-12-26T23:25:00+05:30
 ---
 
 ### Phase 9: SaaS Billing & Subscriptions (MVP v2.0)
-**Status:** ✅ Implemented (run migrations `0014`/`0015` & `db:seed` on host)
-**Objective:** Add global `billing_plans` catalog, RLS-isolated `company_subscriptions`, live resource quota tracking (`users`, `warehouses`, `drivers`), Owner-only plan change/cancel/resume API (`/api/v1/billing`), and `/billing` UI.
+**Status:** ✅ Complete & Verified (`billing-rls` 3/3, `billing` 3/3, quota enforcement active, `billing_plans` read-only hardened)
+**Objective:** Add global `billing_plans` catalog, RLS-isolated `company_subscriptions`, live resource quota tracking (`users`, `warehouses`, `drivers`), enforced quota guards, Owner-only plan change/cancel/resume API (`/api/v1/billing`), and `/billing` UI.
 **Depends on:** Phase 1 (Core Platform)
 
 ---
@@ -160,6 +160,6 @@ updated: 2026-12-26T23:25:00+05:30
 | 4 | ✅ | 8 | 100% |
 | 5 | ✅ | 13 | 100% |
 | 6 | ✅ | 1 | 100% |
-| 7 | ✅ | 1 | 100% (E2E passed) |
-| 8 | ✅ | 1 | 100% (tests authored) |
-| 9 | ✅ | 1 | 100% (DB migrate pending) |
+| 7 | ✅ | 1 | 100% |
+| 8 | ✅ | 1 | 100% |
+| 9 | ✅ | 1 | 100% |
