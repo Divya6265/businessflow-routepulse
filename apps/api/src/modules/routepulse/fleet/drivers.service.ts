@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type {
   CreateDriverInput,
   DriverAvailabilityStatus,
@@ -18,6 +18,7 @@ import {
   drivers,
 } from '../../../infrastructure/database/schema';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
+import { BillingService } from '../../billing/billing.service';
 
 function normalizeOptionalText(value: string | null | undefined): string | null | undefined {
   if (value === undefined) return undefined;
@@ -47,6 +48,7 @@ export class DriversService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional() private readonly billingService?: BillingService,
   ) {}
 
   async list(
@@ -133,6 +135,7 @@ export class DriversService {
 
     try {
       return await this.databaseService.runInTenantTransaction(companyId, async (tx) => {
+        await this.billingService?.assertQuotaAvailable(tx, companyId, 'drivers');
         if (input.userId) {
           const [membership] = await tx
             .select({ id: companyMemberships.id })

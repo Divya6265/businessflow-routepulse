@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { and, asc, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import type {
   AcceptInvitationInput,
@@ -26,6 +26,7 @@ import {
 } from '../../infrastructure/database/schema';
 import { OutboxService } from '../../infrastructure/outbox/outbox.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { BillingService } from '../billing/billing.service';
 import { generateOpaqueToken, hashOpaqueToken } from '../auth/auth.service';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,6 +37,7 @@ export class MembershipsService {
     private readonly databaseService: DatabaseService,
     private readonly outboxService: OutboxService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional() private readonly billingService?: BillingService,
   ) {}
 
   private async getSystemOwnerRoleId(tx: DrizzleTx): Promise<string> {
@@ -507,6 +509,7 @@ export class MembershipsService {
     return this.databaseService.runInTenantTransaction(
       tenant.companyId,
       async (tx) => {
+        await this.billingService?.assertQuotaAvailable(tx, tenant.companyId, 'users');
         const ownerRoleId = await this.getSystemOwnerRoleId(tx);
         const callerIsOwner = tenant.roleIds.includes(ownerRoleId);
 

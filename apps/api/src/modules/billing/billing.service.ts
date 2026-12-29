@@ -68,6 +68,41 @@ export class BillingService {
     };
   }
 
+  async assertQuotaAvailable(
+    tx: DrizzleTx,
+    companyId: string,
+    resource: 'users' | 'warehouses' | 'drivers',
+  ): Promise<void> {
+    const sub = await this.getOrCreateSubscriptionRow(tx, companyId);
+    const [plan] = await tx
+      .select()
+      .from(billingPlans)
+      .where(eq(billingPlans.id, sub.planId))
+      .limit(1);
+    if (!plan) {
+      return;
+    }
+
+    const usage = await this.computeUsage(tx, companyId);
+    const checks: Record<
+      'users' | 'warehouses' | 'drivers',
+      { used: number; limit: number; label: string }
+    > = {
+      users: { used: usage.usersCount, limit: plan.maxUsers, label: 'team members' },
+      warehouses: { used: usage.warehousesCount, limit: plan.maxWarehouses, label: 'warehouses' },
+      drivers: { used: usage.driversCount, limit: plan.maxDrivers, label: 'drivers' },
+    };
+
+    const current = checks[resource];
+    if (current.used >= current.limit) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        422,
+        `Plan limit reached: your ${plan.name} plan allows up to ${current.limit} ${current.label}. Upgrade your plan in Billing & Plans to add more.`,
+      );
+    }
+  }
+
   private async getOrCreateSubscriptionRow(tx: DrizzleTx, companyId: string) {
     const [existing] = await tx
       .select()

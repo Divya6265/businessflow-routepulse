@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type {
   CatalogStatus,
   CreateWarehouseInput,
@@ -20,6 +20,7 @@ import {
   warehouses,
 } from '../../../infrastructure/database/schema';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
+import { BillingService } from '../../billing/billing.service';
 
 function toWarehouseSummary(row: typeof warehouses.$inferSelect): WarehouseSummary {
   return {
@@ -39,6 +40,7 @@ export class WarehousesService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional() private readonly billingService?: BillingService,
   ) {}
 
   async list(
@@ -117,6 +119,7 @@ export class WarehousesService {
   ): Promise<WarehouseSummary> {
     try {
       return await this.databaseService.runInTenantTransaction(companyId, async (tx) => {
+        await this.billingService?.assertQuotaAvailable(tx, companyId, 'warehouses');
         const [created] = await tx
           .insert(warehouses)
           .values({

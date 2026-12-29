@@ -11,4 +11,6 @@ CREATE POLICY company_subscriptions_tenant_policy ON "company_subscriptions"
 -- Global read-only catalog for billing_plans; DML on company_subscriptions for app_runtime
 GRANT SELECT ON public.billing_plans TO app_runtime;
 --> statement-breakpoint
+REVOKE INSERT, UPDATE, DELETE ON public.billing_plans FROM app_runtime;
+--> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.company_subscriptions TO app_runtime;

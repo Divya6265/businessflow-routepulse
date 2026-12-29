@@ -113,6 +113,13 @@
       "when": 1799500010000,
       "tag": "0015_billing_rls_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1799500020000,
+      "tag": "0016_billing_plans_readonly",
+      "breakpoints": true
     }
   ]
 }
