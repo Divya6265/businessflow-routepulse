@@ -73,6 +73,6 @@ saas project/
 - [ARCHITECTURE.md](docs/02-architecture/ARCHITECTURE.md) & [DATABASE.md](docs/02-architecture/DATABASE.md)
 - [MULTI_TENANCY.md](docs/02-architecture/MULTI_TENANCY.md) & [RBAC_AND_PERMISSIONS.md](docs/02-architecture/RBAC_AND_PERMISSIONS.md)
 - [API.md](docs/02-architecture/API.md) & [DESIGN.md](docs/03-design/DESIGN.md)
-- [SETUP.md](docs/04-development/SETUP.md) & [FEATURE_DEVELOPMENT.md](docs/04-development/FEATURE_DEVELOPMENT.md)
+- [SETUP.md](docs/04-development/SETUP.md), [DEPLOYMENT.md](docs/04-development/DEPLOYMENT.md) & [FEATURE_DEVELOPMENT.md](docs/04-development/FEATURE_DEVELOPMENT.md)
 - [AUTHENTICATION_SECURITY.md](docs/05-security/AUTHENTICATION_SECURITY.md)
 - [INTEGRATION_FLOWS.md](docs/06-integrations/INTEGRATION_FLOWS.md) & [TESTING_STRATEGY.md](docs/07-quality/TESTING_STRATEGY.md)
