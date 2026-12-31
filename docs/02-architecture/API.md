@@ -495,6 +495,9 @@ Base endpoint: `/api/v1/billing`
 | POST | /billing/subscription/change-plan | `billing.subscription.manage` | Switch company plan & billing cycle (`MONTHLY` / `YEARLY`, Owner-only) |
 | POST | /billing/subscription/cancel | `billing.subscription.manage` | Schedule subscription cancellation at period end (Owner-only) |
 | POST | /billing/subscription/resume | `billing.subscription.manage` | Resume a subscription scheduled for cancellation (Owner-only) |
+| POST | /billing/razorpay/order | `billing.subscription.manage` | Create a Razorpay checkout order for upgrading/changing plan (exact `bigint` minor units) |
+| POST | /billing/razorpay/verify | `billing.subscription.manage` | Verify HMAC-SHA256 Razorpay payment signature (`timingSafeEqual`) and activate plan |
+| POST | /billing/razorpay/webhook | Public (HMAC-SHA256 verified) | Handle `payment.captured`, `order.paid`, and `payment.failed` Razorpay webhook events |
 
 # 8. Cross-Module Integration APIs
 

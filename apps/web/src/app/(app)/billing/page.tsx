@@ -20,11 +20,48 @@ import {
 import {
   cancelCompanySubscription,
   changeSubscriptionPlan,
+  createRazorpayOrder,
   getCompanySubscription,
   listBillingPlans,
   resumeCompanySubscription,
+  verifyRazorpayPayment,
 } from '../../../lib/billing-api';
 import { useAuth } from '../../../providers/auth-provider';
+
+interface RazorpayCheckoutResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: RazorpayCheckoutResponse) => void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 function QuotaBar({ label, used, limit }: { label: string; used: number; limit: number }) {
   const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
@@ -97,6 +134,45 @@ function BillingContent() {
       await refresh();
     },
     onError: (err) => setActionError(err instanceof Error ? err.message : 'Resume failed.'),
+  });
+
+  const razorpayMutation = useMutation({
+    mutationFn: async (planSlug: string) => {
+      const order = await createRazorpayOrder({ planSlug, billingCycle: cycle });
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error('Could not load Razorpay checkout script.');
+      }
+      await new Promise<void>((resolve, reject) => {
+        const checkout = new window.Razorpay!({
+          key: order.keyId,
+          amount: order.amountMinorUnits,
+          currency: order.currency,
+          name: 'BusinessFlow + RoutePulse',
+          description: `${order.planName} (${order.billingCycle})`,
+          order_id: order.orderId,
+          handler: async (resp) => {
+            try {
+              await verifyRazorpayPayment({
+                razorpayOrderId: resp.razorpay_order_id,
+                razorpayPaymentId: resp.razorpay_payment_id,
+                razorpaySignature: resp.razorpay_signature,
+              });
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          },
+        });
+        checkout.open();
+      });
+    },
+    onSuccess: async () => {
+      setActionError(null);
+      await refresh();
+    },
+    onError: (err) =>
+      setActionError(err instanceof Error ? err.message : 'Razorpay checkout failed.'),
   });
 
   if (subQuery.isLoading || plansQuery.isLoading) {
@@ -236,14 +312,27 @@ function BillingContent() {
                   <li>Up to {plan.maxDrivers} drivers</li>
                 </ul>
                 {canManage ? (
-                  <Button
-                    className="w-full"
-                    variant={isCurrent ? 'outline' : 'primary'}
-                    disabled={isCurrent || changeMutation.isPending}
-                    onClick={() => changeMutation.mutate(plan.slug)}
-                  >
-                    {isCurrent ? 'Active Plan' : `Switch to ${plan.name}`}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button
+                      className="w-full"
+                      variant={isCurrent ? 'outline' : 'primary'}
+                      disabled={isCurrent || changeMutation.isPending || razorpayMutation.isPending}
+                      onClick={() => changeMutation.mutate(plan.slug)}
+                    >
+                      {isCurrent ? 'Active Plan' : `Switch to ${plan.name}`}
+                    </Button>
+                    {!isCurrent ? (
+                      <Button
+                        className="w-full"
+                        variant="outline"
+                        size="sm"
+                        disabled={razorpayMutation.isPending || changeMutation.isPending}
+                        onClick={() => razorpayMutation.mutate(plan.slug)}
+                      >
+                        {razorpayMutation.isPending ? 'Opening Razorpay...' : 'Pay with Razorpay'}
+                      </Button>
+                    ) : null}
+                  </div>
                 ) : null}
               </CardContent>
             </Card>

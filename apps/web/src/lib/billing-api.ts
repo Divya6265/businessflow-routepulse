@@ -2,6 +2,9 @@ import type {
   BillingPlanSummary,
   ChangePlanInput,
   CompanySubscriptionDetail,
+  CreateRazorpayOrderInput,
+  CreateRazorpayOrderResponse,
+  VerifyRazorpayPaymentInput,
 } from '@workspace/shared';
 import { apiRequest } from './api-client';
 
@@ -31,5 +34,23 @@ export function cancelCompanySubscription(): Promise<CompanySubscriptionDetail> 
 export function resumeCompanySubscription(): Promise<CompanySubscriptionDetail> {
   return apiRequest<CompanySubscriptionDetail>('/billing/subscription/resume', {
     method: 'POST',
+  });
+}
+
+export function createRazorpayOrder(
+  input: CreateRazorpayOrderInput,
+): Promise<CreateRazorpayOrderResponse> {
+  return apiRequest<CreateRazorpayOrderResponse>('/billing/razorpay/order', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function verifyRazorpayPayment(
+  input: VerifyRazorpayPaymentInput,
+): Promise<CompanySubscriptionDetail> {
+  return apiRequest<CompanySubscriptionDetail>('/billing/razorpay/verify', {
+    method: 'POST',
+    body: JSON.stringify(input),
   });
 }

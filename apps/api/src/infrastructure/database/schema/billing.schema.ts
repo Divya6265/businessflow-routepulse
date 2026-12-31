@@ -9,6 +9,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
@@ -56,6 +57,10 @@ export const companySubscriptions = pgTable(
     cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
     trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    razorpayOrderId: varchar('razorpay_order_id', { length: 120 }),
+    razorpayPaymentId: varchar('razorpay_payment_id', { length: 120 }),
+    pendingPlanSlug: varchar('pending_plan_slug', { length: 60 }),
+    pendingBillingCycle: varchar('pending_billing_cycle', { length: 16 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -71,5 +76,8 @@ export const companySubscriptions = pgTable(
     ),
     index('company_subscriptions_plan_idx').on(table.planId),
     index('company_subscriptions_status_idx').on(table.status),
+    uniqueIndex('company_subscriptions_razorpay_order_uq')
+      .on(table.razorpayOrderId)
+      .where(sql`${table.razorpayOrderId} IS NOT NULL`),
   ],
 );

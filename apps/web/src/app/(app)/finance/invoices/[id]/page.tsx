@@ -225,6 +225,15 @@ export default function InvoiceDetailPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={invoice.effectiveStatus} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="print:hidden"
+              onClick={() => window.print()}
+            >
+              Print / PDF
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/finance/invoices">Back to list</Link>
             </Button>

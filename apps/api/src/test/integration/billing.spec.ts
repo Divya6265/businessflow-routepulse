@@ -134,7 +134,9 @@ describe('Core Billing & Subscriptions API Integration & RBAC (Supertest)', () =
       .get('/api/v1/billing/plans')
       .set(f.owner.headers)
       .expect(200);
-    expect(plansRes.body.data).toHaveLength(3);
+    expect((plansRes.body.data as Array<{ slug: string }>).map((p) => p.slug)).toEqual(
+      expect.arrayContaining(['starter', 'growth', 'enterprise']),
+    );
 
     const subRes = await request(app.getHttpServer())
       .get('/api/v1/billing/subscription')

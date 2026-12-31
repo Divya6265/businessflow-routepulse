@@ -59,6 +59,10 @@ const EnvSchema = z
       .enum(['true', 'false'])
       .default('true')
       .transform((v) => v !== 'false'),
+    RAZORPAY_KEY_ID: z.string().min(1).optional(),
+    RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
+    RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
+    RAZORPAY_CURRENCY: z.string().length(3).default('INR'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {

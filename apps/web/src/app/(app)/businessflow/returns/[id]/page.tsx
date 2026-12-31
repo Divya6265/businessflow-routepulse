@@ -163,6 +163,15 @@ function ReturnDetailContent() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={rma.status} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="print:hidden"
+              onClick={() => window.print()}
+            >
+              Print / PDF
+            </Button>
             {canApprove && rma.status === 'REQUESTED' ? (
               <>
                 <Button onClick={() => approveMutation.mutate()} disabled={approveMutation.isPending}>

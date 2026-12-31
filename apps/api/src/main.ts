@@ -8,7 +8,7 @@ import { getEnv, isSwaggerEnabled } from './common/config/env.config';
 
 export async function bootstrap(): Promise<void> {
   const env = getEnv();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1');

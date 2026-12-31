@@ -103,7 +103,7 @@ export class BillingService {
     }
   }
 
-  private async getOrCreateSubscriptionRow(tx: DrizzleTx, companyId: string) {
+  async getOrCreateSubscriptionRow(tx: DrizzleTx, companyId: string) {
     const [existing] = await tx
       .select()
       .from(companySubscriptions)
@@ -144,7 +144,7 @@ export class BillingService {
     return created!;
   }
 
-  private async buildDetail(
+  async buildDetail(
     tx: DrizzleTx,
     companyId: string,
     sub: typeof companySubscriptions.$inferSelect,
@@ -170,6 +170,8 @@ export class BillingService {
       trialEndsAt: sub.trialEndsAt ? sub.trialEndsAt.toISOString() : null,
       cancelledAt: sub.cancelledAt ? sub.cancelledAt.toISOString() : null,
       usage,
+      razorpayOrderId: sub.razorpayOrderId ?? null,
+      razorpayPaymentId: sub.razorpayPaymentId ?? null,
       createdAt: sub.createdAt.toISOString(),
       updatedAt: sub.updatedAt.toISOString(),
     };

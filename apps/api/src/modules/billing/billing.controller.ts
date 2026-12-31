@@ -1,16 +1,32 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CurrentTenant,
   type TenantContext,
 } from '../../common/decorators/current-tenant.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
-import { ChangePlanDto } from './billing.dto';
+import {
+  ChangePlanDto,
+  CreateRazorpayOrderDto,
+  VerifyRazorpayPaymentDto,
+} from './billing.dto';
 import { BillingService } from './billing.service';
+import { RazorpayService } from './razorpay.service';
 
 interface RequestWithIp {
   headers?: Record<string, string | string[] | undefined>;
   ip?: string;
+  rawBody?: Buffer;
 }
 
 function getIp(req: RequestWithIp): string | null {
@@ -23,7 +39,10 @@ function getIp(req: RequestWithIp): string | null {
 @ApiBearerAuth()
 @Controller('billing')
 export class BillingController {
-  constructor(private readonly billingService: BillingService) {}
+  constructor(
+    private readonly billingService: BillingService,
+    private readonly razorpayService: RazorpayService,
+  ) {}
 
   @Get('plans')
   @RequirePermissions('billing.subscription.view')
@@ -65,5 +84,41 @@ export class BillingController {
   @ApiOperation({ summary: 'Resume a subscription scheduled for cancellation' })
   async resume(@CurrentTenant() tenant: TenantContext, @Req() req: RequestWithIp) {
     return this.billingService.resumeSubscription(tenant.companyId, tenant.userId, getIp(req));
+  }
+
+  @Post('razorpay/order')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('billing.subscription.manage')
+  @ApiOperation({ summary: 'Create a Razorpay checkout order for upgrading/changing plan' })
+  async createRazorpayOrder(
+    @CurrentTenant() tenant: TenantContext,
+    @Body() body: CreateRazorpayOrderDto,
+    @Req() req: RequestWithIp,
+  ) {
+    return this.razorpayService.createOrder(tenant.companyId, tenant.userId, body, getIp(req));
+  }
+
+  @Post('razorpay/verify')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('billing.subscription.manage')
+  @ApiOperation({ summary: 'Verify Razorpay checkout signature and activate the pending plan' })
+  async verifyRazorpayPayment(
+    @CurrentTenant() tenant: TenantContext,
+    @Body() body: VerifyRazorpayPaymentDto,
+    @Req() req: RequestWithIp,
+  ) {
+    return this.razorpayService.verifyPayment(tenant.companyId, tenant.userId, body, getIp(req));
+  }
+
+  @Public()
+  @Post('razorpay/webhook')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Handle signature-verified Razorpay webhook events' })
+  async handleRazorpayWebhook(
+    @Headers('x-razorpay-signature') signature: string | undefined,
+    @Req() req: RequestWithIp,
+  ) {
+    const rawBody = req.rawBody ?? Buffer.from('{}', 'utf8');
+    return this.razorpayService.handleWebhook(rawBody, signature);
   }
 }
