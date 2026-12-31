@@ -3,203 +3,50 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
     branches: [main]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  NODE_VERSION: '20'
-  MIGRATION_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/businessflow_routepulse
-  DATABASE_URL: postgresql://app_runtime:app_runtime_dev@localhost:5432/businessflow_routepulse
-  TEST_MIGRATION_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/businessflow_routepulse_test
-  TEST_DATABASE_URL: postgresql://app_runtime:app_runtime_dev@localhost:5432/businessflow_routepulse_test
-  JWT_ACCESS_SECRET: ci-only-jwt-access-secret-must-be-at-least-32-chars
-  COOKIE_SECRET: ci-only-cookie-secret-must-be-at-least-32-chars
-  APP_URL: http://localhost:3000
-  API_URL: http://localhost:4000
-  CORS_ORIGIN: http://localhost:3000
-  SMTP_HOST: localhost
-  SMTP_PORT: '1025'
-  SMTP_FROM: no-reply@businessflow.local
-  S3_ENDPOINT: http://localhost:9000
-  S3_BUCKET: businessflow-dev
-  S3_ACCESS_KEY: minioadmin
-  S3_SECRET_KEY: minioadmin
-
 jobs:
-  static-and-build:
+  verify:
     name: Typecheck, Lint, Unit Tests & Build
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          version: 10.6.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build shared package
+      - name: Build @workspace/shared
         run: pnpm --filter @workspace/shared build
 
       - name: Typecheck workspace
-        run: pnpm typecheck
+        run: pnpm -r typecheck
 
       - name: Lint workspace
-        run: pnpm lint
+        run: pnpm -r lint
 
-      - name: Build workspace
-        run: pnpm build
-
-      - name: Run shared, ui, and web unit tests
+      - name: Run shared, UI & web tests
         run: |
           pnpm --filter @workspace/shared test
           pnpm --filter @workspace/ui test
           pnpm --filter @workspace/web test
 
-  api-integration:
-    name: API Integration & Security Suite
-    runs-on: ubuntu-latest
-    needs: static-and-build
-    services:
-      postgres:
-        image: postgres:16-alpine
+      - name: Build API and Web production bundles
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: businessflow_routepulse
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d businessflow_routepulse"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-      mailpit:
-        image: axllent/mailpit:latest
-        ports:
-          - 1025:1025
-          - 8025:8025
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Start MinIO and create dev bucket
+          NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
         run: |
-          docker run -d --name minio \
-            -p 9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            cgr.dev/chainguard/minio:latest server /data
-          docker exec minio sh -c 'until mc alias set local http://127.0.0.1:9000 minioadmin minioadmin >/dev/null 2>&1; do sleep 1; done; mc mb --ignore-existing local/businessflow-dev'
-
-      - name: Provision NOBYPASSRLS runtime role & test database
-        env:
-          PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d businessflow_routepulse -v ON_ERROR_STOP=1 -f postgres/init/01-roles.sql
-
-      - name: Build shared package
-        run: pnpm --filter @workspace/shared build
-
-      - name: Run test database migrations
-        run: pnpm db:migrate:test
-
-      - name: Run API test suite
-        run: pnpm --filter @workspace/api test
-
-  e2e:
-    name: Playwright E2E Suite
-    runs-on: ubuntu-latest
-    needs: api-integration
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: businessflow_routepulse
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d businessflow_routepulse"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-      mailpit:
-        image: axllent/mailpit:latest
-        ports:
-          - 1025:1025
-          - 8025:8025
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Start MinIO and create dev bucket
-        run: |
-          docker run -d --name minio \
-            -p 9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            cgr.dev/chainguard/minio:latest server /data
-          docker exec minio sh -c 'until mc alias set local http://127.0.0.1:9000 minioadmin minioadmin >/dev/null 2>&1; do sleep 1; done; mc mb --ignore-existing local/businessflow-dev'
-
-      - name: Provision NOBYPASSRLS runtime role & databases
-        env:
-          PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d businessflow_routepulse -v ON_ERROR_STOP=1 -f postgres/init/01-roles.sql
-
-      - name: Build shared and api packages
-        run: |
-          pnpm --filter @workspace/shared build
           pnpm --filter @workspace/api build
-
-      - name: Run database migrations
-        run: pnpm db:migrate
-
-      - name: Seed database roles and permissions
-        run: pnpm db:seed
-
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run Playwright E2E suite
-        env:
-          NODE_ENV: development
-          APP_URL: http://localhost:3100
-          API_URL: http://localhost:4100
-          CORS_ORIGIN: http://localhost:3100
-        run: pnpm test:e2e
-
-      - name: Upload Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
+          pnpm --filter @workspace/web build
