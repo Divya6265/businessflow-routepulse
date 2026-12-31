@@ -56,6 +56,7 @@ export async function resetTestDb(): Promise<void> {
     await db.transaction(async (tx) => {
       await tx.execute(sql`
         TRUNCATE TABLE
+          public.notifications,
           public.company_subscriptions,
           public.location_pings,
           public.route_stops,

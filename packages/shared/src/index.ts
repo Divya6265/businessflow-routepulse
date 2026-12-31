@@ -10,6 +10,7 @@ export * from './core/membership.schema';
 export * from './core/role.schema';
 export * from './core/audit-log.schema';
 export * from './core/billing.schema';
+export * from './core/notification.schema';
 
 export * from './businessflow/catalog.schema';
 export * from './businessflow/inventory.schema';

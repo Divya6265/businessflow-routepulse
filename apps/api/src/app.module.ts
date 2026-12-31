@@ -22,6 +22,7 @@ import { FilesModule } from './modules/files/files.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { HealthController } from './modules/health/health.controller';
 import { MembershipsModule } from './modules/memberships/memberships.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { RoutePulseModule } from './modules/routepulse/routepulse.module';
 import { UsersModule } from './modules/users/users.module';
@@ -51,6 +52,7 @@ import { UsersModule } from './modules/users/users.module';
     RoutePulseModule,
     FinanceModule,
     BillingModule,
+    NotificationsModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   Activity,
   ArrowLeftRight,
+  Bell,
   Building2,
   ClipboardList,
   CreditCard,
@@ -63,6 +64,13 @@ export const CORE_NAV_GROUPS: readonly SidebarNavGroup[] = [
         href: '/billing',
         icon: React.createElement(CreditCard, { className: 'h-4 w-4', 'aria-hidden': true }),
         requiredPermissions: 'billing.subscription.view',
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        href: '/notifications',
+        icon: React.createElement(Bell, { className: 'h-4 w-4', 'aria-hidden': true }),
+        requiredPermissions: 'notifications.notification.view',
       },
       {
         id: 'settings',
@@ -216,6 +224,7 @@ const CORE_ROUTE_TITLES: Record<string, string> = {
   '/team': 'Team & Roles',
   '/audit-logs': 'Audit Logs',
   '/billing': 'Billing & Plans',
+  '/notifications': 'Notifications',
   '/settings/profile': 'Account Settings',
 };
 

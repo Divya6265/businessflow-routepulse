@@ -4,6 +4,7 @@ import * as React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ApplicationLayout, LoadingState, TenantSwitcher } from '@workspace/ui';
 import { CORE_NAV_GROUPS, getBreadcrumbsForPath } from '../../modules/core/navigation';
+import { NotificationsBell } from '../../modules/core/notifications-bell';
 import { useAuth } from '../../providers/auth-provider';
 
 export default function AuthenticatedAppLayout({ children }: { children: React.ReactNode }) {
@@ -69,12 +70,15 @@ export default function AuthenticatedAppLayout({ children }: { children: React.R
         </span>
       }
       tenantSwitcherSlot={
-        <TenantSwitcher
-          companies={companies}
-          activeCompanyId={activeCompanyId}
-          onSelectCompany={(companyId) => void switchCompany(companyId)}
-          onCreateCompany={() => router.push('/onboarding/company')}
-        />
+        <div className="flex items-center gap-2">
+          <TenantSwitcher
+            companies={companies}
+            activeCompanyId={activeCompanyId}
+            onSelectCompany={(companyId) => void switchCompany(companyId)}
+            onCreateCompany={() => router.push('/onboarding/company')}
+          />
+          <NotificationsBell />
+        </div>
       }
       user={user ? { name: user.name, email: user.email } : null}
       onNavigateSettings={() => router.push('/settings/profile')}

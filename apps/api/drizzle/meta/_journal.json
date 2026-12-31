@@ -127,6 +127,20 @@
       "when": 1799800000000,
       "tag": "0017_billing_razorpay",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1800100000000,
+      "tag": "0018_notifications_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1800100010000,
+      "tag": "0019_notifications_rls_grants",
+      "breakpoints": true
     }
   ]
 }

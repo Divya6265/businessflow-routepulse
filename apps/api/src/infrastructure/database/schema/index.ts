@@ -12,3 +12,4 @@ export * from './files.schema';
 export * from './routepulse.schema';
 export * from './finance.schema';
 export * from './billing.schema';
+export * from './notifications.schema';
