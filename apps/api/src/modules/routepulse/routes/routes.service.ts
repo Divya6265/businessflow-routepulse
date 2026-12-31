@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type {
   AddRouteStopInput,
   AssignRouteInput,
@@ -29,6 +29,7 @@ import {
   vehicles,
 } from '../../../infrastructure/database/schema';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 const EDITABLE_ROUTE_STATUSES = new Set<string>(['DRAFT', 'PLANNED']);
 const CANCELLABLE_ROUTE_STATUSES = new Set<string>(['DRAFT', 'PLANNED']);
@@ -57,6 +58,7 @@ export class RoutesService {
     private readonly databaseService: DatabaseService,
     private readonly idempotencyService: IdempotencyService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   private async lockRoute(tx: DrizzleTx, companyId: string, routeId: string) {
@@ -920,6 +922,15 @@ export class RoutesService {
         ipAddress,
       });
 
+      await this.notificationsService?.createInTx(tx, {
+        companyId,
+        userId: route.createdBy ?? actorUserId,
+        title: `Route ${updated!.routeNumber} planned`,
+        message: `Route "${updated!.name}" is planned and ready for dispatch.`,
+        type: 'INFO',
+        linkHref: `/routepulse/routes/${routeId}`,
+      });
+
       return this.buildDetail(tx, companyId, updated!);
     });
   }
@@ -1036,6 +1047,15 @@ export class RoutesService {
         oldValues: { status: route.status },
         newValues: { status: 'COMPLETED' },
         ipAddress,
+      });
+
+      await this.notificationsService?.createInTx(tx, {
+        companyId,
+        userId: route.createdBy ?? actorUserId,
+        title: `Route ${updated!.routeNumber} completed`,
+        message: `All stops on route "${updated!.name}" have reached a terminal status.`,
+        type: 'SUCCESS',
+        linkHref: `/routepulse/routes/${routeId}`,
       });
 
       return this.buildDetail(tx, companyId, updated!);

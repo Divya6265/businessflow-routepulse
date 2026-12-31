@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import {
   formatMinorUnitsToMoney,
   parseMoneyToMinorUnits,
@@ -30,6 +30,7 @@ import {
   warehouses,
 } from '../../../infrastructure/database/schema';
 import { AuditLogsService } from '../../audit-logs/audit-logs.service';
+import { NotificationsService } from '../../notifications/notifications.service';
 import { InventoryService } from '../inventory/inventory.service';
 
 const ELIGIBLE_SO_STATUS_SET = new Set<string>(RETURN_ELIGIBLE_SO_STATUSES);
@@ -49,6 +50,7 @@ export class ReturnsService {
     private readonly idempotencyService: IdempotencyService,
     private readonly auditLogsService: AuditLogsService,
     private readonly inventoryService: InventoryService,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   private async lockReturn(tx: DrizzleTx, companyId: string, returnId: string) {
@@ -451,6 +453,15 @@ export class ReturnsService {
         ipAddress,
       });
 
+      await this.notificationsService?.createInTx(tx, {
+        companyId,
+        userId: row.createdBy ?? actorUserId,
+        title: `RMA ${updated!.returnNumber} approved`,
+        message: `Return request ${updated!.returnNumber} has been approved and is ready to receive.`,
+        type: 'SUCCESS',
+        linkHref: `/businessflow/returns/${returnId}`,
+      });
+
       return this.buildDetail(tx, companyId, updated!);
     });
   }
@@ -674,6 +685,15 @@ export class ReturnsService {
               refundReference: input.refundReference ?? null,
             },
             ipAddress,
+          });
+
+          await this.notificationsService?.createInTx(tx, {
+            companyId,
+            userId: row.createdBy ?? actorUserId,
+            title: `Refund issued for ${updated!.returnNumber}`,
+            message: `Refund of $${updated!.refundAmount} via ${input.refundMethod} has been recorded.`,
+            type: 'SUCCESS',
+            linkHref: `/businessflow/returns/${returnId}`,
           });
 
           return this.buildDetail(tx, companyId, updated!);

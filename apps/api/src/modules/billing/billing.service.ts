@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type {
   BillingCycle,
   BillingPlanSummary,
@@ -18,6 +18,7 @@ import {
   warehouses,
 } from '../../infrastructure/database/schema';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -41,6 +42,7 @@ export class BillingService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly auditLogsService: AuditLogsService,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   private async computeUsage(tx: DrizzleTx, companyId: string): Promise<BillingUsage> {
@@ -243,6 +245,15 @@ export class BillingService {
         ipAddress,
       });
 
+      await this.notificationsService?.createInTx(tx, {
+        companyId,
+        userId: actorUserId,
+        title: `Plan updated to ${plan.name}`,
+        message: `Your subscription is now active on the ${plan.name} (${input.billingCycle}) plan.`,
+        type: 'SUCCESS',
+        linkHref: '/billing',
+      });
+
       return this.buildDetail(tx, companyId, updated!);
     });
   }
@@ -274,6 +285,15 @@ export class BillingService {
         oldValues: { cancelAtPeriodEnd: current.cancelAtPeriodEnd },
         newValues: { cancelAtPeriodEnd: true },
         ipAddress,
+      });
+
+      await this.notificationsService?.createInTx(tx, {
+        companyId,
+        userId: actorUserId,
+        title: 'Subscription cancellation scheduled',
+        message: 'Your subscription will remain active until the end of the current billing period.',
+        type: 'WARNING',
+        linkHref: '/billing',
       });
 
       return this.buildDetail(tx, companyId, updated!);
